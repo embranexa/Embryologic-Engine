@@ -1,0 +1,15 @@
+// .vscode/tasks.json
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Execute ReaScript",
+            "type": "shell",
+            "command": "/opt/REAPER/reaper",
+            "args": [
+                "-nonewinst",
+                "${relativeFile}"
+            ]
+        }
+    ]
+}

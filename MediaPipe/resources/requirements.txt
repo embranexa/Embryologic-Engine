@@ -1,0 +1,4 @@
+mediapipe
+pyvirtualcam
+opencv-python
+python-osc

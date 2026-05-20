@@ -1,0 +1,14 @@
+// .vscode/tasks.json
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Execute Bash Script",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "${relativeFile}"
+            ]
+        }
+    ]
+}
