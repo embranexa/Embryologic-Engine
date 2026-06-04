@@ -8,19 +8,22 @@ import json
 
 # pip install yt-dlp
 class Tempos2MIDI(Processor):
-    def __init__(self,assets_repo):
-        super().__init__(assets_repo)
+    def __init__(self,assets_repo,surrogate):
+        super().__init__(assets_repo,surrogate)
         
         self.source_repo = self.assets_repo / '6_tempos.json'
         self.sink_repo = self.assets_repo / '7_midi'
 
-    # download: yt-dlp
+    def tempos2midi_surrogate(self):
+        for f in get_files(self.assets_repo / '4_stems'):
+            open(f / 'tempo.midi', 'w')
+
     def tempos2midi(self):
         cmd = [
             'python', 'operators/_6_tempos2midi.py',
         ]
 
-        run_cmd_with_env_and_logs(cmd,'tempo_extractor')
+        run_cmd_with_env(cmd,'tempo_extractor')
 
     @catch_errors
     @timer
@@ -29,11 +32,19 @@ class Tempos2MIDI(Processor):
         tempos_json = json.load(open(self.source_repo))
         songs = tempos_json.keys()
 
-        if not len(songs):
+        num_assets_processed = len(songs)
+
+        if not num_assets_processed:
             raise Exception('No Tempo Feature Sets found')
 
-        self.log(f'Generating Tempo MIDI for {len(songs)} Songs',Msg.ACTING)
+        self.log(f'Generating Tempo MIDI for {num_assets_processed} Song(s)',Msg.ACTING)
 
-        self.tempos2midi()
+
+        if self.surrogate:
+            self.tempos2midi_surrogate()
+        else:
+            self.tempos2midi()
 
         remove_dir(self.sink_repo)
+
+        return num_assets_processed

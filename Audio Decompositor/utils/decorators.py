@@ -19,20 +19,14 @@ def timer(func):
         self = args[0]
 
         start_time = time.perf_counter()    # 1. Start timer
-        value = func(*args, **kwargs)       # 2. Execute function
+        num_assets_processed = func(*args, **kwargs)       # 2. Execute function
         end_time = time.perf_counter()      # 3. Stop timer
         run_time = end_time - start_time    # 4. Calculate duration
 
-        songs_path = self.assets_repo / '1_songs.txt'
-        if songs_path.is_file():
-            assets = list(open(songs_path, 'r'))
-            run_time_per = run_time / len(assets)
-            self.log(f'Finished {func.__name__!r} in {run_time:.2f}s ({run_time_per:.2f}s/song)',Msg.ANALYTICS)
-        else:
-            self.log(f'1_songs.txt DNE',Msg.ERROR)
+        run_time_per = run_time / num_assets_processed
+        self.log(f'Finished {func.__name__!r} in {run_time:.2f}s ({run_time_per:.2f}s/song)',Msg.ANALYTICS)
 
-        
-        return run_time
+        return num_assets_processed
     return wrapper_timer
 
 import traceback
@@ -42,14 +36,15 @@ def catch_errors(func):
         self = args[0]
 
         try:    
-            func(*args, **kwargs)
+            num_assets_processed = func(*args, **kwargs)
             self.log(f'Complete',Msg.SUCCESS)
-            return State.SUCCESS
+            return State.SUCCESS,num_assets_processed
         except Exception as e:
-            # self.log(f'Failed: {e}',Msg.ERROR)
-# 
-            stack_trace = traceback.format_exc()
-            self.log(f'Failed: {stack_trace}',Msg.ERROR)
 
-            return State.ERROR
+            message = e
+            # message = traceback.format_exc()
+
+            self.log(f'Failed: {message}',Msg.ERROR)
+
+            return State.ERROR,1
     return wrapper_catch_errors

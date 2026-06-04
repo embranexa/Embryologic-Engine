@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=EmbraNexa
+Comment=Process Orchestrator Shell
+Terminal=false
+Icon=/home/embryonia/Desktop/Embryologic_Engine/Launcher/assets/icon.svg
+Exec=/home/embryonia/miniconda3/envs/launcher/bin/python -m main
+Path=/home/embryonia/Desktop/Embryologic_Engine/Launcher
+Categories=Development;
+StartupWMClass=EmbraNexa

@@ -1,21 +1,50 @@
-from youtubesearchpython import VideosSearch
+import json
 
-def harvest_url(search):
-    videosSearch = VideosSearch(search, limit = 1)
+def harvest_url(search,surrogate=False):
 
-    data = videosSearch.result()
-    url = data['result'][0]['link']
-    return url
+    if surrogate:
+        data = {
+            'result':[
+                {
+                    'link':f'youtube/{search}-0.com',
+                    'title':f'{search}-0'
+                }
+            ]
+        }
+    else:
+        videosSearch = VideosSearch(search, limit = 1)
+        data = videosSearch.result()
 
-def main(query_strings):
+    if len(data['result']):
+        result = data['result'][0]
+        url = result['link']
+        title = result['title']
+    else:
+        url,title = ['DNE']*2
 
-    songs2urls = {k:harvest_url(k) for k in query_strings}
+    return {
+        'url':url,
+        'title':title
+    }
 
-    import json
-    json.dump(songs2urls,open('assets/2_urls.json','w'))
+def main(query_strings,surrogate=False):
+
+    songs2urls = {k:harvest_url(k,surrogate) for k in query_strings}
+
+    container_path = 'assets/2_urls.json'
+
+    json.dump(songs2urls,open(container_path,'w'))
 
 if __name__=='__main__':
     import sys
-    query_strings = sys.argv[1:]
+    args = sys.argv[1:]
 
-    main(query_strings)
+    if args[0] == '--surrogate':
+        query_strings = args[1:]
+        surrogate=True
+    else:
+        query_strings = args
+        surrogate=False
+        from youtubesearchpython import VideosSearch
+
+    main(query_strings,surrogate)

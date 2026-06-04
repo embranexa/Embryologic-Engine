@@ -1,5 +1,8 @@
 -- Track we want to monitor (0 = first track)
-local track = reaper.GetTrack(0, 0)
+track_index = 14
+
+reaper.ShowConsoleMsg('wtf\n')
+local track = reaper.GetTrack(0,track_index)
 if not track then
   reaper.ShowConsoleMsg("No track 1 found\n")
   return

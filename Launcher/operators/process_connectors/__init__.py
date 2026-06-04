@@ -1,0 +1,3 @@
+from operators.process_connectors.mediapipe import connect_mediapipe
+from operators.process_connectors.reaper import connect_reaper
+from operators.process_connectors.touchdesigner import connect_touchdesigner

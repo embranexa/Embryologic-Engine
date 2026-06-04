@@ -9,6 +9,7 @@ from processors._3_audio2stems import Audio2Stems
 from processors._4_stems2leaves import Stems2Leaves
 from processors._5_leaves2tempo import Leaves2Tempos
 from processors._6_tempos2midi import Tempos2MIDI
+from processors._7_all2cache import All2Cache
 
 BASE_ASSET_CHAIN = [
     ('playlist','txt'),
@@ -19,6 +20,7 @@ BASE_ASSET_CHAIN = [
     ('leaves','dir'),
     ('tempos','json'),
     ('midi','dir'),
+    ('cache',None),
 ]
 
 BASE_PROCESSOR_CHAIN = [
@@ -29,6 +31,7 @@ BASE_PROCESSOR_CHAIN = [
     Stems2Leaves,
     Leaves2Tempos,
     Tempos2MIDI,
+    All2Cache,
 ]
 
 from pathlib import Path
@@ -52,7 +55,7 @@ class Audio_Decompositor(Loggable):
 
         source_asset = BASE_ASSET_CHAIN[source_index]
         sink_asset = BASE_ASSET_CHAIN[sink_index]
-        self.log(f'Configuring Chain: {source_asset[0]} ({source_index}) -> {sink_asset[0]} ({sink_index}) ')
+        self.log(f'Configuring Chain: {source_asset[0].title()} ({source_index}) -> {sink_asset[0].title()} ({sink_index})',Msg.ACTING)
 
         return source_index,sink_index,args[2:]
     
@@ -75,11 +78,11 @@ class Audio_Decompositor(Loggable):
 
 
     @timer
-    def execute_chain(self):
+    def execute_chain(self,surrogate=False):
 
         self.flush_assets_repo()
 
-        self.log('Executing Chain')
+        self.log(f'Executing Chain. Surrogate Mode = {surrogate}',Msg.ACTING)
 
         for i,processor_class in enumerate(self.processor_chain):
 
@@ -89,20 +92,31 @@ class Audio_Decompositor(Loggable):
             # create asset folder/container
             self.create_asset_container(i)
 
-            processor = processor_class(self.assets_repo)
+            processor = processor_class(self.assets_repo,surrogate)
 
-            result = processor.process_batch()
+            result,num_assets_processed = processor.process_batch()
             if not result.ok:
                 self.log('Disrupting Chain',Msg.ERROR)
                 break
         
         print()
 
+        return num_assets_processed
+
 if __name__=='__main__':
     import os
-    os.system('clear')
+
+    if os.name == 'nt':
+        os.system('cls')
+        # print('Running on Windows')
+        surrogate = True
+    else:
+        if not is_run_plugin():
+            os.system('clear')
+        # print('Running on Linux')
+        surrogate = False
 
     import sys
     args = sys.argv
     sd = Audio_Decompositor(args)
-    sd.execute_chain()
+    sd.execute_chain(surrogate)

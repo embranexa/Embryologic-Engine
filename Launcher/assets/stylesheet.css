@@ -1,0 +1,47 @@
+QMainWindow {
+    background-color: #181828;
+}
+
+QWidget#panel {
+    background-color: #130732;  /* Subtle difference from #181828 */
+    border: 2px solid #002184;
+    border-radius: 8px;
+}
+
+QWidget#shell {
+    background-color: #000000;  /* Subtle difference from #181828 */
+    border: 2px solid #00fff7;
+    border-radius: 8px;
+}
+
+QWidget#editor {
+    background-color: #22262c;  /* Subtle difference from #181828 */
+    border: 2px solid #00fff7;
+    border-radius: 8px;
+    color: rgb(175, 218, 255);
+}
+
+QLabel {
+    color: #39ff14;
+    font-size: 22px;
+    font-family: 'Consolas', 'Fira Mono', 'Monaco', monospace;
+    letter-spacing: 1px;
+}
+
+QPushButton {
+    background-color: #0f1021;
+    color: #00fff7;
+    border: 2px solid #ff00c8;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-size: 18px;
+    font-family: 'Consolas', 'Fira Mono', 'Monaco', monospace;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+QPushButton:hover {
+    background-color: #ff00c8;
+    color: #181828;
+    border: 2px solid #00fff7;
+}

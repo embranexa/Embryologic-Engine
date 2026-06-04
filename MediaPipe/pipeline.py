@@ -137,6 +137,8 @@ class Sink_Keypoint(Node):
         # self.log(result)
 
         hands = [Sink_Keypoint.extract_side(hand) for hand in result.handedness]
+        # print(result)
+        # return
 
         for hand_side in ['right','left']:
             prefix = f'/{hand_side}'

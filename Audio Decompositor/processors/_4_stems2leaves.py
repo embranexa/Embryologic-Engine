@@ -8,17 +8,27 @@ from utils.common import Processor
 DRUMSEP_CHECKPOINT = '49469ca8'
 
 class Stems2Leaves(Processor):
-    def __init__(self,assets_repo):
-        super().__init__(assets_repo)
+    def __init__(self,assets_repo,surrogate):
+        super().__init__(assets_repo,surrogate)
         
         self.source_repo = self.assets_repo / '4_stems'
         self.sink_repo = self.assets_repo / '5_leaves'
 
+    def stems2leaves_surrogate(self,stem_files: list[str]):
+
+        
+        from pathlib import Path
+
+        for f in stem_files:
+            song_name = Path(f).stem
+            dir_name = self.source_repo / song_name
+
+            for stem in ['platillo','redoblante','toms','bombo']:
+                file_name = dir_name / f'{stem}.wav'
+                open(file_name,'w')
+
     # https://github.com/inagoy/drumsep
     def stems2leaves(self,stem_files: list[str]):
-
-        # print(stem_files[:1])
-        # return
 
         cmd = [
             'python', 'operators/_3_demucs.py',
@@ -69,7 +79,6 @@ class Stems2Leaves(Processor):
                 source = leaf_container / leaf
                 shutil.move(source, destination)
 
-        remove_dir(self.sink_repo)
 
     @catch_errors
     @timer
@@ -78,20 +87,28 @@ class Stems2Leaves(Processor):
         stem_containers = get_dirs(self.source_repo)
         stem_files = [(f / f.name).with_suffix('.wav') for f in stem_containers]
 
-        if not len(stem_files):
+        num_assets_processed = len(stem_files)
+
+        if not num_assets_processed:
             raise Exception('No stem files found')
 
-        self.log(f'Splitting Leaves for {len(stem_files)} drum stem files',Msg.ACTING)
+        self.log(f'Splitting Leaves for {num_assets_processed} Drum Stem File(s)',Msg.ACTING)
 
-        self.rename_stems(stem_containers)
+        if self.surrogate:
+            self.stems2leaves_surrogate(stem_files)
+        else:
 
-        try:
+            self.rename_stems(stem_containers)
 
-            self.stems2leaves(stem_files)
-            # self.surrogate(stem_files)
+            try:
+                self.stems2leaves(stem_files)
+                # self.surrogate(stem_files)
 
-        except Exception as e:
-            raise Exception(e)
-        finally:
-            self.rename_stems(stem_containers,reverse=True)
-            self.move_leaves(stem_containers)
+            except Exception as e:
+                raise Exception(e)
+            finally:
+                self.rename_stems(stem_containers,reverse=True)
+                self.move_leaves(stem_containers)
+        remove_dir(self.sink_repo)
+
+        return num_assets_processed

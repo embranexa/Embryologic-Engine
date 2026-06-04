@@ -1,9 +1,21 @@
 TouchDesigner/TD_password.txt
 Artefacts/Step Sensor
 Audio Decompositor/assets
+Audio Decompositor/assets_cache
+Audio Decompositor/depr
 Audio Decompositor/checkpoints
 Audio Decompositor/drumsep
 Audio Decompositor/magenta
+Audio Decompositor/ReaScript/Backups
+Audio Decompositor/ReaScript/Media
 MediaPipe/__pycache__
 MediaPipe/hand_landmarker.task
+Sensor
+.vscode
+Enclosure/*/*.gcode
+Enclosure/*/*.stl
+Enclosure/*/*.blend1
+__pycache__/
+.vscode/
+minimize_latency
 Sensor

@@ -17,7 +17,8 @@ function insert_media_safe(path)
     reaper.SetEditCurPos(0, false, false)
 
     if file_exists(path) then
-        reaper.InsertMedia(path, 1)
+        -- reaper.InsertMedia(path, 1)
+        reaper.InsertMedia(path, 0)
     else
         reaper.ShowConsoleMsg("Missing file: " .. path .. "\n")
     end
