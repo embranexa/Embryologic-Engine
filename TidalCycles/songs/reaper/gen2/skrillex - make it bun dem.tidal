@@ -16,3 +16,5 @@ do
     d5 $ mask mask_v $ n (progression - "12") # s "bass"
     d6 $ mask mask_v $ n (progression) # s "voice"
     -- d7 $ mask mask_v $ n (progression + "0,3,7,12") # s "guitar"
+
+d7 $ n ("<-!7 [-@4 7 3]>") # s "bass,rhythm"

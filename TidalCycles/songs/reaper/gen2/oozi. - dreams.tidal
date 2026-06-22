@@ -1,0 +1,13 @@
+setbpm 99.991
+
+-- viljo - kaste
+
+d1 $ stream_drums "<[[0@3 0] [- 0]] - [- [- 0]]!2>*2" "<[- 0]>*2"
+
+d4 $ fast 1 $ n ("<[[0@3 0@3 0@2] -] [-@3 0@4 7] >" - "12" + offset) # s "bass"
+
+d5 $ fast 24 $ sometimesBy 0.6 (# n "0") $ s "hh"
+
+-- oozi. - dreams
+
+d2 $ n ("<[[0@3 12@3 7@3 3@2 0@2 7@2]] [3@3 0@3 -3@3 -4@3 -3@2 -4@2]>" + offset) # s "voice"

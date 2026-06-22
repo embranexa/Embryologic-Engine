@@ -1,0 +1,11 @@
+setbpm 98.793
+
+d1 $ stream_drums "<[[0@3 0] [- 0]] - [- [- 0]]!2>*2" "<[- 0]>*2"
+
+d2 $ fast 2 $ n ("<[12 7 5 3] [5 7] [12 [15 12]] [7 3]>" + "0,3,7,12" + offset) # s "rhythm"
+
+d3 $ fast 4 $ n ("<-@3 [0 7]!5>" + offset) # s "bass_2"
+
+d4 $ fast 1 $ n ("<[[0@3 0@3 0@2] -] [-@3 0@4 7] >" - "12" + offset) # s "bass"
+
+d5 $ fast 24 $ sometimesBy 0.6 (# n "0") $ s "hh"
