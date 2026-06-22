@@ -1,0 +1,24 @@
+setCpm(40)
+
+let progression = "<2 4 0!2>"
+let scale = "C4:major"
+let mask = "<[1 0]!2 [1]!2>"
+
+$: n("[[0 ~]!3]*2"
+        .transpose(progression)
+        .add("0,2,4")
+    )
+    .mask(mask)
+    .scale(scale)
+    .sound("z_square")
+
+$: n("[0!2]"
+        .transpose(progression)
+        .add("0,4")
+    )
+    .mask(mask)
+    .scale("C2:major")
+    .sound("z_sine")
+    .gain(2)
+
+$: s("bd sd")

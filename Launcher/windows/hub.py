@@ -1,17 +1,22 @@
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QHBoxLayout
-from windows.base import Window_Base,OPERATORS_DIR
+from windows.base import Window_Base
 
-COMMANDS = [
-    'connect',
-    'connect_no_sensors',
-    'disconnect',
-    'monitor_processes',
-    'monitor_sensors',
-    'decomposite_audio',
-    'load_song',
-    # 'clear_log',
-    # 'exit',
-]
+ROUTES = {
+    'main':[
+        'connect',
+        'connect_no_sensors',
+        'disconnect',
+    ],
+    'monitors':[
+        'processes',
+        'sensors',
+        'optimizers',
+        'hardware'
+    ],
+    'audio_decompositor':[
+        'decomposite_audio',
+        'load_song',
+    ]
+}
 
 class Window_Hub(Window_Base):
     def __init__(self,router):
@@ -19,47 +24,84 @@ class Window_Hub(Window_Base):
             
     def hydrate(self):
 
-        horizontal = QHBoxLayout()
-        self.layout.addLayout(horizontal)
-        
-        self.generate_command_panel(horizontal)
-        self.generate_feedback_panel(horizontal)
+        self.generate_route_panel(self.horizontal)
+        self.generate_feedback_panel(self.horizontal)
         self.generate_exit_button(hub=True)
 
-    def generate_command_panel(self,stack):
+    @staticmethod
+    def decode_label(label):
+        return label.replace('_',' ').title()
+
+    def generate_route_panel(self,stack):
+        route_panel = Window_Base.generate_panel(stack,bordered=False)
+
+        self.generate_main_command_panel(route_panel)
+        
+        for route,commands in ROUTES.items():
+            if route == 'main':
+                continue
+            self.generate_command_panel(stack=route_panel,
+                                        route=route,
+                                        commands=commands)
+            
+    def generate_main_command_panel(self,stack):
+        command_panel = Window_Base.generate_panel(stack)
+
+        route = 'main'
+
+        Window_Base.generate_label(
+            stack=command_panel,
+            text=Window_Hub.decode_label(route)
+        )
+        
+        connect_panel = Window_Base.generate_panel(command_panel,
+                                                #    vertical=False,
+                                                   layout='horizontal',
+                                                   bordered=False)
+
+        self.generate_button(stack=connect_panel,
+                             text='Connect',
+                             callback=self.map_cmd(route,'connect'))
+
+        self.generate_button(stack=connect_panel,
+                             text='Connect \n(Ignore Sensors)',
+                             callback=self.map_cmd(route,'connect_no_sensors'),
+                             width=130,
+                             font_size=5)
+
+        self.generate_button(stack=command_panel,
+                             text='Disconnect',
+                             callback=self.map_cmd(route,'disconnect'))
+
+    def generate_command_panel(self,stack,route,commands):
         command_panel = Window_Base.generate_panel(stack)
 
         Window_Base.generate_label(
             stack=command_panel,
-            text='Commands'
+            text=Window_Hub.decode_label(route)
         )
 
-        for cmd in COMMANDS:
-            btn = Window_Base.generate_button(stack=command_panel,
-                                              text=cmd.replace('_',' ').title(),
-                                            callback=self.map_cmd(cmd))
+        for cmd in commands:
+            Window_Base.generate_button(stack=command_panel,
+                                        text=Window_Hub.decode_label(cmd),
+                                        callback=self.map_cmd(route,cmd))
 
         command_panel.addStretch()  # Pushes content to the top
 
-    def map_cmd(self,cmd):
+    def map_cmd(self,route,cmd):
+
+        if route == 'monitors':
+            page_name = f'monitor_{cmd}'
+            return lambda: self.router.route2window(page_name)
+        elif route == 'audio_decompositor':
+            return lambda: self.router.route2window(cmd)
 
         if cmd in ['connect','disconnect']:
-            operator_path = f'{cmd}'
-            return lambda: self.run_py_operator(operator_path)
+            return lambda: self.run_py_operator(cmd)
         
         elif cmd == 'connect_no_sensors':
-            operator_path = f'connect'
             args = ['--ignore-devices']
-            return lambda: self.run_py_operator(operator_path,args)
-
-        elif cmd in ['monitor_processes','monitor_sensors','decomposite_audio','load_song']:
-            return lambda: self.router.route2window(cmd)
-        
-        elif cmd == 'clear_log':
-            return self.flush_feedback_container
-        
-        elif cmd == 'exit':
-            return lambda: self.router.close()
+            return lambda: self.run_py_operator('connect',args)
         
         else:
             return lambda: print(f'NOT IMPLEMENTED: {cmd}')

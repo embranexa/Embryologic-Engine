@@ -1,0 +1,1507 @@
+<REAPER_PROJECT 0.1 "7.48/linux-x86_64" 1777610786
+  <NOTES 0 2
+  >
+  RIPPLE 0 0
+  GROUPOVERRIDE 0 0 0 0
+  AUTOXFADE 129
+  ENVATTACH 3
+  POOLEDENVATTACH 0
+  TCPUIFLAGS 0
+  MIXERUIFLAGS 11 48
+  ENVFADESZ10 40
+  PEAKGAIN 1
+  FEEDBACK 0
+  PANLAW 1
+  PROJOFFS 0 0 0
+  MAXPROJLEN 0 0
+  GRID 3199 8 1 8 1 0 0 0
+  TIMEMODE 1 5 -1 30 0 0 -1
+  VIDEO_CONFIG 0 0 65792
+  PANMODE 3
+  PANLAWFLAGS 3
+  CURSOR 22.5
+  ZOOM 35.85960413809067 0 0
+  VZOOMEX 6 271
+  USE_REC_CFG 0
+  RECMODE 1
+  SMPTESYNC 0 30 100 40 1000 300 0 0 1 0 0
+  LOOP 0
+  LOOPGRAN 0 4
+  RECORD_PATH "Media" ""
+  <RECORD_CFG
+    ZXZhdxgAAQ==
+  >
+  <APPLYFX_CFG
+  >
+  RENDER_FILE ""
+  RENDER_PATTERN ""
+  RENDER_FMT 0 2 0
+  RENDER_1X 0
+  RENDER_RANGE 1 0 0 0 1000
+  RENDER_RESAMPLE 3 0 1
+  RENDER_ADDTOPROJ 0
+  RENDER_STEMS 0
+  RENDER_DITHER 0
+  RENDER_TRIM 0.000001 0.000001 0 0
+  TIMELOCKMODE 1
+  TEMPOENVLOCKMODE 1
+  ITEMMIX 1
+  DEFPITCHMODE 589824 0
+  TAKELANE 1
+  SAMPLERATE 44100 0 0
+  <RENDER_CFG
+    ZXZhdxgAAQ==
+  >
+  LOCK 1
+  <METRONOME 6 2
+    VOL 0.25 0.125
+    BEATLEN 4
+    FREQ 1760 880 1
+    SAMPLES "" "" "" ""
+    SPLIGNORE 0 0
+    SPLDEF 2 660 "" 0 ""
+    SPLDEF 3 440 "" 0 ""
+    PATTERN 0 169
+    PATTERNSTR ABBB
+    MULT 1
+  >
+  GLOBAL_AUTO -1
+  TEMPO 120 4 4 0
+  PLAYRATE 1 0 0.25 4
+  SELECTION 0 0
+  SELECTION2 0 0
+  MASTERAUTOMODE 0
+  MASTERTRACKHEIGHT 0 0
+  MASTERPEAKCOL 16576
+  MASTERMUTESOLO 0
+  MASTERTRACKVIEW 0 0.6667 0.5 0.5 0 0 0 0 0 0 0 0 0 0 1
+  MASTERHWOUT 0 0 1 0 0 0 0 -1
+  MASTER_NCH 2 2
+  MASTER_VOLUME 1 0 -1 -1 1
+  MASTER_PANMODE 3
+  MASTER_PANLAWFLAGS 3
+  MASTER_FX 1
+  MASTER_SEL 0
+  <MASTERPLAYSPEEDENV
+    EGUID {AD44BF0D-364E-7ED5-9C13-A1944D8AF73B}
+    ACT 0 -1
+    VIS 0 1 1
+    LANEHEIGHT 0 0
+    ARM 0
+    DEFSHAPE 0 -1 -1
+  >
+  <TEMPOENVEX
+    EGUID {302C9332-7FB4-F5DD-B361-E0430BA620FC}
+    ACT 1 -1
+    VIS 1 0 1
+    LANEHEIGHT 0 0
+    ARM 0
+    DEFSHAPE 1 -1 -1
+  >
+  <PROJBAY
+  >
+  <TRACK {F940796C-CAE8-ACE0-6FB9-CF074DACDDD2}
+    NAME audio
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 1 1
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {F940796C-CAE8-ACE0-6FB9-CF074DACDDD2}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+  >
+  <TRACK {20A2046A-7D64-8E81-6ABC-0A83748542C2}
+    NAME drums
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 1 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {20A2046A-7D64-8E81-6ABC-0A83748542C2}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 234.48673469387754
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 0
+      IGUID {680E16FD-E066-2088-41B8-43051FF2B5BE}
+      IID 2
+      NAME drums.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {E1BFC6D7-34E4-98DA-ADD9-94359DA8D04A}
+      <SOURCE WAVE
+        FILE "/home/embryonia/Desktop/Embryologic Engine/Audio Decompositor/assets/4_stems/[DnB] - Feint - We Won't Be Alone (feat Laura Brehm) [Monstercat Release]/drums.wav"
+      >
+    >
+  >
+  <TRACK {6CBBFB90-62C1-C0B2-132B-C924FBD3EC30}
+    NAME no_drums
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {6CBBFB90-62C1-C0B2-132B-C924FBD3EC30}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 234.48673469387754
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 0
+      IGUID {9088357C-145D-9D02-3CB2-D64AF4066A43}
+      IID 3
+      NAME no_drums.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {63066C1C-14AD-C2D5-7510-72A8CC3DC34F}
+      <SOURCE WAVE
+        FILE "/home/embryonia/Desktop/Embryologic Engine/Audio Decompositor/assets/4_stems/[DnB] - Feint - We Won't Be Alone (feat Laura Brehm) [Monstercat Release]/no_drums.wav"
+      >
+    >
+  >
+  <TRACK {53FA7070-8B89-F413-2F64-90739ADFF203}
+    NAME "drums decomposited"
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 1 1
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {53FA7070-8B89-F413-2F64-90739ADFF203}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+  >
+  <TRACK {CAC616DD-9FE8-27E3-A159-1BA99B947ECE}
+    NAME bombo
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 1
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {CAC616DD-9FE8-27E3-A159-1BA99B947ECE}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 234.48673469387754
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 0
+      IGUID {95E62419-EE1C-49AF-2EEF-1BB5B37414E7}
+      IID 1
+      NAME bombo.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {38F93AB2-7C59-2746-24EC-7EBBF01F19B6}
+      <SOURCE WAVE
+        FILE "/home/embryonia/Desktop/Embryologic Engine/Audio Decompositor/assets/4_stems/[DnB] - Feint - We Won't Be Alone (feat Laura Brehm) [Monstercat Release]/bombo.wav"
+      >
+    >
+  >
+  <TRACK {E98D8609-A349-CD45-C80F-47D8E163126C}
+    NAME platillos
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {E98D8609-A349-CD45-C80F-47D8E163126C}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 234.48673469387754
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 0
+      IGUID {22D065F7-4E71-F85B-02B9-05A797A0AC8D}
+      IID 4
+      NAME platillos.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {AF5B90D0-2D3D-9281-2918-22EF353C6E98}
+      <SOURCE WAVE
+        FILE "/home/embryonia/Desktop/Embryologic Engine/Audio Decompositor/assets/4_stems/[DnB] - Feint - We Won't Be Alone (feat Laura Brehm) [Monstercat Release]/platillos.wav"
+      >
+    >
+  >
+  <TRACK {34EFBF00-C1DE-65C3-BB4B-0A74950101C6}
+    NAME redoblante
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {34EFBF00-C1DE-65C3-BB4B-0A74950101C6}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 234.48673469387754
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 0
+      IGUID {BF1C66D3-07FE-8859-1209-A4F2CA39BD79}
+      IID 5
+      NAME redoblante.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {7E0BE0F9-0387-7CB2-2957-2B2C7C7B87DF}
+      <SOURCE WAVE
+        FILE "/home/embryonia/Desktop/Embryologic Engine/Audio Decompositor/assets/4_stems/[DnB] - Feint - We Won't Be Alone (feat Laura Brehm) [Monstercat Release]/redoblante.wav"
+      >
+    >
+  >
+  <TRACK {86B0AD0D-5316-9396-77CD-C6E02634C1CF}
+    NAME toms
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 2 -2
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {86B0AD0D-5316-9396-77CD-C6E02634C1CF}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 234.48673469387754
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 0
+      IGUID {6A29A128-8BD4-FF00-CD53-C7CBE6A97E49}
+      IID 6
+      NAME toms.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {07CF333E-C2D5-9538-9DCA-2CC4DB155B1D}
+      <SOURCE WAVE
+        FILE "/home/embryonia/Desktop/Embryologic Engine/Audio Decompositor/assets/4_stems/[DnB] - Feint - We Won't Be Alone (feat Laura Brehm) [Monstercat Release]/toms.wav"
+      >
+    >
+  >
+  <TRACK {9BF26556-B2C0-DC08-DFF3-4D14749418F3}
+    NAME midi
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 1 1
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {9BF26556-B2C0-DC08-DFF3-4D14749418F3}
+    PERF 0
+    MIDIOUT 1
+    MAINSEND 0 0
+  >
+  <TRACK {DA1DEBC7-E57A-D19E-F30A-EF1D11BECEB8}
+    NAME redoblante
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 0 0
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {DA1DEBC7-E57A-D19E-F30A-EF1D11BECEB8}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 2442 274 726 268
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS midi/drumtrigger ""
+        -17 -18 102.4 0 10 69 1 1 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      FLOATPOS 0 0 0 0
+      FXID {931E7AD5-0BAD-BE22-1BB9-5FD2F8441B8B}
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 234.48673469387754
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 0
+      IGUID {2A482C37-10F0-8761-2305-2BCC52684CF1}
+      IID 5
+      NAME redoblante.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {2AB168A0-72D6-A109-AEE4-7FB080C905E3}
+      <SOURCE WAVE
+        FILE "/home/embryonia/Desktop/Embryologic Engine/Audio Decompositor/assets/4_stems/[DnB] - Feint - We Won't Be Alone (feat Laura Brehm) [Monstercat Release]/redoblante.wav"
+      >
+      TAKE SEL
+      NAME "redoblante.wav render"
+      TAKEVOLPAN 0 1 -1
+      SOFFS 0 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {552973A1-652F-6778-3F07-54A313809016}
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        CCINTERP 32
+        POOLEDEVTS {19ABF43B-1E18-9BD2-F272-1327C4725B0A}
+        E 49540 99 45 19
+        E 185 89 45 00
+        E 1134 99 45 12
+        E 177 89 45 00
+        E 1149 99 45 15
+        E 162 89 45 00
+        E 1147 99 45 1c
+        E 164 89 45 00
+        E 1151 99 45 13
+        E 200 89 45 00
+        E 7708 99 45 14
+        E 198 89 45 00
+        E 2427 99 45 12
+        E 194 89 45 00
+        E 9024 99 45 19
+        E 192 89 45 00
+        E 33746 99 45 12
+        E 169 89 45 00
+        E 2748 99 45 1e
+        E 160 89 45 00
+        E 498 99 45 17
+        E 198 89 45 00
+        E 461 99 45 15
+        E 195 89 45 00
+        E 792 99 45 18
+        E 191 89 45 00
+        E 472 99 45 15
+        E 183 89 45 00
+        E 480 99 45 12
+        E 175 89 45 00
+        E 1137 99 45 15
+        E 174 89 45 00
+        E 484 99 45 12
+        E 172 89 45 00
+        E 481 99 45 18
+        E 174 89 45 00
+        E 485 99 45 13
+        E 170 89 45 00
+        E 487 99 45 41
+        E 169 89 45 00
+        E 819 99 45 1f
+        E 164 89 45 00
+        E 824 99 45 17
+        E 200 89 45 00
+        E 787 99 45 22
+        E 196 89 45 00
+        E 462 99 45 26
+        E 193 89 45 00
+        E 2785 99 45 18
+        E 164 89 45 00
+        E 1516 99 45 14
+        E 164 89 45 00
+        E 2418 99 45 1c
+        E 162 89 45 00
+        E 1158 99 45 19
+        E 194 89 45 00
+        E 1120 99 45 1b
+        E 190 89 45 00
+        E 1127 99 45 19
+        E 184 89 45 00
+        E 1132 99 45 20
+        E 179 89 45 00
+        E 1147 99 45 18
+        E 164 89 45 00
+        E 1142 99 45 27
+        E 168 89 45 00
+        E 1169 99 45 13
+        E 183 89 45 00
+        E 1116 99 45 13
+        E 195 89 45 00
+        E 351 99 45 12
+        E 181 89 45 00
+        E 602 99 45 18
+        E 176 89 45 00
+        E 1126 99 45 2b
+        E 185 89 45 00
+        E 803 99 45 12
+        E 180 89 45 00
+        E 215 99 45 3a
+        E 195 89 45 00
+        E 398 99 45 12
+        E 175 89 45 00
+        E 483 99 45 22
+        E 173 89 45 00
+        E 1165 99 45 23
+        E 186 89 45 00
+        E 2445 99 45 14
+        E 177 89 45 00
+        E 1120 99 45 22
+        E 190 89 45 00
+        E 1132 99 45 2d
+        E 179 89 45 00
+        E 1132 99 45 2b
+        E 179 89 45 00
+        E 1139 99 45 18
+        E 172 89 45 00
+        E 1146 99 45 17
+        E 164 89 45 00
+        E 1148 99 45 3e
+        E 163 89 45 00
+        E 1157 99 45 1c
+        E 195 89 45 00
+        E 1142 99 45 21
+        E 168 89 45 00
+        E 1125 99 45 36
+        E 186 89 45 00
+        E 1132 99 45 13
+        E 179 89 45 00
+        E 1137 99 45 2d
+        E 174 89 45 00
+        E 1146 99 45 18
+        E 164 89 45 00
+        E 1149 99 45 29
+        E 162 89 45 00
+        E 1154 99 45 1d
+        E 198 89 45 00
+        E 2277 99 45 17
+        E 180 89 45 00
+        E 2240 99 45 1a
+        E 177 89 45 00
+        E 219 99 45 4f
+        E 191 89 45 00
+        E 1101 99 45 32
+        E 168 89 45 00
+        E 1149 99 45 36
+        E 162 89 45 00
+        E 1155 99 45 20
+        E 197 89 45 00
+        E 1118 99 45 21
+        E 192 89 45 00
+        E 1124 99 45 24
+        E 187 89 45 00
+        E 335 99 45 13
+        E 198 89 45 00
+        E 608 99 45 19
+        E 170 89 45 00
+        E 1136 99 45 2a
+        E 175 89 45 00
+        E 1142 99 45 2e
+        E 168 89 45 00
+        E 1149 99 45 2d
+        E 162 89 45 00
+        E 1155 99 45 1f
+        E 197 89 45 00
+        E 1120 99 45 2c
+        E 190 89 45 00
+        E 1125 99 45 2f
+        E 186 89 45 00
+        E 2447 99 45 3b
+        E 175 89 45 00
+        E 1141 99 45 24
+        E 169 89 45 00
+        E 1148 99 45 25
+        E 163 89 45 00
+        E 1155 99 45 34
+        E 197 89 45 00
+        E 1118 99 45 23
+        E 192 89 45 00
+        E 1125 99 45 31
+        E 186 89 45 00
+        E 1131 99 45 36
+        E 180 89 45 00
+        E 1137 99 45 45
+        E 174 89 45 00
+        E 1142 99 45 30
+        E 168 89 45 00
+        E 1149 99 45 26
+        E 162 89 45 00
+        E 1158 99 45 15
+        E 194 89 45 00
+        E 1119 99 45 3b
+        E 191 89 45 00
+        E 1128 99 45 33
+        E 183 89 45 00
+        E 1131 99 45 2e
+        E 180 89 45 00
+        E 1136 99 45 32
+        E 175 89 45 00
+        E 2323 99 45 16
+        E 175 89 45 00
+        E 12434 99 45 16
+        E 182 89 45 00
+        E 4466 99 45 15
+        E 162 89 45 00
+        E 1157 99 45 16
+        E 195 89 45 00
+        E 45570 99 45 13
+        E 182 89 45 00
+        E 1773 99 45 14
+        E 193 89 45 00
+        E 1452 99 45 1f
+        E 187 89 45 00
+        E 1460 99 45 15
+        E 178 89 45 00
+        E 492 99 45 12
+        E 164 89 45 00
+        E 2125 99 45 1b
+        E 168 89 45 00
+        E 493 99 45 1b
+        E 163 89 45 00
+        E 240 99 45 12
+        E 169 89 45 00
+        E 427 99 45 18
+        E 188 89 45 00
+        E 457 99 45 26
+        E 198 89 45 00
+        E 791 99 45 19
+        E 192 89 45 00
+        E 795 99 45 13
+        E 188 89 45 00
+        E 800 99 45 18
+        E 183 89 45 00
+        E 3447 99 45 18
+        E 199 89 45 00
+        E 450 99 45 13
+        E 164 89 45 00
+        E 4116 99 45 1a
+        E 185 89 45 00
+        E 2445 99 45 37
+        E 176 89 45 00
+        E 2458 99 45 16
+        E 164 89 45 00
+        E 2467 99 45 2b
+        E 195 89 45 00
+        E 2440 99 45 14
+        E 182 89 45 00
+        E 2451 99 45 1d
+        E 170 89 45 00
+        E 2469 99 45 1b
+        E 193 89 45 00
+        E 2432 99 45 19
+        E 190 89 45 00
+        E 469 99 45 2b
+        E 186 89 45 00
+        E 1808 99 45 27
+        E 199 89 45 00
+        E 2421 99 45 13
+        E 160 89 45 00
+        E 2468 99 45 26
+        E 194 89 45 00
+        E 2439 99 45 28
+        E 183 89 45 00
+        E 2457 99 45 1f
+        E 164 89 45 00
+        E 2464 99 45 22
+        E 198 89 45 00
+        E 2434 99 45 14
+        E 188 89 45 00
+        E 2444 99 45 22
+        E 177 89 45 00
+        E 485 99 45 36
+        E 171 89 45 00
+        E 2090 99 45 18
+        E 162 89 45 00
+        E 233 99 45 49
+        E 177 89 45 00
+        E 1114 99 45 1c
+        E 197 89 45 00
+        E 1119 99 45 3f
+        E 191 89 45 00
+        E 1124 99 45 28
+        E 187 89 45 00
+        E 1132 99 45 19
+        E 179 89 45 00
+        E 1147 99 45 16
+        E 164 89 45 00
+        E 1142 99 45 37
+        E 168 89 45 00
+        E 1148 99 45 2b
+        E 163 89 45 00
+        E 1158 99 45 1c
+        E 194 89 45 00
+        E 1119 99 45 29
+        E 191 89 45 00
+        E 1126 99 45 2d
+        E 185 89 45 00
+        E 1131 99 45 26
+        E 180 89 45 00
+        E 1136 99 45 3b
+        E 175 89 45 00
+        E 2458 99 45 3b
+        E 163 89 45 00
+        E 1154 99 45 33
+        E 198 89 45 00
+        E 1118 99 45 23
+        E 192 89 45 00
+        E 1125 99 45 3b
+        E 186 89 45 00
+        E 1130 99 45 31
+        E 181 89 45 00
+        E 1137 99 45 25
+        E 174 89 45 00
+        E 1142 99 45 32
+        E 168 89 45 00
+        E 1148 99 45 48
+        E 163 89 45 00
+        E 1154 99 45 36
+        E 198 89 45 00
+        E 1118 99 45 31
+        E 192 89 45 00
+        E 1126 99 45 1d
+        E 185 89 45 00
+        E 1132 99 45 2a
+        E 179 89 45 00
+        E 1139 99 45 26
+        E 172 89 45 00
+        E 354 99 45 13
+        E 178 89 45 00
+        E 4574 99 45 1b
+        E 177 89 45 00
+        E 349 99 45 14
+        E 184 89 45 00
+        E 70101 b0 7b 00
+        CCINTERP 32
+        CHASE_CC_TAKEOFFS 1
+        GUID {52DEE156-2B2F-6407-1BC7-BF5F452C6314}
+        IGNTEMPO 0 120 4 4
+        SRCCOLOR 24
+        EVTFILTER 0 -1 -1 -1 -1 0 0 0 0 -1 -1 -1 -1 0 -1 0 -1 -1
+      >
+    >
+  >
+  <TRACK {1280B640-55A2-C925-C9CF-11367962E3F7}
+    NAME toms
+    PEAKCOL 16576
+    BEAT -1
+    AUTOMODE 0
+    PANLAWFLAGS 3
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    IPHASE 0
+    PLAYOFFS 0 1
+    ISBUS 2 -1
+    BUSCOMP 0 0 0 0 0
+    SHOWINMIX 1 0.6667 0.5 1 0.5 0 0 0 0
+    FIXEDLANES 9 0 0 0 0
+    SEL 0
+    REC 0 0 1 0 0 0 0 0
+    VU 64
+    TRACKHEIGHT 0 0 0 0 0 0 0
+    INQ 0 0 0 0.5 100 0 0 100
+    NCHAN 2
+    FX 1
+    TRACKID {1280B640-55A2-C925-C9CF-11367962E3F7}
+    PERF 0
+    MIDIOUT -1
+    MAINSEND 1 0
+    <FXCHAIN
+      WNDRECT 1952 109 726 268
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS midi/drumtrigger ""
+        -17 -18 126.6 0 10 70 1 1 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      FLOATPOS 0 0 0 0
+      FXID {0A8DDE70-DE7C-EAB2-1AD6-25200ADD7F4E}
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      SNAPOFFS 0
+      LENGTH 234.48673469387754
+      LOOP 1
+      ALLTAKES 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0 0 1 0 0 0
+      MUTE 0 0
+      SEL 0
+      IGUID {E9B3267A-87AE-8B7B-7ABC-B255BAE304D1}
+      IID 6
+      NAME toms.wav
+      VOLPAN 1 0 1 -1
+      SOFFS 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {71A0852A-4AD1-70C0-569C-E6CF48D6AD1D}
+      <SOURCE WAVE
+        FILE "/home/embryonia/Desktop/Embryologic Engine/Audio Decompositor/assets/4_stems/[DnB] - Feint - We Won't Be Alone (feat Laura Brehm) [Monstercat Release]/toms.wav"
+      >
+      TAKE SEL
+      NAME "toms.wav render"
+      TAKEVOLPAN 0 1 -1
+      SOFFS 0 0
+      PLAYRATE 1 1 0 -1 0 0.0025
+      CHANMODE 0
+      GUID {949632D1-44D0-E045-629E-7EB7DC8DCCED}
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        CCINTERP 32
+        POOLEDEVTS {69C3077B-C53D-42D9-2904-7FF9D3062F7E}
+        E 44933 99 46 22
+        E 246 89 46 00
+        E 1399 99 46 19
+        E 239 89 46 00
+        E 746 99 46 1b
+        E 237 89 46 00
+        E 428 99 46 13
+        E 228 89 46 00
+        E 753 99 46 16
+        E 230 89 46 00
+        E 2403 99 46 1b
+        E 218 89 46 00
+        E 1102 99 46 1c
+        E 209 89 46 00
+        E 1106 99 46 1b
+        E 246 89 46 00
+        E 740 99 46 17
+        E 243 89 46 00
+        E 422 99 46 13
+        E 233 89 46 00
+        E 750 99 46 1e
+        E 233 89 46 00
+        E 1417 99 46 12
+        E 221 89 46 00
+        E 766 99 46 13
+        E 217 89 46 00
+        E 769 99 46 15
+        E 214 89 46 00
+        E 2745 99 46 1b
+        E 246 89 46 00
+        E 2059 99 46 15
+        E 234 89 46 00
+        E 1414 99 46 18
+        E 225 89 46 00
+        E 757 99 46 14
+        E 226 89 46 00
+        E 439 99 46 11
+        E 216 89 46 00
+        E 767 99 46 16
+        E 216 89 46 00
+        E 771 99 46 1f
+        E 212 89 46 00
+        E 451 99 46 17
+        E 246 89 46 00
+        E 737 99 46 18
+        E 246 89 46 00
+        E 1071 99 46 20
+        E 239 89 46 00
+        E 1075 99 46 14
+        E 236 89 46 00
+        E 752 99 46 1b
+        E 231 89 46 00
+        E 430 99 46 16
+        E 225 89 46 00
+        E 759 99 46 18
+        E 224 89 46 00
+        E 764 99 46 14
+        E 219 89 46 00
+        E 441 99 46 14
+        E 215 89 46 00
+        E 772 99 46 17
+        E 211 89 46 00
+        E 778 99 46 1e
+        E 205 89 46 00
+        E 1438 99 46 17
+        E 241 89 46 00
+        E 1078 99 46 15
+        E 233 89 46 00
+        E 1083 99 46 1f
+        E 228 89 46 00
+        E 21831 99 46 14
+        E 205 89 46 00
+        E 452 99 46 1e
+        E 245 89 46 00
+        E 403 99 46 3c
+        E 211 89 46 00
+        E 452 99 46 1c
+        E 244 89 46 00
+        E 421 99 46 29
+        E 235 89 46 00
+        E 426 99 46 14
+        E 229 89 46 00
+        E 436 99 46 26
+        E 219 89 46 00
+        E 424 99 46 17
+        E 232 89 46 00
+        E 431 99 46 24
+        E 224 89 46 00
+        E 429 99 46 1f
+        E 226 89 46 00
+        E 441 99 46 22
+        E 215 89 46 00
+        E 440 99 46 1f
+        E 215 89 46 00
+        E 444 99 46 1b
+        E 211 89 46 00
+        E 453 99 46 2f
+        E 244 89 46 00
+        E 1725 99 46 22
+        E 241 89 46 00
+        E 415 99 46 2c
+        E 240 89 46 00
+        E 433 99 46 16
+        E 223 89 46 00
+        E 425 99 46 39
+        E 230 89 46 00
+        E 424 99 46 1b
+        E 231 89 46 00
+        E 429 99 46 27
+        E 227 89 46 00
+        E 435 99 46 12
+        E 220 89 46 00
+        E 436 99 46 23
+        E 219 89 46 00
+        E 436 99 46 1e
+        E 220 89 46 00
+        E 269 99 46 13
+        E 222 89 46 00
+        E 268 99 46 1c
+        E 224 89 46 00
+        E 273 99 46 12
+        E 218 89 46 00
+        E 937 99 46 26
+        E 210 89 46 00
+        E 295 99 46 13
+        E 238 89 46 00
+        E 252 99 46 14
+        E 239 89 46 00
+        E 410 99 46 21
+        E 205 89 46 00
+        E 791 99 46 21
+        E 233 89 46 00
+        E 1403 99 46 20
+        E 235 89 46 00
+        E 759 99 46 21
+        E 224 89 46 00
+        E 1414 99 46 2a
+        E 224 89 46 00
+        E 772 99 46 18
+        E 211 89 46 00
+        E 1423 99 46 3c
+        E 216 89 46 00
+        E 778 99 46 1c
+        E 205 89 46 00
+        E 1443 99 46 16
+        E 236 89 46 00
+        E 754 99 46 20
+        E 229 89 46 00
+        E 420 99 46 21
+        E 236 89 46 00
+        E 762 99 46 1e
+        E 221 89 46 00
+        E 764 99 46 2a
+        E 219 89 46 00
+        E 1423 99 46 1a
+        E 215 89 46 00
+        E 778 99 46 27
+        E 205 89 46 00
+        E 505 99 46 18
+        E 232 89 46 00
+        E 697 99 46 17
+        E 246 89 46 00
+        E 741 99 46 17
+        E 242 89 46 00
+        E 416 99 46 1a
+        E 239 89 46 00
+        E 753 99 46 25
+        E 230 89 46 00
+        E 753 99 46 21
+        E 230 89 46 00
+        E 1417 99 46 1f
+        E 221 89 46 00
+        E 772 99 46 34
+        E 211 89 46 00
+        E 1423 99 46 21
+        E 216 89 46 00
+        E 782 99 46 1b
+        E 242 89 46 00
+        E 413 99 46 26
+        E 242 89 46 00
+        E 742 99 46 1a
+        E 241 89 46 00
+        E 749 99 46 17
+        E 234 89 46 00
+        E 473 99 46 15
+        E 224 89 46 00
+        E 714 99 46 21
+        E 228 89 46 00
+        E 763 99 46 14
+        E 220 89 46 00
+        E 1423 99 46 15
+        E 215 89 46 00
+        E 778 99 46 23
+        E 205 89 46 00
+        E 1435 99 46 16
+        E 245 89 46 00
+        E 748 99 46 1d
+        E 235 89 46 00
+        E 1404 99 46 1c
+        E 234 89 46 00
+        E 758 99 46 1c
+        E 225 89 46 00
+        E 430 99 46 18
+        E 225 89 46 00
+        E 436 99 46 15
+        E 220 89 46 00
+        E 769 99 46 20
+        E 214 89 46 00
+        E 1650 99 46 13
+        E 234 89 46 00
+        E 255 99 46 1d
+        E 236 89 46 00
+        E 374 99 46 1f
+        E 241 89 46 00
+        E 1398 99 46 19
+        E 240 89 46 00
+        E 753 99 46 1c
+        E 230 89 46 00
+        E 426 99 46 26
+        E 230 89 46 00
+        E 753 99 46 28
+        E 230 89 46 00
+        E 767 99 46 2c
+        E 216 89 46 00
+        E 1428 99 46 20
+        E 210 89 46 00
+        E 778 99 46 2b
+        E 246 89 46 00
+        E 1399 99 46 27
+        E 240 89 46 00
+        E 745 99 46 19
+        E 238 89 46 00
+        E 1408 99 46 14
+        E 230 89 46 00
+        E 755 99 46 13
+        E 228 89 46 00
+        E 433 99 46 1c
+        E 222 89 46 00
+        E 767 99 46 29
+        E 216 89 46 00
+        E 769 99 46 15
+        E 214 89 46 00
+        E 442 99 46 13
+        E 214 89 46 00
+        E 455 99 46 38
+        E 241 89 46 00
+        E 248 99 46 34
+        E 244 89 46 00
+        E 576 99 46 1f
+        E 243 89 46 00
+        E 1395 99 46 12
+        E 243 89 46 00
+        E 752 99 46 1b
+        E 231 89 46 00
+        E 1410 99 46 1b
+        E 229 89 46 00
+        E 763 99 46 1a
+        E 220 89 46 00
+        E 1422 99 46 1a
+        E 216 89 46 00
+        E 772 99 46 17
+        E 211 89 46 00
+        E 497 99 46 12
+        E 240 89 46 00
+        E 701 99 46 16
+        E 242 89 46 00
+        E 742 99 46 17
+        E 241 89 46 00
+        E 1405 99 46 1a
+        E 233 89 46 00
+        E 758 99 46 21
+        E 225 89 46 00
+        E 1415 99 46 1b
+        E 223 89 46 00
+        E 771 99 46 2a
+        E 212 89 46 00
+        E 1434 99 46 35
+        E 246 89 46 00
+        E 737 99 46 15
+        E 246 89 46 00
+        E 412 99 46 16
+        E 243 89 46 00
+        E 421 99 46 34
+        E 235 89 46 00
+        E 255 99 46 1b
+        E 236 89 46 00
+        E 252 99 46 1c
+        E 240 89 46 00
+        E 248 99 46 18
+        E 243 89 46 00
+        E 552 99 46 14
+        E 226 89 46 00
+        E 269 99 46 17
+        E 223 89 46 00
+        E 967 99 46 19
+        E 221 89 46 00
+        E 1420 99 46 1b
+        E 218 89 46 00
+        E 771 99 46 22
+        E 212 89 46 00
+        E 1434 99 46 1e
+        E 205 89 46 00
+        E 1109 99 46 1e
+        E 242 89 46 00
+        E 1075 99 46 1b
+        E 236 89 46 00
+        E 751 99 46 24
+        E 232 89 46 00
+        E 1414 99 46 13
+        E 224 89 46 00
+        E 763 99 46 18
+        E 220 89 46 00
+        E 1425 99 46 26
+        E 214 89 46 00
+        E 778 99 46 1b
+        E 205 89 46 00
+        E 1437 99 46 1d
+        E 242 89 46 00
+        E 1075 99 46 1b
+        E 236 89 46 00
+        E 1080 99 46 1b
+        E 231 89 46 00
+        E 757 99 46 20
+        E 226 89 46 00
+        E 1422 99 46 15
+        E 216 89 46 00
+        E 768 99 46 19
+        E 215 89 46 00
+        E 1434 99 46 17
+        E 205 89 46 00
+        E 778 99 46 15
+        E 246 89 46 00
+        E 1401 99 46 15
+        E 237 89 46 00
+        E 1080 99 46 19
+        E 231 89 46 00
+        E 1086 99 46 16
+        E 224 89 46 00
+        E 764 99 46 16
+        E 219 89 46 00
+        E 1426 99 46 18
+        E 213 89 46 00
+        E 774 99 46 1c
+        E 209 89 46 00
+        E 1436 99 46 18
+        E 243 89 46 00
+        E 746 99 46 1a
+        E 237 89 46 00
+        E 1409 99 46 1e
+        E 230 89 46 00
+        E 1089 99 46 1d
+        E 221 89 46 00
+        E 1093 99 46 18
+        E 218 89 46 00
+        E 21842 99 46 21
+        E 236 89 46 00
+        E 423 99 46 1c
+        E 232 89 46 00
+        E 426 99 46 22
+        E 229 89 46 00
+        E 427 99 46 1e
+        E 229 89 46 00
+        E 432 99 46 29
+        E 223 89 46 00
+        E 435 99 46 13
+        E 220 89 46 00
+        E 769 99 46 12
+        E 214 89 46 00
+        E 763 99 46 26
+        E 220 89 46 00
+        E 437 99 46 15
+        E 219 89 46 00
+        E 450 99 46 14
+        E 205 89 46 00
+        E 443 99 46 13
+        E 213 89 46 00
+        E 445 99 46 14
+        E 210 89 46 00
+        E 457 99 46 15
+        E 239 89 46 00
+        E 426 99 46 1f
+        E 230 89 46 00
+        E 430 99 46 28
+        E 225 89 46 00
+        E 426 99 46 2a
+        E 229 89 46 00
+        E 422 99 46 12
+        E 234 89 46 00
+        E 438 99 46 19
+        E 217 89 46 00
+        E 435 99 46 2d
+        E 220 89 46 00
+        E 431 99 46 1a
+        E 225 89 46 00
+        E 439 99 46 1d
+        E 216 89 46 00
+        E 442 99 46 15
+        E 213 89 46 00
+        E 451 99 46 16
+        E 246 89 46 00
+        E 409 99 46 27
+        E 205 89 46 00
+        E 282 99 46 20
+        E 210 89 46 00
+        E 279 99 46 14
+        E 212 89 46 00
+        E 283 99 46 13
+        E 209 89 46 00
+        E 286 99 46 2a
+        E 205 89 46 00
+        E 454 99 46 15
+        E 243 89 46 00
+        E 264 99 46 15
+        E 227 89 46 00
+        E 263 99 46 19
+        E 229 89 46 00
+        E 416 99 46 19
+        E 239 89 46 00
+        E 749 99 46 33
+        E 234 89 46 00
+        E 1096 99 46 1a
+        E 215 89 46 00
+        E 1101 99 46 2c
+        E 209 89 46 00
+        E 1107 99 46 26
+        E 245 89 46 00
+        E 1070 99 46 1e
+        E 241 89 46 00
+        E 2392 99 46 25
+        E 229 89 46 00
+        E 759 99 46 23
+        E 224 89 46 00
+        E 1421 99 46 26
+        E 218 89 46 00
+        E 6360 99 46 1b
+        E 234 89 46 00
+        E 1085 99 46 22
+        E 226 89 46 00
+        E 761 99 46 1f
+        E 222 89 46 00
+        E 432 99 46 2d
+        E 223 89 46 00
+        E 443 99 46 17
+        E 213 89 46 00
+        E 1423 99 46 2e
+        E 215 89 46 00
+        E 1107 99 46 2c
+        E 245 89 46 00
+        E 1069 99 46 19
+        E 242 89 46 00
+        E 1081 99 46 29
+        E 229 89 46 00
+        E 1167 99 46 12
+        E 226 89 46 00
+        E 1006 99 46 14
+        E 223 89 46 00
+        E 770 99 46 1f
+        E 213 89 46 00
+        E 1433 99 46 43
+        E 205 89 46 00
+        E 1106 99 46 14
+        E 205 89 46 00
+        E 1111 99 46 25
+        E 241 89 46 00
+        E 2400 99 46 19
+        E 221 89 46 00
+        E 2409 99 46 1a
+        E 212 89 46 00
+        E 451 99 46 1a
+        E 205 89 46 00
+        E 774 99 46 1d
+        E 209 89 46 00
+        E 442 99 46 29
+        E 213 89 46 00
+        E 1639 99 46 15
+        E 204 89 46 00
+        E 312 99 46 17
+        E 221 89 46 00
+        E 388 99 46 1f
+        E 226 89 46 00
+        E 1418 99 46 23
+        E 221 89 46 00
+        E 766 99 46 14
+        E 217 89 46 00
+        E 1426 99 46 15
+        E 212 89 46 00
+        E 778 99 46 2b
+        E 205 89 46 00
+        E 444 99 46 2d
+        E 212 89 46 00
+        E 784 99 46 1d
+        E 240 89 46 00
+        E 741 99 46 28
+        E 242 89 46 00
+        E 1405 99 46 1a
+        E 233 89 46 00
+        E 754 99 46 14
+        E 229 89 46 00
+        E 1420 99 46 1e
+        E 218 89 46 00
+        E 771 99 46 2e
+        E 212 89 46 00
+        E 1434 99 46 1d
+        E 205 89 46 00
+        E 778 99 46 16
+        E 205 89 46 00
+        E 453 99 46 13
+        E 243 89 46 00
+        E 424 99 46 1f
+        E 232 89 46 00
+        E 256 99 46 14
+        E 235 89 46 00
+        E 263 99 46 2a
+        E 229 89 46 00
+        E 1737 99 46 1f
+        E 229 89 46 00
+        E 764 99 46 29
+        E 219 89 46 00
+        E 1423 99 46 16
+        E 215 89 46 00
+        E 773 99 46 18
+        E 210 89 46 00
+        E 510 99 46 13
+        E 227 89 46 00
+        E 701 99 46 23
+        E 242 89 46 00
+        E 741 99 46 1b
+        E 242 89 46 00
+        E 1404 99 46 22
+        E 234 89 46 00
+        E 752 99 46 2f
+        E 231 89 46 00
+        E 1414 99 46 15
+        E 224 89 46 00
+        E 767 99 46 1d
+        E 216 89 46 00
+        E 1425 99 46 12
+        E 214 89 46 00
+        E 783 99 46 27
+        E 241 89 46 00
+        E 415 99 46 1b
+        E 240 89 46 00
+        E 423 99 46 30
+        E 233 89 46 00
+        E 422 99 46 28
+        E 233 89 46 00
+        E 420 99 46 14
+        E 235 89 46 00
+        E 256 99 46 12
+        E 236 89 46 00
+        E 256 99 46 1f
+        E 235 89 46 00
+        E 428 99 46 1a
+        E 228 89 46 00
+        E 340 99 46 12
+        E 233 89 46 00
+        E 256 99 46 14
+        E 236 89 46 00
+        E 316 99 46 12
+        E 216 89 46 00
+        E 318 99 46 16
+        E 215 89 46 00
+        E 505 99 46 12
+        E 232 89 46 00
+        E 348 99 46 11
+        E 225 89 46 00
+        E 67480 b0 7b 00
+        CCINTERP 32
+        CHASE_CC_TAKEOFFS 1
+        GUID {EA37929E-922E-9A3F-385D-0C71DF69D391}
+        IGNTEMPO 0 120 4 4
+        SRCCOLOR 28
+        EVTFILTER 0 -1 -1 -1 -1 0 0 0 0 -1 -1 -1 -1 0 -1 0 -1 -1
+      >
+    >
+  >
+>

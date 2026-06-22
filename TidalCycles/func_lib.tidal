@@ -1,0 +1,1 @@
+stream_drums p_kick p_snare = stack [ n p_kick # "kick", n p_snare # "snare" ]

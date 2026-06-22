@@ -1,0 +1,48 @@
+setCpm(40)
+
+let transpose = "<[4@3 2@4 ~] [4@3 0@4 ~] [4@3 1@3 3@2] [4@3 0@3 0@2]>"
+// $rhythm: n("<[0@3 0@4 ~]!2 [0@3 0@3 0@2]!>".transpose(transpose).add("0,4"))
+
+let mask = "<[1@3 1@3 0@2]!2 [1]!2>"
+let rhythm = n("0"
+        .transpose(transpose)
+        .add("0,2,4")
+    )
+    .euclid(3,8)
+    .mask(mask)
+    .scale("C4:major")
+    .sound("gm_pad_warm,gm_violin")
+    .room(1.5)
+    ._punchcard()
+
+let rhythm_2 = n("[0!7 ~]"
+        .transpose(transpose)
+    )
+    .mask(mask)
+    .scale("C5:major")
+    .sound("gm_koto")
+    ._punchcard()
+
+let drums = s("[hh!7 ~]")
+
+let riser = sound("white")
+    .attack(16)
+    .slow(8)
+
+let riser_2 = s("<white>*4")
+    .segment(32)
+    .bpf(
+        saw
+        .range(10,1000)
+        .slow(8)
+        .pow(2)
+    )
+
+let main = stack(
+    rhythm,
+    rhythm_2,
+    drums
+)
+    .lpf(saw.range(0, 5000).slow(8))
+
+$: main

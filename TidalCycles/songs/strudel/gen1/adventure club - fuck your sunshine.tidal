@@ -1,0 +1,17 @@
+setCpm(80)
+
+let progression = "<5 4 2 0>/2"
+$rhythm: n("<[[0,3 ~]*8]>/2".add(progression))
+    .scale("E2:minor")
+    .sound("z_sine")
+    // .hush()
+
+$drums: s("hh")
+    // .hush()
+
+$pad_buildup: n("0,2")
+    .scale("E:minor")
+    .hush()
+
+$drums: s("hh*2")
+    .hush()

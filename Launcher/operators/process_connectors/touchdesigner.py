@@ -12,7 +12,8 @@ def connect_touchdesigner():
 
     BOTTLES_CLI, BOTTLES_ROOT = get_bottles_root()
     # PATCH_NAME = 'drum decomposition'
-    PATCH_NAME = 'den'
+    # PATCH_NAME = 'den'
+    PATCH_NAME = 'tidalcycles'
     EXTENSION_TO_TOE = f'TouchDesigner/drive_c/users/steamuser/Desktop/{PATCH_NAME}.toe'
     
     # Build full path and quote

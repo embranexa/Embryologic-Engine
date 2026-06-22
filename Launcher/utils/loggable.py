@@ -17,7 +17,8 @@ COLOR2HEX = {
     'BLUE': '#00aaff',
     'MAGENTA': '#ff00c8',
     'CYAN': '#00fff7',
-    'RESET': '#D3D3D3',  
+    'RESET': '#D3D3D3',
+    'DARK_GRAY': '#666666',
 }
 
 TYPE2COLOR = {
@@ -27,7 +28,8 @@ TYPE2COLOR = {
     'ERROR':'RED',
     'INFO':'RESET',
     'METRICS':'BLUE',
-    'PURPLE':'MAGENTA'
+    'PURPLE':'MAGENTA',
+    'DISABLED':'DARK_GRAY',
 }
 
 SYMBOL2TYPE = {
@@ -37,7 +39,8 @@ SYMBOL2TYPE = {
     'E':'ERROR',
     'I':'INFO',
     'M':'METRICS',
-    'P':'PURPLE'
+    'P':'PURPLE',
+    'D':'DISABLED'
 }
 
 def symbol2hex(symbol):

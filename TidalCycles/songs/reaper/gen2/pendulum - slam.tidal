@@ -1,0 +1,26 @@
+setbpm 86.965
+
+-- drop 1
+
+d1 $ fast 2 $ stream_drums "<0 [- 0 -@2]>" "- 0"
+
+d2 $ n ("<[12@7 -4] [0@2 3 6] [8@3 10] [[8@3 6] [3 0]]>" + "12" + offset) # s "voice,guitar"
+
+d3 $ n ("<12 0 8 [8 0]>" + "-24" +| "0(3,8)" + offset) # s "bass_2"
+
+d4 $ fast 24 $ sometimesBy 0.6 (# n "0") $ s "hh"
+
+-- drop 2
+
+d1 $ fast 4 $ stream_drums "<0 [- 0 -@2] 0 [[- 0]!2]>" "<[- 0]>"
+
+do
+    let progression = "<[[8 [6 4]] [6 [6@2 4]] [0 1 -@3] [- [4 6]]] [[8 [6 4]] [6 [0@2 0]] [8 0 -] -] [[0@3 [4 2 1]] [4@3 [6 5 4]]] [6 [[0 6] [4 3 4 6]]]>/2"
+    d2 $ n (progression + "12" + offset) # s "voice,guitar"
+
+do
+    let bass = "<[8 6 0 0] [8 6 8@2] [0 4] [6 [0 4]]>/2" - "12" + offset
+    d3 $ n (bass +| "0(3,8)*2") # s "bass"
+    d5 $ n (bass - "12" +| "[0 -]!6") # s "bass_2"
+
+d4 $ fast 24 $ sometimesBy 0.6 (# n "0") $ s "hh"

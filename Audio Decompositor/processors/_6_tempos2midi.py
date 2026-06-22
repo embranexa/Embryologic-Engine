@@ -20,10 +20,11 @@ class Tempos2MIDI(Processor):
 
     def tempos2midi(self):
         cmd = [
-            'python', 'operators/_6_tempos2midi.py',
+            'operators/_6_tempos2midi.py',
         ]
 
-        run_cmd_with_env(cmd,'tempo_extractor')
+        run_cmd(cmd,
+                env='tempo_extractor')
 
     @catch_errors
     @timer

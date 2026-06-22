@@ -23,7 +23,7 @@ class Playlist2Songs(Processor):
             playlist_name
         ]
 
-        run_cmd_with_env(cmd,'requests')
+        run_cmd(cmd,'requests')
 
     @catch_errors
     @timer

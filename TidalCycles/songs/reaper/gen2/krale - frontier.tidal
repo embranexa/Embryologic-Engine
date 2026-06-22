@@ -1,0 +1,16 @@
+setbpm 88
+
+d1 $ stack [
+    n "<0 [- 0@3] 0 [[- 0] [- 0@3]]>*2" # s "kick",
+    n "<[- 0]!3 [- [0@3 0]]>*2" # s "snare"
+]
+
+offset = cN 0 "offset"
+
+d2 $ n ("[0(5,16),7(5,16,2)],[-@13 4@3]" |+ offset) # s "lead"
+
+do
+    let notes = "<0 [12@3 0] [10@3 9@3 0@2] [8@3 7@3 5@2]>" |+| "<0@4 [4@3 0] 0@3>" |+ offset
+    d3 $ n notes # s "ambient"
+
+d4 $ n ("<0 4 7 [9 11]>" |- "12" |+ offset) # s "bass"

@@ -1,0 +1,34 @@
+cps_v = 130/60/4
+
+setcps cps_v
+
+d1 $ n "0 -" 
+    # s "mydevice" 
+    # midichan 0
+
+d2 $ n "- 0" 
+    # s "mydevice" 
+    # midichan 1
+
+d2 silence
+
+d3 $ n ("c e f" |+ "<'maj 'min>") # s "mydevice" # midichan 2
+
+d3 silence
+
+do
+    let progression = "[c'maj e'min]/2"
+    d4 $ n progression # s "mydevice" # midichan 2
+
+d4 silence
+
+d4 $ s "bd!4"
+
+d4 silence
+
+x1 $ s "kick snare"
+    # cps cps_v
+
+x1 silence
+
+hush

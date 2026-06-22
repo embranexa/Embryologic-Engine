@@ -24,11 +24,11 @@ class Songs2URLs(Processor):
     def songs2urls(self,songs: list[str]):
 
         cmd = [
-            'python', 'operators/_1_songs2urls.py',
+            'operators/_1_songs2urls.py',
         ] + songs
 
-        run_cmd_with_env(cmd,'yt-search')
-        # run_cmd_with_env_and_logs(cmd,'yt-search')
+        run_cmd(cmd,
+                env='yt-search')
 
     def get_cached_songs(self):
 

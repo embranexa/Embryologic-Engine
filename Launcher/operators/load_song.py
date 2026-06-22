@@ -1,15 +1,18 @@
 import os, sys, json, subprocess
 
-from utils.paths import AUDIO_DECOMPOSITOR_DIR
+from utils.paths import ROOT_DIR
 from operators.process_connectors.touchdesigner import get_bottles_root
 
-def load_tempo_to_TD(song_name):
+def get_tempo(song):
     
     # 1. source -> tempo
-    source_path = AUDIO_DECOMPOSITOR_DIR / 'assets_cache' / song_name / 'metadata.json'
+    source_path = ROOT_DIR / f'Audio Decompositor/assets_cache/{song}/metadata.json'
     with open(source_path, 'r') as f:
         metadata = json.load(f)
     tempo = metadata['tempo']
+    return tempo
+
+def load_tempo_to_TD(tempo):
 
     # 2. tempo -> sink
     BOTTLES_CLI, BOTTLES_ROOT = get_bottles_root()
@@ -24,21 +27,26 @@ def load_tempo_to_TD(song_name):
 
     print(f'M*Tempo: {tempo}')
 
-def load_audio_to_reaper(song_name):
-    with open('/tmp/reaper_song.txt', 'w') as f:
-        f.write(song_name)
-    reaper_script = AUDIO_DECOMPOSITOR_DIR / 'ReaScript' / 'hydrate_template.lua'
+REAPER_DIR = ROOT_DIR / 'Reaper/ReaScripts'
+
+def load_audio_to_reaper(song,tempo):
+
+    contents = f'{song}\n{tempo}'
+    with open(REAPER_DIR / 'assets/reaper_song.txt', 'w') as f:
+        f.write(contents)
+
     subprocess.run(
-        ['/opt/REAPER/reaper', '-nonewinst', reaper_script],
+        ['/opt/REAPER/reaper', '-nonewinst', REAPER_DIR / 'load_jam.lua'],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL
     )
 
-def load_song(song_name):
-    print(f'A*Loading Song: "{song_name}"')
-    load_tempo_to_TD(song_name)
-    load_audio_to_reaper(song_name)
-    # subprocess.Popen(lambda: load_audio_to_reaper(song_name), shell=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def load_song(song):
+    print(f'A*Loading Song: "{song}"')
+    tempo = get_tempo(song)
+    load_tempo_to_TD(tempo)
+    load_audio_to_reaper(song,tempo)
+    # subprocess.Popen(lambda: load_audio_to_reaper(song), shell=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 if __name__ == '__main__':
 

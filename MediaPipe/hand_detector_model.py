@@ -12,15 +12,108 @@ import cv2, time
 # MP_HANDS = mediapipe.solutions.hands
 # MP_HANDS = mediapipe.tasks.python.vision.HandLandmarker
 
+from loggable import MsgType
+
+class Handedness_Verifier(Processor):
+    def __init__(self):
+        super().__init__()
+        self.prev_hands = {}  # {"Left": landmarks, "Right": landmarks}
+        self.prev_labels = {}
+
+    @staticmethod
+    def get_centroid(landmarks):
+        xs = [lm.x for lm in landmarks]
+        ys = [lm.y for lm in landmarks]
+        return (sum(xs)/len(xs), sum(ys)/len(ys))
+    
+    def build_corrected_handedness(self, assigned):
+        corrected = []
+        for label in ["Left", "Right"]:
+            if label in assigned:
+                category = Category(
+                    index=0 if label == "Right" else 1,
+                    score=1.0,  # or keep previous score if you track it
+                    display_name=label,
+                    category_name=label
+                )
+                corrected.append([category])
+        return corrected
+
+    def log_correction(self,result):
+        h = [hand[0].category_name for hand in result.handedness]
+        corrected_h = [hand[0].category_name for hand in result.corrected_handedness]
+        if h != corrected_h:
+            self.log('CORRECTING',msg_type=MsgType.ACTING)
+
+    def verify_handedness(self, result, enabled=True):
+        result.corrected_handedness = result.handedness
+
+        if not enabled or not result.hand_landmarks:
+            self.prev_hands = {}
+            return result
+
+        curr_hands = []
+        for i, hand_lms in enumerate(result.hand_landmarks):
+            centroid = self.get_centroid(hand_lms)
+            curr_hands.append({
+                "lm": hand_lms,
+                "centroid": centroid,
+                "mp_label": result.handedness[i][0].category_name if result.handedness else None,
+                "mp_score": result.handedness[i][0].score if result.handedness else 0
+            })
+
+        assigned = {}
+
+        # If first frame, initialize assignment based on MediaPipe label
+        if not self.prev_hands:
+            for c in curr_hands:
+                label = c["mp_label"]
+                if label in ["Left", "Right"]:
+                    assigned[label] = c["lm"]
+            # If two hands and labels are ambiguous, assign by x position
+            if len(curr_hands) == 2 and len(assigned) < 2:
+                curr_hands.sort(key=lambda h: h["centroid"][0])
+                assigned["Left"] = curr_hands[0]["lm"]
+                assigned["Right"] = curr_hands[1]["lm"]
+        else:
+            # Match by minimal distance to previous centroids
+            prev_centroids = {k: self.get_centroid(v) for k, v in self.prev_hands.items()}
+            used = set()
+            for curr in curr_hands:
+                best_label = None
+                best_dist = float('inf')
+                for label, prev_c in prev_centroids.items():
+                    if label in used:
+                        continue
+                    dx = curr["centroid"][0] - prev_c[0]
+                    dy = curr["centroid"][1] - prev_c[1]
+                    dist = dx*dx + dy*dy
+                    if dist < best_dist:
+                        best_dist = dist
+                        best_label = label
+                if best_label:
+                    assigned[best_label] = curr["lm"]
+                    used.add(best_label)
+            # If a hand is new (not matched), assign by MediaPipe label
+            for curr in curr_hands:
+                if curr["mp_label"] in ["Left", "Right"] and curr["mp_label"] not in assigned:
+                    assigned[curr["mp_label"]] = curr["lm"]
+
+        # Update memory for next frame
+        self.prev_hands = assigned
+
+        # Build corrected handedness output
+        result.corrected_handedness = self.build_corrected_handedness(self.prev_hands)
+
+        self.log_correction(result)
+
+        return result
+
 class Hand_Keypoint_Extractor(Processor):
     def __init__(self):
         super().__init__()
 
-        # self.start_time = time.monotonic()
-
-        # for handedness verification
-        self.prev_hands = {}  # {"left": landmarks, "right": landmarks}
-        self.prev_labels = {}
+        self.handedness_verifier = Handedness_Verifier()
 
     def connect(self):
 
@@ -61,108 +154,13 @@ class Hand_Keypoint_Extractor(Processor):
 
         return result
     
-    @staticmethod
-    def get_centroid(landmarks):
-        xs = [lm.x for lm in landmarks]
-        ys = [lm.y for lm in landmarks]
-        return (sum(xs)/len(xs), sum(ys)/len(ys))
-    
-    def build_corrected_handedness(self, assigned):
-    
-        corrected = []
-
-        for label in ["Left", "Right"]:
-            if label in assigned:
-
-                category = Category(
-                    index=0 if label == "Right" else 1,
-                    score=1.0,  # or keep previous score if you track it
-                    display_name=label.capitalize(),
-                    category_name=label.capitalize()
-                )
-
-                corrected.append([category])
-
-        return corrected
-    
-    def verify_handedness(self, result):
-
-        result.corrected_handedness = result.handedness
-
-        if not result.hand_landmarks:
-            self.prev_hands = {}
-            return result
-
-        curr_hands = []
-
-        # build current hand list
-        for i, hand_lms in enumerate(result.hand_landmarks):
-            centroid = Hand_Keypoint_Extractor.get_centroid(hand_lms)
-            curr_hands.append({
-                "lm": hand_lms,
-                "centroid": centroid,
-                "mp_label": result.handedness[i][0].category_name if result.handedness else None,
-                "mp_score": result.handedness[i][0].score if result.handedness else 0
-            })
-
-        assigned = {}
-
-        # if first frame → initialize
-        if not self.prev_hands:
-            if len(curr_hands) == 1:
-                c = curr_hands[0]
-                label = c["mp_label"] or "unknown"
-                assigned[label] = c["lm"]
-
-            elif len(curr_hands) >= 2:
-                # sort by x position
-                curr_hands.sort(key=lambda h: h["centroid"][0])
-                assigned["left"] = curr_hands[0]["lm"]
-                assigned["right"] = curr_hands[1]["lm"]
-
-        else:
-            # match by distance
-            prev_centroids = {
-                k: self.get_centroid(v)
-                for k, v in self.prev_hands.items()
-            }
-
-            used = set()
-
-            for curr in curr_hands:
-                best_label = None
-                best_dist = 1e9
-
-                for label, prev_c in prev_centroids.items():
-                    if label in used:
-                        continue
-
-                    dx = curr["centroid"][0] - prev_c[0]
-                    dy = curr["centroid"][1] - prev_c[1]
-                    dist = dx*dx + dy*dy
-
-                    if dist < best_dist:
-                        best_dist = dist
-                        best_label = label
-
-                if best_label:
-                    assigned[best_label] = curr["lm"]
-                    used.add(best_label)
-
-        # update memory
-        self.prev_hands = assigned
-
-        # result.corrected_handedness = assigned
-        result.corrected_handedness = self.build_corrected_handedness(self.prev_hands)
-
-        return result
-    
     def process(self, frame):
 
         result = self.extract_landmarks(frame)
 
         # RUNS BUT LOWKEY TRASH ANALYSIS
         # result = self.verify_handedness(result)
+        result = self.handedness_verifier.verify_handedness(result,enabled=False)
 
         return frame, result
     
@@ -231,11 +229,12 @@ class Keypoint_Drawer(Processor):
             return 'right' if hand_side == 'left' else 'left'
         
         # print(result)
-        handedness = result.handedness
-        # handedness = result.corrected_handedness
+        # handedness = result.handedness
+        handedness = result.corrected_handedness
         hands = [extract_side(hand) for hand in handedness]
         try:
             index_left = hands.index('left')
+            # print(hands,index_left)
             if index_left != -1:
                 keypoints = [result.hand_landmarks[index_left]]
                 frame = Keypoint_Drawer.draw_hand_landmarks_tasks_only(frame, keypoints)

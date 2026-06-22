@@ -1,0 +1,6 @@
+let riser = pF "riser"
+
+d1 $ stack [
+    riser (smooth "0 1" |/ "2") # s "riser",
+    n "0" # s "riser"
+]

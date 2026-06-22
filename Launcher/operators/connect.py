@@ -1,33 +1,20 @@
-import sys, subprocess
+import sys
 
-from operators.monitor_processes import *
+from operators.monitors.processes import *
 from operators.process_connectors import *
+from operators.activate_optimizers import activate_optimizers
 
-def clean_serial():
-    # cmd = ['conda', 'run', '-n', 'sensor', 'python', 'operators/clean_serial.py']
-    ENV_PATH = '/home/embryonia/miniconda3/envs/sensor/bin/python'
-
-    cmd = [
-       ENV_PATH,
-       'operators/clean_serial.py'
-    ]   
-    subprocess.run(cmd)
-
-def connect_processes(ignore_sensors):
-
-    if not ignore_sensors:
-        clean_serial()
+def connect_processes():
 
     connected_all = True
 
     print('I*Connecting processes...')
     
     for process in PROCESS_ID_PATTERNS.keys():
-
-        if process == 'MediaPipe' and ignore_sensors:
-            continue
-
         connect_func = eval(f'connect_{process.lower()}')
+
+        if process == 'MediaPipe':
+            continue
 
         try:
             status = connect_func()
@@ -54,14 +41,16 @@ def main():
     ignore_sensors = len(args) and '--ignore-devices' in args
 
     if not ignore_sensors:
-        from operators.monitor_sensors import monitor_all as monitor_all_sensors
+        from operators.monitors.sensors import monitor_all_sensors
         if not monitor_all_sensors(log=False):
             print('W*Not all sensors connected. Connect them first. Aborting')
             return
         else:
             print('A*Sensors connected. Proceeding')
 
-    connect_processes(ignore_sensors)
+    activate_optimizers()
+
+    connect_processes()
 
 if __name__=='__main__':
     main()

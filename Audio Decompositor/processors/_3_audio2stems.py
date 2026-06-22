@@ -31,12 +31,13 @@ class Audio2Stems(Processor):
 
         # -j -> parallel jobs
         cmd = [
-            'demucs', 
             '--out', self.sink_repo,
-            '--two-stems','drums',  # Only extract drums
+            # '--two-stems','drums',  # Only extract drums
         ] + audio_files
 
-        run_cmd_with_env(cmd,'stem-splitter')
+        run_cmd(cmd,
+                env='stem-splitter',
+                bin='demucs')
 
     @catch_errors
     @timer

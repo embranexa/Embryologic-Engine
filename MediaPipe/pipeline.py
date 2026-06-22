@@ -49,41 +49,23 @@ class Web_Cam_Source(Source):
 
     def connect(self):
 
-        # Replace with your webcam device (e.g., /dev/video0 on Linux)
-
-
-        self.cap = cv2.VideoCapture(self.webcam)
+        # self.cap = cv2.VideoCapture(self.webcam)
+        self.cap = cv2.VideoCapture(self.webcam, cv2.CAP_V4L2) # after booting, will launch in lower resolution w/o this adjustment
         if not self.cap.isOpened():
             raise RuntimeError(f"Failed to open webcam: {self.webcam}")
 
         # makes FPS wayyyy faster
         self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG'))
 
-        # BREAKS ??
-        # self.log(self.get_attributes())
-        # return
-
-        # Apply settings HERE
-        # self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-        # self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 360)
+        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
         # self.cap.set(cv2.CAP_PROP_FPS, 60)
 
-        attributes = {
-            'width':self.cap.get(cv2.CAP_PROP_FRAME_WIDTH),
-            'height':self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT),
-            'fps':self.cap.get(cv2.CAP_PROP_FPS)
-        }
+        # # force negotiation
+        # for _ in range(10):
+        #     self.cap.read()
 
-        self.log(attributes)
-
-        return
-
-        # cap = cv2.VideoCapture(self.webcam)
-        cap = cv2.VideoCapture(0)
-        cap.set(3, 1280)  # Set width to 1280 (720p)
-        cap.set(4, 720)   # Set height to 720 (720p)
-
-        self.cap = cap
+        self.log(self.get_attributes())
 
     def close(self):
         self.cap.release()
@@ -173,13 +155,14 @@ class Log_Streamer_Sink(Sink_Keypoint):
         super().__init__()
 
     def send(self,address,payload):
+        return
         self.log(f'{address} {payload}',msg_type=MsgType.SENDING)
 
     def consume(self,result):
         super().consume(result)
         
-        print()
-        print()
+        # print()
+        # print()
 
 class OSC_Sink_Keypoint(Sink_Keypoint):
     def __init__(self,host='127.0.0.1',port=8002):

@@ -1,24 +1,38 @@
 import subprocess
 
-def run_cmd(cmd):
-    return subprocess.run(
-        cmd,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True
-    )
+from utils.is_plugin import is_run_plugin
 
-def run_cmd_with_env(cmd,env):
-    cmd = ['conda', 'run', '-n', env] + cmd
-    return run_cmd(cmd)
+def cmd_with_env(cmd,env,bin='python'):
 
-def run_cmd_with_logs(cmd):
-    print('[SUBPROCESS]', cmd)
+    if is_run_plugin():
+        env_path = f'/home/embryonia/miniconda3/envs/{env}/bin/{bin}'
+        
+        prefix = [env_path]
+        # if cmd[0] == 'python':
+        #     cmd = cmd[1:]
+        cmd = prefix + cmd
+        return cmd
+
+    else:
+        prefix = ['conda', 'run', '-n', env, bin]
+        cmd = prefix + cmd
+        return cmd
+
+def run_cmd(cmd,env=None,bin='python',log=False):
+
+    if env:
+        cmd = cmd_with_env(cmd,env,bin)
+
+    # print(cmd)
     
-    return subprocess.run(
-        cmd
-    )
-
-def run_cmd_with_env_and_logs(cmd,env):
-    cmd = ['conda', 'run', '-n', env] + cmd
-    return run_cmd_with_logs(cmd)
+    if log:
+        return subprocess.run(
+            cmd
+        )
+    else:
+        return subprocess.run(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True
+        )

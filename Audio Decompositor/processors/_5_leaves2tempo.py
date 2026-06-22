@@ -27,10 +27,11 @@ class Leaves2Tempos(Processor):
 
     def leaves2tempos(self,bombo_leaves: list[str]):
         cmd = [
-            'python', 'operators/_5_leaves2tempos.py',
+            'operators/_5_leaves2tempos.py',
         ] + bombo_leaves
 
-        run_cmd_with_env(cmd,'tempo_extractor')
+        run_cmd(cmd,
+                env='tempo_extractor')
 
     @catch_errors
     @timer

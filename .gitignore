@@ -18,4 +18,8 @@ Enclosure/*/*.blend1
 __pycache__/
 .vscode/
 minimize_latency
-Sensor
+ESP-IDF
+Reaper/*/Backups
+Reaper/*/Media
+Reaper/*/*/Backups
+Reaper/*/*/Media

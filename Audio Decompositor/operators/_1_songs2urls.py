@@ -1,5 +1,9 @@
 import json
 
+
+def postprocess_name(s):
+    return s.replace('.', '')
+
 def harvest_url(search,surrogate=False):
 
     if surrogate:
@@ -24,7 +28,7 @@ def harvest_url(search,surrogate=False):
 
     return {
         'url':url,
-        'title':title
+        'title':postprocess_name(title)
     }
 
 def main(query_strings,surrogate=False):

@@ -1,5 +1,6 @@
 from PySide6.QtCore import Qt, QProcess
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget, QSizePolicy, QPushButton, QTextEdit
+from PySide6.QtWidgets import QLabel, QVBoxLayout, QGridLayout, QHBoxLayout, QWidget, QSizePolicy, QPushButton, QTextEdit
+from PySide6.QtGui import QFont
 
 from abc import abstractmethod
 from pathlib import Path
@@ -17,9 +18,10 @@ class Window_Base:
         self.page = QWidget()
         self.layout = QVBoxLayout()
 
-        label = QLabel(title)
-        label.setAlignment(Qt.AlignTop | Qt.AlignCenter)
-        self.layout.addWidget(label)
+        self.generate_label(self.layout,title)
+
+        self.horizontal = QHBoxLayout()
+        self.layout.addLayout(self.horizontal)
 
         self.feedback_container = self.generate_feedback_container()
         self.process = None
@@ -41,17 +43,33 @@ class Window_Base:
     # ======= [ UI ] =======
     
     @staticmethod
-    def generate_label(stack,text,alignment='center'):
+    def generate_label(stack,text,alignment='center',font_size=10):
         label = QLabel(text)
+
         if alignment=='center':
             label.setAlignment(Qt.AlignTop | Qt.AlignCenter)
+
+        # Set font size
+        font = QFont()
+        font.setPointSize(font_size)  # Set the desired font size (e.g., 18)
+        label.setFont(font)
+
         stack.addWidget(label)
         return label
 
     @staticmethod
-    def generate_button(stack,text,callback):
+    def generate_button(stack,text,callback,width=None,font_size=None):
         btn = QPushButton(text)
         btn.clicked.connect(callback)
+
+        if width:
+            btn.setFixedWidth(width)
+
+        if font_size:
+            font = QFont()
+            font.setPointSize(font_size)  # Set font size to 16 points
+            btn.setFont(font)
+
         stack.addWidget(btn)
         return btn
     
@@ -69,6 +87,36 @@ class Window_Base:
             callback=callback
         )
     
+    @staticmethod
+    def generate_panel(stack,layout='vertical',bordered=True,grid_coords=None):
+        panel_widget = QWidget()
+
+        if layout == 'vertical':
+            panel_layout = QVBoxLayout(panel_widget)
+        elif layout == 'horizontal':
+            panel_layout = QHBoxLayout(panel_widget)
+        elif layout == 'grid':
+            panel_layout = QGridLayout(panel_widget)
+        else:
+            raise Exception('wrong layout type specified')
+
+        if bordered:
+            panel_layout.setContentsMargins(12, 12, 12, 12)
+            panel_layout.setSpacing(8)
+
+            panel_widget.setObjectName('panel')
+        else:
+            panel_layout.setContentsMargins(0,0,0,0)
+            panel_layout.setSpacing(4)
+
+        if not grid_coords:
+            stack.addWidget(panel_widget)
+        else:
+            row, col = grid_coords
+            stack.addWidget(panel_widget, row, col)
+
+        return panel_layout
+
     # ======= [ FEEDBACK PROCESSING ] =======
     
     @staticmethod
@@ -81,19 +129,6 @@ class Window_Base:
         feedback_container.setObjectName('shell')
 
         return feedback_container
-    
-    @staticmethod
-    def generate_panel(stack):
-        panel_widget = QWidget()
-        panel_layout = QVBoxLayout(panel_widget)
-        panel_layout.setContentsMargins(12, 12, 12, 12)
-        panel_layout.setSpacing(8)
-
-        panel_widget.setObjectName('panel')
-
-        stack.addWidget(panel_widget)
-
-        return panel_layout
     
     def generate_feedback_panel(self,stack):
         panel_layout = Window_Base.generate_panel(stack)
@@ -121,13 +156,20 @@ class Window_Base:
         color = symbol2hex(symbol)
         return f'<span style="color:{color};">{msg}</span>'
 
-    def stream_feedback(self,line):
+    def stream_feedback(self,line,shell_target=None):
         html_line = Window_Base.colorize_log_line(line)
-        self.feedback_container.append(html_line)
-        # self.feedback_container.insertPlainText(f'\n{line}')
 
-    def flush_feedback_container(self):
-        self.feedback_container.setText('')
+        if not shell_target:
+            shell_target = self.feedback_container
+
+        shell_target.append(html_line)
+
+    def flush_feedback_container(self,shell_target=None):
+
+        if not shell_target:
+            shell_target = self.feedback_container
+
+        shell_target.setText('')
     
     # ======= [ SUBPROCESS ] =======
 
@@ -196,7 +238,7 @@ class Window_Base:
         self.process.readyReadStandardError.connect(callback_logs_wrapper)
         self.process.finished.connect(callback_finished)
 
-        # self.stream_feedback(f'Running Process: {cmd}')
+        self.stream_feedback(f'Running Process: {cmd}')
         self.process.start()
 
     def callback_finished(self):

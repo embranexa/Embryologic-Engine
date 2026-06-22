@@ -1,0 +1,40 @@
+-- ghci -ghci-script ~/.cabal/store/ghc-8.8.4/tidal-1.10.2-301b9cbfcbd3cf0c5d5389e4ba427195584fd87f63d9ac8056aaf7b21576a4d0/share/BootTidal.hs 
+-- :script ./launch_osc_stream.tidal
+
+-- source: https://tidalcycles.org/docs/configuration/MIDIOSC/osc/
+
+-- 1. target (sink)
+let target = Target
+      { oName = "visualiser"
+      , oAddress = "127.0.0.1"
+      , oPort = 5050
+      , oLatency = 0.2
+      , oSchedule = Live
+      , oWindow = Nothing
+      , oHandshake = False
+      , oBusPort = Nothing
+      }
+    -- 2. message structure/schema
+    oscplay = OSC "/play" $
+      ArgList
+        [ ("s", Nothing)
+        , ("vowel", Just $ VS "a")
+        , ("pan", Just $ VF 0.5)
+        , ("volume", Just $ VF 1)
+        , ("cut", Just $ VI 1)
+        , ("intensity", Just $ VI 0)
+        ]
+    -- 3. custom parameter
+    intensity = pF "intensity"
+    -- 4. mapping schema to target
+    oscmap = [(target, [oscplay])]
+    -- 5. extend config to override SuperDirt listener
+    cfg = defaultConfig { cCtrlListen = False }
+    
+-- 6. initialize stream
+stream <- startStream cfg oscmap
+
+-- 7. shortcut
+let x1 = streamReplace stream 1
+
+:i x1

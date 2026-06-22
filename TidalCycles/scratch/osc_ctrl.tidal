@@ -1,0 +1,67 @@
+speed cF 1 "hello"
+
+d1 $ sound "bd" # speed (cF 1 "hello")
+
+d1 $ s "metal" # n fromIntegral $ (cI 1 "hello")
+
+parseBP_E $ show (cI 1 "hello")
+
+cS "0" "hell"
+
+cF 1 "hello"
+
+n $ parseBP_E (cS "0" "hello")
+
+
+
+
+-- Pattern String
+ctrl_value = (cS "0" "hello")
+
+:i ctrl_value
+
+-- ControlPattern
+note_pattern = n "0"
+
+-- Data.String.IsString p => p
+string = "0"
+
+-- (Enumerable a, Parseable a) => Pattern a
+tidal_string = parseBP_E string
+
+-- ControlPattern
+dynamic_ctrl_pattern = n tidal_string
+
+-- Pattern Note -> ControlPattern
+:i n
+
+-- Pattern Note
+ctrl_note = cN 0 "hello"
+
+
+
+d1 $ n ctrl_note +| "0!10"
+    # s "metal"
+
+:i defaultConfig
+
+ctrl_v = cT 1 "repeat"
+
+d1 $ s (fast ctrl_v "kick")
+
+-- using plugin.tidal, TD osc stream doesn't receive ctrl messages; only superDirt
+x1 $ s (fast ctrl_v "kick")
+
+x1 $ s "stfu" # n (cN 0 "repeat")
+
+d1 $ s "metal" # n (cN 0 "repeat")
+
+-- ========
+
+let test = pF "test"
+
+x1 $ test ("0 .. 3" / 3) # s "kick"
+
+x1 $ test "0!4" # s "kick"
+
+x1 silence

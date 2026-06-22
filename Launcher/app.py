@@ -13,6 +13,8 @@ class Router(QMainWindow):
             'hub':Window_Hub,
             'monitor_processes':Window_Monitor_Processes,
             'monitor_sensors':Window_Monitor_Sensors,
+            'monitor_optimizers':Window_Monitor_Optimizers,
+            'monitor_hardware':Window_Monitor_Hardware,
             'decomposite_audio':Window_Decomposite_Audio,
             'load_song':Window_Load_Song,
         }

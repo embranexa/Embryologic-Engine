@@ -1,0 +1,11 @@
+setbpm 140
+
+d1 $ fast 2 $ stack [
+    n "<[0@7 0] - [- 0] ->" # s "kick",
+    n "<- [0@2 0] - 0>" # s "snare"
+]
+
+do
+    let notes = "<[0 -] [2@3 -2@3 0@2]>" |+ offset
+    d2 $ n (notes |+ "0,4,7") # s "lead"
+    d3 $ n (notes |- "0") # s "bass"

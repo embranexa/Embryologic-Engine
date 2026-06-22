@@ -32,7 +32,9 @@ class URLs2Audio(Processor):
             '--audio-format', 'wav',
         ] + urls
 
-        run_cmd_with_env(cmd,'yt-dl')
+        run_cmd(cmd,
+                bin='yt-dlp',
+                env='yt-dl')
 
     def postprocess_names(self):
 
@@ -43,8 +45,16 @@ class URLs2Audio(Processor):
                 return s  # no dots at all
             return s[:last].replace('.', '') + s[last:]
         
+        def weird_shit(s):
+            return s.replace('｜','|').replace('＂',"\"")
+        
+        def postprocess_chain(s):
+            s = keep_last_dot(s)
+            s = weird_shit(s)
+            return s
+        
         for audio_file in get_files(self.sink_repo):
-            new_name = self.sink_repo / keep_last_dot(audio_file.name)
+            new_name = self.sink_repo / postprocess_chain(audio_file.name)
             rename(audio_file,new_name)
 
     def get_search_results(self):

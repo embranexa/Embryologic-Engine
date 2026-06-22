@@ -1,0 +1,2124 @@
+{
+  "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp/playlists?offset=0&limit=50&locale=en-US,en;q%3D0.5",
+  "limit": 50,
+  "next": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp/playlists?offset=50&limit=50&locale=en-US,en;q%3D0.5",
+  "offset": 0,
+  "previous": null,
+  "total": 85,
+  "items": [
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/6T7K0Hiy5DMUj2wY8jIIrt"
+      },
+      "href": "https://api.spotify.com/v1/playlists/6T7K0Hiy5DMUj2wY8jIIrt",
+      "id": "6T7K0Hiy5DMUj2wY8jIIrt",
+      "images": [
+        {
+          "height": 640,
+          "url": "https://mosaic.scdn.co/640/ab67616d00001e0204bbeaf881ef3bb778ba3d52ab67616d00001e021b2033b4453ce751f27e2aa0ab67616d00001e02cfeb14e249498c4c8eb41c1eab67616d00001e02eeeb495cfcb4dd8bcab78535",
+          "width": 640
+        },
+        {
+          "height": 300,
+          "url": "https://mosaic.scdn.co/300/ab67616d00001e0204bbeaf881ef3bb778ba3d52ab67616d00001e021b2033b4453ce751f27e2aa0ab67616d00001e02cfeb14e249498c4c8eb41c1eab67616d00001e02eeeb495cfcb4dd8bcab78535",
+          "width": 300
+        },
+        {
+          "height": 60,
+          "url": "https://mosaic.scdn.co/60/ab67616d00001e0204bbeaf881ef3bb778ba3d52ab67616d00001e021b2033b4453ce751f27e2aa0ab67616d00001e02cfeb14e249498c4c8eb41c1eab67616d00001e02eeeb495cfcb4dd8bcab78535",
+          "width": 60
+        }
+      ],
+      "name": "UK DnB",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAI4ccIW6SyySZqcozedBNkgWxd8Bs",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/6T7K0Hiy5DMUj2wY8jIIrt/tracks",
+        "total": 32
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/6T7K0Hiy5DMUj2wY8jIIrt/items",
+        "total": 32
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:6T7K0Hiy5DMUj2wY8jIIrt"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/4pBJgsBvC7QrarYrZThMYH"
+      },
+      "href": "https://api.spotify.com/v1/playlists/4pBJgsBvC7QrarYrZThMYH",
+      "id": "4pBJgsBvC7QrarYrZThMYH",
+      "images": [
+        {
+          "height": 640,
+          "url": "https://mosaic.scdn.co/640/ab67616d00001e02089ced796eb65aae0114fa04ab67616d00001e0210cf6246742cc49070fd514cab67616d00001e02875bb799e1cbf0d72ee686b2ab67616d00001e02ec3d724c16d01c68a8f1fedf",
+          "width": 640
+        },
+        {
+          "height": 300,
+          "url": "https://mosaic.scdn.co/300/ab67616d00001e02089ced796eb65aae0114fa04ab67616d00001e0210cf6246742cc49070fd514cab67616d00001e02875bb799e1cbf0d72ee686b2ab67616d00001e02ec3d724c16d01c68a8f1fedf",
+          "width": 300
+        },
+        {
+          "height": 60,
+          "url": "https://mosaic.scdn.co/60/ab67616d00001e02089ced796eb65aae0114fa04ab67616d00001e0210cf6246742cc49070fd514cab67616d00001e02875bb799e1cbf0d72ee686b2ab67616d00001e02ec3d724c16d01c68a8f1fedf",
+          "width": 60
+        }
+      ],
+      "name": "Adriatic",
+      "owner": {
+        "display_name": "Joel G.",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/31zjco7qj3cu2v37f3mm46rkzkqi"
+        },
+        "href": "https://api.spotify.com/v1/users/31zjco7qj3cu2v37f3mm46rkzkqi",
+        "id": "31zjco7qj3cu2v37f3mm46rkzkqi",
+        "type": "user",
+        "uri": "spotify:user:31zjco7qj3cu2v37f3mm46rkzkqi"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAANAqwSi/ZzZGlMIRTax4Jo4OvpSrL",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/4pBJgsBvC7QrarYrZThMYH/tracks",
+        "total": 45
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/4pBJgsBvC7QrarYrZThMYH/items",
+        "total": 45
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:4pBJgsBvC7QrarYrZThMYH"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/4vRZlZhEelgsWv6y680MJh"
+      },
+      "href": "https://api.spotify.com/v1/playlists/4vRZlZhEelgsWv6y680MJh",
+      "id": "4vRZlZhEelgsWv6y680MJh",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84ee10e4b318800edc076073cd",
+          "width": null
+        }
+      ],
+      "name": "Last Goodbye",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAJaDiyeyO0Nko0yyI3a3uWioKKxQB",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/4vRZlZhEelgsWv6y680MJh/tracks",
+        "total": 79
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/4vRZlZhEelgsWv6y680MJh/items",
+        "total": 79
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:4vRZlZhEelgsWv6y680MJh"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/1B9dLJGrmxViqDhdWzM0gq"
+      },
+      "href": "https://api.spotify.com/v1/playlists/1B9dLJGrmxViqDhdWzM0gq",
+      "id": "1B9dLJGrmxViqDhdWzM0gq",
+      "images": [
+        {
+          "height": 640,
+          "url": "https://mosaic.scdn.co/640/ab67616d00001e0221b550b66cf1391c6642088cab67616d00001e02b4916183f769aca218acb85fab67616d00001e02cb3f67e8026e2e493a1e8262ab67616d00001e02f5bf6cc73913a539ca7a56bb",
+          "width": 640
+        },
+        {
+          "height": 300,
+          "url": "https://mosaic.scdn.co/300/ab67616d00001e0221b550b66cf1391c6642088cab67616d00001e02b4916183f769aca218acb85fab67616d00001e02cb3f67e8026e2e493a1e8262ab67616d00001e02f5bf6cc73913a539ca7a56bb",
+          "width": 300
+        },
+        {
+          "height": 60,
+          "url": "https://mosaic.scdn.co/60/ab67616d00001e0221b550b66cf1391c6642088cab67616d00001e02b4916183f769aca218acb85fab67616d00001e02cb3f67e8026e2e493a1e8262ab67616d00001e02f5bf6cc73913a539ca7a56bb",
+          "width": 60
+        }
+      ],
+      "name": "Groovy",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAS95zLQQhN2Cn6U1Bfsn9CE+ZFSsJ",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/1B9dLJGrmxViqDhdWzM0gq/tracks",
+        "total": 107
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/1B9dLJGrmxViqDhdWzM0gq/items",
+        "total": 107
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:1B9dLJGrmxViqDhdWzM0gq"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/3yH0jFnDcvtHLm49V0x4QZ"
+      },
+      "href": "https://api.spotify.com/v1/playlists/3yH0jFnDcvtHLm49V0x4QZ",
+      "id": "3yH0jFnDcvtHLm49V0x4QZ",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da8423bd8e9673edba157097e3ab",
+          "width": null
+        }
+      ],
+      "name": "sib sesh",
+      "owner": {
+        "display_name": "roxy",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/roxxilynn"
+        },
+        "href": "https://api.spotify.com/v1/users/roxxilynn",
+        "id": "roxxilynn",
+        "type": "user",
+        "uri": "spotify:user:roxxilynn"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAADhSxnYcQkOVfy6oVVuHOKoqrzAHy",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/3yH0jFnDcvtHLm49V0x4QZ/tracks",
+        "total": 12
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/3yH0jFnDcvtHLm49V0x4QZ/items",
+        "total": 12
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:3yH0jFnDcvtHLm49V0x4QZ"
+    },
+    {
+      "collaborative": false,
+      "description": "to whom it may concern",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/0HxQXFqCTxZMFTE0s36zDY"
+      },
+      "href": "https://api.spotify.com/v1/playlists/0HxQXFqCTxZMFTE0s36zDY",
+      "id": "0HxQXFqCTxZMFTE0s36zDY",
+      "images": [
+        {
+          "height": 640,
+          "url": "https://mosaic.scdn.co/640/ab67616d00001e02478bfd5562acad46103b858aab67616d00001e02bd0b227687256814d39beed6ab67616d00001e02f6038a136c4f85fe5ab6c594ab67616d00001e02f837b9a5fd3eb20ffada09d9",
+          "width": 640
+        },
+        {
+          "height": 300,
+          "url": "https://mosaic.scdn.co/300/ab67616d00001e02478bfd5562acad46103b858aab67616d00001e02bd0b227687256814d39beed6ab67616d00001e02f6038a136c4f85fe5ab6c594ab67616d00001e02f837b9a5fd3eb20ffada09d9",
+          "width": 300
+        },
+        {
+          "height": 60,
+          "url": "https://mosaic.scdn.co/60/ab67616d00001e02478bfd5562acad46103b858aab67616d00001e02bd0b227687256814d39beed6ab67616d00001e02f6038a136c4f85fe5ab6c594ab67616d00001e02f837b9a5fd3eb20ffada09d9",
+          "width": 60
+        }
+      ],
+      "name": "textures :)",
+      "owner": {
+        "display_name": "boo",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/1rbiybq82ims42l6zs6ozjnbj"
+        },
+        "href": "https://api.spotify.com/v1/users/1rbiybq82ims42l6zs6ozjnbj",
+        "id": "1rbiybq82ims42l6zs6ozjnbj",
+        "type": "user",
+        "uri": "spotify:user:1rbiybq82ims42l6zs6ozjnbj"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAOkm9f9bCQApHHJOdwt6J2h8EOWjn",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/0HxQXFqCTxZMFTE0s36zDY/tracks",
+        "total": 11
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/0HxQXFqCTxZMFTE0s36zDY/items",
+        "total": 11
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:0HxQXFqCTxZMFTE0s36zDY"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/69lQIQzPunYdpu5rXqoUCF"
+      },
+      "href": "https://api.spotify.com/v1/playlists/69lQIQzPunYdpu5rXqoUCF",
+      "id": "69lQIQzPunYdpu5rXqoUCF",
+      "images": [
+        {
+          "height": null,
+          "url": "https://i.scdn.co/image/ab67616d00001e0256a29973cd023d6b41be9ed5",
+          "width": null
+        }
+      ],
+      "name": "Lexa",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAABZcAPwnbm4bV0vPqVf6M8sgcqrs6",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/69lQIQzPunYdpu5rXqoUCF/tracks",
+        "total": 3
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/69lQIQzPunYdpu5rXqoUCF/items",
+        "total": 3
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:69lQIQzPunYdpu5rXqoUCF"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/1E0Smt7swF9uB7Uo8NdxuQ"
+      },
+      "href": "https://api.spotify.com/v1/playlists/1E0Smt7swF9uB7Uo8NdxuQ",
+      "id": "1E0Smt7swF9uB7Uo8NdxuQ",
+      "images": [
+        {
+          "height": null,
+          "url": "https://i.scdn.co/image/ab67616d00001e024892a77ad056726521561bc0",
+          "width": null
+        }
+      ],
+      "name": "Rhythmicity v2",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAABFV7TK1rcez14ESosNKlprQXM/MM",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/1E0Smt7swF9uB7Uo8NdxuQ/tracks",
+        "total": 2
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/1E0Smt7swF9uB7Uo8NdxuQ/items",
+        "total": 2
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:1E0Smt7swF9uB7Uo8NdxuQ"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/7cu1GYWoGPtBfe8t1PE6bq"
+      },
+      "href": "https://api.spotify.com/v1/playlists/7cu1GYWoGPtBfe8t1PE6bq",
+      "id": "7cu1GYWoGPtBfe8t1PE6bq",
+      "images": [
+        {
+          "height": null,
+          "url": "https://i.scdn.co/image/ab67616d00001e026841c8f2dfa5290983e76e5c",
+          "width": null
+        }
+      ],
+      "name": "At The End Of The Day",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAAvTtUgd7KzQ+YYQLO5ZgFl7SZZHC",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/7cu1GYWoGPtBfe8t1PE6bq/tracks",
+        "total": 1
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/7cu1GYWoGPtBfe8t1PE6bq/items",
+        "total": 1
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:7cu1GYWoGPtBfe8t1PE6bq"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/7uT0K6bT7lfAuFyNlcb9nE"
+      },
+      "href": "https://api.spotify.com/v1/playlists/7uT0K6bT7lfAuFyNlcb9nE",
+      "id": "7uT0K6bT7lfAuFyNlcb9nE",
+      "images": [
+        {
+          "height": 640,
+          "url": "https://mosaic.scdn.co/640/ab67616d00001e020cf5edbc988b32e6be5c8ac2ab67616d00001e024b43da370872ad788d7df3fcab67616d00001e02d5262c5ff5f3f9279c172742ab67616d00001e02f1f3e0667d8ba88ee19ac5a4",
+          "width": 640
+        },
+        {
+          "height": 300,
+          "url": "https://mosaic.scdn.co/300/ab67616d00001e020cf5edbc988b32e6be5c8ac2ab67616d00001e024b43da370872ad788d7df3fcab67616d00001e02d5262c5ff5f3f9279c172742ab67616d00001e02f1f3e0667d8ba88ee19ac5a4",
+          "width": 300
+        },
+        {
+          "height": 60,
+          "url": "https://mosaic.scdn.co/60/ab67616d00001e020cf5edbc988b32e6be5c8ac2ab67616d00001e024b43da370872ad788d7df3fcab67616d00001e02d5262c5ff5f3f9279c172742ab67616d00001e02f1f3e0667d8ba88ee19ac5a4",
+          "width": 60
+        }
+      ],
+      "name": "Rhythmicity",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAALL/LGW9mhEDuxxBRCRuO6MoJlFj9",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/7uT0K6bT7lfAuFyNlcb9nE/tracks",
+        "total": 39
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/7uT0K6bT7lfAuFyNlcb9nE/items",
+        "total": 39
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:7uT0K6bT7lfAuFyNlcb9nE"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/46FbRY4EYVIR0FnL6r6t66"
+      },
+      "href": "https://api.spotify.com/v1/playlists/46FbRY4EYVIR0FnL6r6t66",
+      "id": "46FbRY4EYVIR0FnL6r6t66",
+      "images": [
+        {
+          "height": 640,
+          "url": "https://mosaic.scdn.co/640/ab67616d00001e022010672ede08d6423cef5eeeab67616d00001e0259258c0cfc615670cf20bc12ab67616d00001e0261d099fde6c64dc5a90742a4ab67616d00001e0278cb3d2e25c2424c1eee3fe5",
+          "width": 640
+        },
+        {
+          "height": 300,
+          "url": "https://mosaic.scdn.co/300/ab67616d00001e022010672ede08d6423cef5eeeab67616d00001e0259258c0cfc615670cf20bc12ab67616d00001e0261d099fde6c64dc5a90742a4ab67616d00001e0278cb3d2e25c2424c1eee3fe5",
+          "width": 300
+        },
+        {
+          "height": 60,
+          "url": "https://mosaic.scdn.co/60/ab67616d00001e022010672ede08d6423cef5eeeab67616d00001e0259258c0cfc615670cf20bc12ab67616d00001e0261d099fde6c64dc5a90742a4ab67616d00001e0278cb3d2e25c2424c1eee3fe5",
+          "width": 60
+        }
+      ],
+      "name": "New",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAM3xq0WTJ15fYXsy49vK47v3ha0T7",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/46FbRY4EYVIR0FnL6r6t66/tracks",
+        "total": 15
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/46FbRY4EYVIR0FnL6r6t66/items",
+        "total": 15
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:46FbRY4EYVIR0FnL6r6t66"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/6439Gued0QTfdbUX2RQczE"
+      },
+      "href": "https://api.spotify.com/v1/playlists/6439Gued0QTfdbUX2RQczE",
+      "id": "6439Gued0QTfdbUX2RQczE",
+      "images": [
+        {
+          "height": 640,
+          "url": "https://mosaic.scdn.co/640/ab67616d00001e02733a9257a4700ff2141de83aab67616d00001e029b2ffcb718c4c8d08ff3a2e4ab67616d00001e02cd993818ef3ee77c47b7cca3ab67616d00001e02e612c0392006f72c2fa4b3af",
+          "width": 640
+        },
+        {
+          "height": 300,
+          "url": "https://mosaic.scdn.co/300/ab67616d00001e02733a9257a4700ff2141de83aab67616d00001e029b2ffcb718c4c8d08ff3a2e4ab67616d00001e02cd993818ef3ee77c47b7cca3ab67616d00001e02e612c0392006f72c2fa4b3af",
+          "width": 300
+        },
+        {
+          "height": 60,
+          "url": "https://mosaic.scdn.co/60/ab67616d00001e02733a9257a4700ff2141de83aab67616d00001e029b2ffcb718c4c8d08ff3a2e4ab67616d00001e02cd993818ef3ee77c47b7cca3ab67616d00001e02e612c0392006f72c2fa4b3af",
+          "width": 60
+        }
+      ],
+      "name": "Instrumental",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAACc9GHv8dT9c6nkQQr9LhxBfJAwLG",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/6439Gued0QTfdbUX2RQczE/tracks",
+        "total": 8
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/6439Gued0QTfdbUX2RQczE/items",
+        "total": 8
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:6439Gued0QTfdbUX2RQczE"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/6RRteKKln83upHCuU2enJK"
+      },
+      "href": "https://api.spotify.com/v1/playlists/6RRteKKln83upHCuU2enJK",
+      "id": "6RRteKKln83upHCuU2enJK",
+      "images": [
+        {
+          "height": 640,
+          "url": "https://mosaic.scdn.co/640/ab67616d00001e0205d081cbdc2f67d37a364d63ab67616d00001e024e214c131847f04a45e66dd0ab67616d00001e025e145eb24e282b9554501a27ab67616d00001e02a75e532b61dac3ddafd022ef",
+          "width": 640
+        },
+        {
+          "height": 300,
+          "url": "https://mosaic.scdn.co/300/ab67616d00001e0205d081cbdc2f67d37a364d63ab67616d00001e024e214c131847f04a45e66dd0ab67616d00001e025e145eb24e282b9554501a27ab67616d00001e02a75e532b61dac3ddafd022ef",
+          "width": 300
+        },
+        {
+          "height": 60,
+          "url": "https://mosaic.scdn.co/60/ab67616d00001e0205d081cbdc2f67d37a364d63ab67616d00001e024e214c131847f04a45e66dd0ab67616d00001e025e145eb24e282b9554501a27ab67616d00001e02a75e532b61dac3ddafd022ef",
+          "width": 60
+        }
+      ],
+      "name": "Neutral",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAOjvVU4jfagSDRTXQYDNtkTGL4PWC",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/6RRteKKln83upHCuU2enJK/tracks",
+        "total": 33
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/6RRteKKln83upHCuU2enJK/items",
+        "total": 33
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:6RRteKKln83upHCuU2enJK"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/3JDziUbbopFf5unEvI0dWM"
+      },
+      "href": "https://api.spotify.com/v1/playlists/3JDziUbbopFf5unEvI0dWM",
+      "id": "3JDziUbbopFf5unEvI0dWM",
+      "images": [
+        {
+          "height": 640,
+          "url": "https://mosaic.scdn.co/640/ab67616d00001e027f83a111c4204044c6276f5bab67616d00001e0285ea5f82c855acb4476b046cab67616d00001e02cb68191d496e3ae01a28c35eab67616d00001e02fb1cb900d28642e668d77b12",
+          "width": 640
+        },
+        {
+          "height": 300,
+          "url": "https://mosaic.scdn.co/300/ab67616d00001e027f83a111c4204044c6276f5bab67616d00001e0285ea5f82c855acb4476b046cab67616d00001e02cb68191d496e3ae01a28c35eab67616d00001e02fb1cb900d28642e668d77b12",
+          "width": 300
+        },
+        {
+          "height": 60,
+          "url": "https://mosaic.scdn.co/60/ab67616d00001e027f83a111c4204044c6276f5bab67616d00001e0285ea5f82c855acb4476b046cab67616d00001e02cb68191d496e3ae01a28c35eab67616d00001e02fb1cb900d28642e668d77b12",
+          "width": 60
+        }
+      ],
+      "name": "Negative",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAG7jtH36dQQQ2F0rj+ZYp1+M05k2w",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/3JDziUbbopFf5unEvI0dWM/tracks",
+        "total": 18
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/3JDziUbbopFf5unEvI0dWM/items",
+        "total": 18
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:3JDziUbbopFf5unEvI0dWM"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/2rd98vdf6baQ7xVZpPDsYZ"
+      },
+      "href": "https://api.spotify.com/v1/playlists/2rd98vdf6baQ7xVZpPDsYZ",
+      "id": "2rd98vdf6baQ7xVZpPDsYZ",
+      "images": [
+        {
+          "height": 640,
+          "url": "https://mosaic.scdn.co/640/ab67616d00001e0247ce408fb4926d69da6713c2ab67616d00001e02619fe212cf6c90b11bacda2fab67616d00001e02af202a7e0acbdedb41c25de4ab67616d00001e02f959fa12f3157d5968aca89d",
+          "width": 640
+        },
+        {
+          "height": 300,
+          "url": "https://mosaic.scdn.co/300/ab67616d00001e0247ce408fb4926d69da6713c2ab67616d00001e02619fe212cf6c90b11bacda2fab67616d00001e02af202a7e0acbdedb41c25de4ab67616d00001e02f959fa12f3157d5968aca89d",
+          "width": 300
+        },
+        {
+          "height": 60,
+          "url": "https://mosaic.scdn.co/60/ab67616d00001e0247ce408fb4926d69da6713c2ab67616d00001e02619fe212cf6c90b11bacda2fab67616d00001e02af202a7e0acbdedb41c25de4ab67616d00001e02f959fa12f3157d5968aca89d",
+          "width": 60
+        }
+      ],
+      "name": "Positive",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAHhsEryyAxZ0/iAT39B7tmFXIaT1v",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/2rd98vdf6baQ7xVZpPDsYZ/tracks",
+        "total": 23
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/2rd98vdf6baQ7xVZpPDsYZ/items",
+        "total": 23
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:2rd98vdf6baQ7xVZpPDsYZ"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/4Hdp6tORji6LkgBTc5Gelt"
+      },
+      "href": "https://api.spotify.com/v1/playlists/4Hdp6tORji6LkgBTc5Gelt",
+      "id": "4Hdp6tORji6LkgBTc5Gelt",
+      "images": [
+        {
+          "height": 640,
+          "url": "https://mosaic.scdn.co/640/ab67616d00001e0207e8d23fc53bebbdbae1789cab67616d00001e022a4500fd35ee168c3858966bab67616d00001e0245108945892f2bae307486e1ab67616d00001e0278cb3d2e25c2424c1eee3fe5",
+          "width": 640
+        },
+        {
+          "height": 300,
+          "url": "https://mosaic.scdn.co/300/ab67616d00001e0207e8d23fc53bebbdbae1789cab67616d00001e022a4500fd35ee168c3858966bab67616d00001e0245108945892f2bae307486e1ab67616d00001e0278cb3d2e25c2424c1eee3fe5",
+          "width": 300
+        },
+        {
+          "height": 60,
+          "url": "https://mosaic.scdn.co/60/ab67616d00001e0207e8d23fc53bebbdbae1789cab67616d00001e022a4500fd35ee168c3858966bab67616d00001e0245108945892f2bae307486e1ab67616d00001e0278cb3d2e25c2424c1eee3fe5",
+          "width": 60
+        }
+      ],
+      "name": "Queue",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAZ2o+8E1vj8E97i236B2s8HY78p1R",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/4Hdp6tORji6LkgBTc5Gelt/tracks",
+        "total": 37
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/4Hdp6tORji6LkgBTc5Gelt/items",
+        "total": 37
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:4Hdp6tORji6LkgBTc5Gelt"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/1J4QMMgdvz5crvR9XtvQ3l"
+      },
+      "href": "https://api.spotify.com/v1/playlists/1J4QMMgdvz5crvR9XtvQ3l",
+      "id": "1J4QMMgdvz5crvR9XtvQ3l",
+      "images": null,
+      "name": "New",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAI8ZHrtBsUezbzv4cT0OzcgGx+Bfp",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/1J4QMMgdvz5crvR9XtvQ3l/tracks",
+        "total": 14
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/1J4QMMgdvz5crvR9XtvQ3l/items",
+        "total": 14
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:1J4QMMgdvz5crvR9XtvQ3l"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/4aeyw46fwW81C4PWbSFfkH"
+      },
+      "href": "https://api.spotify.com/v1/playlists/4aeyw46fwW81C4PWbSFfkH",
+      "id": "4aeyw46fwW81C4PWbSFfkH",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84a64607a04ae1c0d238f29846",
+          "width": null
+        }
+      ],
+      "name": "Heavy DnB",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAARQSw5Ge0DXLezCijB6hyAbL4CyHd",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/4aeyw46fwW81C4PWbSFfkH/tracks",
+        "total": 88
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/4aeyw46fwW81C4PWbSFfkH/items",
+        "total": 88
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:4aeyw46fwW81C4PWbSFfkH"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/3vkth1Q3vufhhL2bR0cxzU"
+      },
+      "href": "https://api.spotify.com/v1/playlists/3vkth1Q3vufhhL2bR0cxzU",
+      "id": "3vkth1Q3vufhhL2bR0cxzU",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da84e919ffcf2f24f6eb42e3c761",
+          "width": null
+        }
+      ],
+      "name": "Emo Rock",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAHnmt2fmaN0ndU2mni7Uv/UIOwJzC",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/3vkth1Q3vufhhL2bR0cxzU/tracks",
+        "total": 45
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/3vkth1Q3vufhhL2bR0cxzU/items",
+        "total": 45
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:3vkth1Q3vufhhL2bR0cxzU"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/43GYPd0eMWOObm3CyzseOj"
+      },
+      "href": "https://api.spotify.com/v1/playlists/43GYPd0eMWOObm3CyzseOj",
+      "id": "43GYPd0eMWOObm3CyzseOj",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84daf5d3dde8a385a6ca3f7174",
+          "width": null
+        }
+      ],
+      "name": "High Metal",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAHdp/T44cjK2fHmKqGRHly0i+Hlgp",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/43GYPd0eMWOObm3CyzseOj/tracks",
+        "total": 43
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/43GYPd0eMWOObm3CyzseOj/items",
+        "total": 43
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:43GYPd0eMWOObm3CyzseOj"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/47gIJG8GJ7KLCfQ4Kemgdw"
+      },
+      "href": "https://api.spotify.com/v1/playlists/47gIJG8GJ7KLCfQ4Kemgdw",
+      "id": "47gIJG8GJ7KLCfQ4Kemgdw",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da847bcc4501f6a67212aa5d3b97",
+          "width": null
+        }
+      ],
+      "name": "Melodic Rock",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAADCWg5pIXRxUXtKaCj1srf7YkTs6F",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/47gIJG8GJ7KLCfQ4Kemgdw/tracks",
+        "total": 34
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/47gIJG8GJ7KLCfQ4Kemgdw/items",
+        "total": 34
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:47gIJG8GJ7KLCfQ4Kemgdw"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/2KiXlzKDdl4daNsMX8HGJK"
+      },
+      "href": "https://api.spotify.com/v1/playlists/2KiXlzKDdl4daNsMX8HGJK",
+      "id": "2KiXlzKDdl4daNsMX8HGJK",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da840fd86e4fed195889b0312c62",
+          "width": null
+        }
+      ],
+      "name": "Future Bass",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAK4LGwRdcub3OITn7nriFZnofWWjz",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/2KiXlzKDdl4daNsMX8HGJK/tracks",
+        "total": 52
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/2KiXlzKDdl4daNsMX8HGJK/items",
+        "total": 52
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:2KiXlzKDdl4daNsMX8HGJK"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/3v0uv5bOmlyjpnZEXTb7kW"
+      },
+      "href": "https://api.spotify.com/v1/playlists/3v0uv5bOmlyjpnZEXTb7kW",
+      "id": "3v0uv5bOmlyjpnZEXTb7kW",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84c444786f504490aee0cfb79c",
+          "width": null
+        }
+      ],
+      "name": "Dubstep x Pop",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAHeCw1X8rxsWAvJryeaIcTcTxplQs",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/3v0uv5bOmlyjpnZEXTb7kW/tracks",
+        "total": 55
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/3v0uv5bOmlyjpnZEXTb7kW/items",
+        "total": 55
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:3v0uv5bOmlyjpnZEXTb7kW"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/6R6PSJw3A1Cbp9D2vofbd6"
+      },
+      "href": "https://api.spotify.com/v1/playlists/6R6PSJw3A1Cbp9D2vofbd6",
+      "id": "6R6PSJw3A1Cbp9D2vofbd6",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da841aab6ee4d51ea96664f29a96",
+          "width": null
+        }
+      ],
+      "name": "Drumstep",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAHlAsB7DS4IhDarh5F76WHGOeku71",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/6R6PSJw3A1Cbp9D2vofbd6/tracks",
+        "total": 61
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/6R6PSJw3A1Cbp9D2vofbd6/items",
+        "total": 61
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:6R6PSJw3A1Cbp9D2vofbd6"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/764JYSBoPc13yVDGG2Vqqd"
+      },
+      "href": "https://api.spotify.com/v1/playlists/764JYSBoPc13yVDGG2Vqqd",
+      "id": "764JYSBoPc13yVDGG2Vqqd",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84963fee8c7e0591d66a4b613c",
+          "width": null
+        }
+      ],
+      "name": "Soaring Dubstep",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAIk8igRhHVyWTc1CRqsszrwxSKVFL",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/764JYSBoPc13yVDGG2Vqqd/tracks",
+        "total": 61
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/764JYSBoPc13yVDGG2Vqqd/items",
+        "total": 61
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:764JYSBoPc13yVDGG2Vqqd"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/33aeiqcTXhX4TbyaiCXqnB"
+      },
+      "href": "https://api.spotify.com/v1/playlists/33aeiqcTXhX4TbyaiCXqnB",
+      "id": "33aeiqcTXhX4TbyaiCXqnB",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84fc333866cd3fed8a4dfc7ce1",
+          "width": null
+        }
+      ],
+      "name": "Cold Trap",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAOKtNUDGCWk0c4cc+Def31UwtlI7a",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/33aeiqcTXhX4TbyaiCXqnB/tracks",
+        "total": 77
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/33aeiqcTXhX4TbyaiCXqnB/items",
+        "total": 77
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:33aeiqcTXhX4TbyaiCXqnB"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/3dLbsLgtc3r48lKghL91NH"
+      },
+      "href": "https://api.spotify.com/v1/playlists/3dLbsLgtc3r48lKghL91NH",
+      "id": "3dLbsLgtc3r48lKghL91NH",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da847ff8432f4837e5a0dff7aca9",
+          "width": null
+        }
+      ],
+      "name": "Banishment",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAER91aGgDPmukOtzAmwsX9zIF1IGP",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/3dLbsLgtc3r48lKghL91NH/tracks",
+        "total": 16
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/3dLbsLgtc3r48lKghL91NH/items",
+        "total": 16
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:3dLbsLgtc3r48lKghL91NH"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/0FvEOfhiyJXE4W3lQalUYf"
+      },
+      "href": "https://api.spotify.com/v1/playlists/0FvEOfhiyJXE4W3lQalUYf",
+      "id": "0FvEOfhiyJXE4W3lQalUYf",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da84ff5eb40c90a3ae7cf90cd792",
+          "width": null
+        }
+      ],
+      "name": "Gritty Soundscape",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAATdPKT7SfWuaeyyKq9Q7Nh8ZvuMTS",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/0FvEOfhiyJXE4W3lQalUYf/tracks",
+        "total": 86
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/0FvEOfhiyJXE4W3lQalUYf/items",
+        "total": 86
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:0FvEOfhiyJXE4W3lQalUYf"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/4ZuJEbFlI0Cfg7hCM6OoK1"
+      },
+      "href": "https://api.spotify.com/v1/playlists/4ZuJEbFlI0Cfg7hCM6OoK1",
+      "id": "4ZuJEbFlI0Cfg7hCM6OoK1",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da842aab0565c286e4244e2f07dd",
+          "width": null
+        }
+      ],
+      "name": "Trapstep",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAJlzWPzDc/56S32S4Xd5/YTzL7gMt",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/4ZuJEbFlI0Cfg7hCM6OoK1/tracks",
+        "total": 56
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/4ZuJEbFlI0Cfg7hCM6OoK1/items",
+        "total": 56
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:4ZuJEbFlI0Cfg7hCM6OoK1"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/6yoCsurV5mViGo3A6W8uDE"
+      },
+      "href": "https://api.spotify.com/v1/playlists/6yoCsurV5mViGo3A6W8uDE",
+      "id": "6yoCsurV5mViGo3A6W8uDE",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84e953fdd8a10adcc5b20f27f7",
+          "width": null
+        }
+      ],
+      "name": "Bass House",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAO5UpfT2cFYHSkz91Ql425wbWA0C+",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/6yoCsurV5mViGo3A6W8uDE/tracks",
+        "total": 64
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/6yoCsurV5mViGo3A6W8uDE/items",
+        "total": 64
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:6yoCsurV5mViGo3A6W8uDE"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/0qQ4OUdl51wbn2RVljtp1X"
+      },
+      "href": "https://api.spotify.com/v1/playlists/0qQ4OUdl51wbn2RVljtp1X",
+      "id": "0qQ4OUdl51wbn2RVljtp1X",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da845c6fe6656a04c487c41e34b7",
+          "width": null
+        }
+      ],
+      "name": "Dubstep x Trap",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAJL/uSIhqxmGBRnoGhJ70MPUhTh7O",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/0qQ4OUdl51wbn2RVljtp1X/tracks",
+        "total": 59
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/0qQ4OUdl51wbn2RVljtp1X/items",
+        "total": 59
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:0qQ4OUdl51wbn2RVljtp1X"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/1xp4MEl29WbrVs5kpbGWhY"
+      },
+      "href": "https://api.spotify.com/v1/playlists/1xp4MEl29WbrVs5kpbGWhY",
+      "id": "1xp4MEl29WbrVs5kpbGWhY",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84ebeeeb13ed4aec9991388fff",
+          "width": null
+        }
+      ],
+      "name": "Industrial Dubstep",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAKFuV1jHmLI1wS4p2dYJ7Re/bHgs4",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/1xp4MEl29WbrVs5kpbGWhY/tracks",
+        "total": 59
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/1xp4MEl29WbrVs5kpbGWhY/items",
+        "total": 59
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:1xp4MEl29WbrVs5kpbGWhY"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/7gr2VAGidtXneNWjI1PzMK"
+      },
+      "href": "https://api.spotify.com/v1/playlists/7gr2VAGidtXneNWjI1PzMK",
+      "id": "7gr2VAGidtXneNWjI1PzMK",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84cca9ea56f014a74ca8283d18",
+          "width": null
+        }
+      ],
+      "name": "Bass-Heavy Dubstep",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAFnG2KPAhcf77hrLfh63q6/AGOYtZ",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/7gr2VAGidtXneNWjI1PzMK/tracks",
+        "total": 45
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/7gr2VAGidtXneNWjI1PzMK/items",
+        "total": 45
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:7gr2VAGidtXneNWjI1PzMK"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/2KxjIBOJsM6NN93TQeRoCc"
+      },
+      "href": "https://api.spotify.com/v1/playlists/2KxjIBOJsM6NN93TQeRoCc",
+      "id": "2KxjIBOJsM6NN93TQeRoCc",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84e04dd8eeb2e0e1af2ef2fc58",
+          "width": null
+        }
+      ],
+      "name": "Riddim",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAB7yoVN0Tk7hO16fb7mreoFpnr+BN",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/2KxjIBOJsM6NN93TQeRoCc/tracks",
+        "total": 23
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/2KxjIBOJsM6NN93TQeRoCc/items",
+        "total": 23
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:2KxjIBOJsM6NN93TQeRoCc"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/1IlJBam9KaJypdgyGevZRH"
+      },
+      "href": "https://api.spotify.com/v1/playlists/1IlJBam9KaJypdgyGevZRH",
+      "id": "1IlJBam9KaJypdgyGevZRH",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84c1e4daf092a5c1a9b308181e",
+          "width": null
+        }
+      ],
+      "name": "Uptempo / Energetic",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAASgshsXwhINaEcU8nm0nqHJ5ivZEL",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/1IlJBam9KaJypdgyGevZRH/tracks",
+        "total": 100
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/1IlJBam9KaJypdgyGevZRH/items",
+        "total": 100
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:1IlJBam9KaJypdgyGevZRH"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/4X7fkq1kijSrxePgDyrkSZ"
+      },
+      "href": "https://api.spotify.com/v1/playlists/4X7fkq1kijSrxePgDyrkSZ",
+      "id": "4X7fkq1kijSrxePgDyrkSZ",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84782b4661fe1e6ad276f6a456",
+          "width": null
+        }
+      ],
+      "name": "Electronic Pop",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAK7iTaIK4FERZrAMYUzbVpLxsAt41",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/4X7fkq1kijSrxePgDyrkSZ/tracks",
+        "total": 61
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/4X7fkq1kijSrxePgDyrkSZ/items",
+        "total": 61
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:4X7fkq1kijSrxePgDyrkSZ"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/2X3yasrzWR5GoBWaYl47Pr"
+      },
+      "href": "https://api.spotify.com/v1/playlists/2X3yasrzWR5GoBWaYl47Pr",
+      "id": "2X3yasrzWR5GoBWaYl47Pr",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da8469944ea0a6720ef0c923a924",
+          "width": null
+        }
+      ],
+      "name": "Pop x Folk",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAKPeKwqWz2sM773I2kCTLJDTKqtIM",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/2X3yasrzWR5GoBWaYl47Pr/tracks",
+        "total": 53
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/2X3yasrzWR5GoBWaYl47Pr/items",
+        "total": 53
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:2X3yasrzWR5GoBWaYl47Pr"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/3boQ83UuLavcDg5UTiZyHg"
+      },
+      "href": "https://api.spotify.com/v1/playlists/3boQ83UuLavcDg5UTiZyHg",
+      "id": "3boQ83UuLavcDg5UTiZyHg",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da848f1f5f107a0f1a3929bdd051",
+          "width": null
+        }
+      ],
+      "name": "Alternative Rock",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAHxMtpcCfP4y/MrrlZDRuDjvN/Ghg",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/3boQ83UuLavcDg5UTiZyHg/tracks",
+        "total": 53
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/3boQ83UuLavcDg5UTiZyHg/items",
+        "total": 53
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:3boQ83UuLavcDg5UTiZyHg"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/6QfrxPoBd8hir29PrR9Nhb"
+      },
+      "href": "https://api.spotify.com/v1/playlists/6QfrxPoBd8hir29PrR9Nhb",
+      "id": "6QfrxPoBd8hir29PrR9Nhb",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da84e3ec3d5dac58e95128b7b82d",
+          "width": null
+        }
+      ],
+      "name": "Swing",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAWOEVmnU1fSUfOC+Jh6j0qcI3+IWj",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/6QfrxPoBd8hir29PrR9Nhb/tracks",
+        "total": 110
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/6QfrxPoBd8hir29PrR9Nhb/items",
+        "total": 110
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:6QfrxPoBd8hir29PrR9Nhb"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/2A2TA0MzVK7bi0TKG5uBVg"
+      },
+      "href": "https://api.spotify.com/v1/playlists/2A2TA0MzVK7bi0TKG5uBVg",
+      "id": "2A2TA0MzVK7bi0TKG5uBVg",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da8485fef7073c0803b3fad85218",
+          "width": null
+        }
+      ],
+      "name": "Drift",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAIcbXoF/wYN7aF5Z1DOs1eGavFMtQ",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/2A2TA0MzVK7bi0TKG5uBVg/tracks",
+        "total": 58
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/2A2TA0MzVK7bi0TKG5uBVg/items",
+        "total": 58
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:2A2TA0MzVK7bi0TKG5uBVg"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/3Qmw1mvow1WlWWQOH55MTI"
+      },
+      "href": "https://api.spotify.com/v1/playlists/3Qmw1mvow1WlWWQOH55MTI",
+      "id": "3Qmw1mvow1WlWWQOH55MTI",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da84fa550af953fcac7ce4bd0c5e",
+          "width": null
+        }
+      ],
+      "name": "Synthwave",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAJwdTKwyKVgvp1Bp8dUNT7AKS4wjU",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/3Qmw1mvow1WlWWQOH55MTI/tracks",
+        "total": 51
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/3Qmw1mvow1WlWWQOH55MTI/items",
+        "total": 51
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:3Qmw1mvow1WlWWQOH55MTI"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/3DXVOh1q5Y7hKSCtyYRxUm"
+      },
+      "href": "https://api.spotify.com/v1/playlists/3DXVOh1q5Y7hKSCtyYRxUm",
+      "id": "3DXVOh1q5Y7hKSCtyYRxUm",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84a9f448c0d55d2a68b6e8e77d",
+          "width": null
+        }
+      ],
+      "name": "Melodic Soundscape",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAANfsF2VN8awiupUPVcTxYMU1Lkp1q",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/3DXVOh1q5Y7hKSCtyYRxUm/tracks",
+        "total": 41
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/3DXVOh1q5Y7hKSCtyYRxUm/items",
+        "total": 41
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:3DXVOh1q5Y7hKSCtyYRxUm"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/6d2I0PuKJOm3VxoFXIGja5"
+      },
+      "href": "https://api.spotify.com/v1/playlists/6d2I0PuKJOm3VxoFXIGja5",
+      "id": "6d2I0PuKJOm3VxoFXIGja5",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84bf33c83a2d785ea5d005c0dc",
+          "width": null
+        }
+      ],
+      "name": "Downtempo?",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAI7gnJolbyfi/TvuoNrL8rhpznbUF",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/6d2I0PuKJOm3VxoFXIGja5/tracks",
+        "total": 55
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/6d2I0PuKJOm3VxoFXIGja5/items",
+        "total": 55
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:6d2I0PuKJOm3VxoFXIGja5"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/5GQnlNY4CpKvWfPQFF2lQz"
+      },
+      "href": "https://api.spotify.com/v1/playlists/5GQnlNY4CpKvWfPQFF2lQz",
+      "id": "5GQnlNY4CpKvWfPQFF2lQz",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84637ffb312f934f5f4c4b3ae6",
+          "width": null
+        }
+      ],
+      "name": "Aphrodite (Leisure)",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAFzu1dzJ5vC+dd14P7wV2TYcVa570",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/5GQnlNY4CpKvWfPQFF2lQz/tracks",
+        "total": 38
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/5GQnlNY4CpKvWfPQFF2lQz/items",
+        "total": 38
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:5GQnlNY4CpKvWfPQFF2lQz"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/1WlmNepCYlEhxIH6d8mTO8"
+      },
+      "href": "https://api.spotify.com/v1/playlists/1WlmNepCYlEhxIH6d8mTO8",
+      "id": "1WlmNepCYlEhxIH6d8mTO8",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da8448e833eafdd8a43efcf14f53",
+          "width": null
+        }
+      ],
+      "name": "Fantasy",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAFOhBWhaaC8l7zPjBhNxjZLiXeKth",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/1WlmNepCYlEhxIH6d8mTO8/tracks",
+        "total": 27
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/1WlmNepCYlEhxIH6d8mTO8/items",
+        "total": 27
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:1WlmNepCYlEhxIH6d8mTO8"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/0cL8cRp3f6vrTmm9nlAiC2"
+      },
+      "href": "https://api.spotify.com/v1/playlists/0cL8cRp3f6vrTmm9nlAiC2",
+      "id": "0cL8cRp3f6vrTmm9nlAiC2",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84e4cf5c2d8b711f5458d2e147",
+          "width": null
+        }
+      ],
+      "name": "Epic Orchestral",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAKMKN+KpNOl/6aKcZwueWHxLyWplH",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/0cL8cRp3f6vrTmm9nlAiC2/tracks",
+        "total": 63
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/0cL8cRp3f6vrTmm9nlAiC2/items",
+        "total": 63
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:0cL8cRp3f6vrTmm9nlAiC2"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/1Ev0LWxtfiVIPldFJCYduc"
+      },
+      "href": "https://api.spotify.com/v1/playlists/1Ev0LWxtfiVIPldFJCYduc",
+      "id": "1Ev0LWxtfiVIPldFJCYduc",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-fa.spotifycdn.com/image/ab67706c0000da84fed76d392c0ae0d0c2d738be",
+          "width": null
+        }
+      ],
+      "name": "Melodic Trap",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAKrgVlt/3PNE5FaF6lktBQsBcfQxf",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/1Ev0LWxtfiVIPldFJCYduc/tracks",
+        "total": 61
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/1Ev0LWxtfiVIPldFJCYduc/items",
+        "total": 61
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:1Ev0LWxtfiVIPldFJCYduc"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/57gm1ZO9pekXqJFodcbM7i"
+      },
+      "href": "https://api.spotify.com/v1/playlists/57gm1ZO9pekXqJFodcbM7i",
+      "id": "57gm1ZO9pekXqJFodcbM7i",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da8419eb7958602b22f73646f601",
+          "width": null
+        }
+      ],
+      "name": "Melodic Dubstep",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAAItewf8vFqeZ2ZDMg/pdF5JWakNIx",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/57gm1ZO9pekXqJFodcbM7i/tracks",
+        "total": 64
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/57gm1ZO9pekXqJFodcbM7i/items",
+        "total": 64
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:57gm1ZO9pekXqJFodcbM7i"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/5v0dokiSkxSsGCRaKdpIGe"
+      },
+      "href": "https://api.spotify.com/v1/playlists/5v0dokiSkxSsGCRaKdpIGe",
+      "id": "5v0dokiSkxSsGCRaKdpIGe",
+      "images": [
+        {
+          "height": null,
+          "url": "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da8407595afe1971a7c5d7fb6a0e",
+          "width": null
+        }
+      ],
+      "name": "Ephemera (Wonder)",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAALs8LZj40z/SrVAvg+maXfRWXkddM",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/5v0dokiSkxSsGCRaKdpIGe/tracks",
+        "total": 65
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/5v0dokiSkxSsGCRaKdpIGe/items",
+        "total": 65
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:5v0dokiSkxSsGCRaKdpIGe"
+    },
+    {
+      "collaborative": false,
+      "description": "",
+      "external_urls": {
+        "spotify": "https://open.spotify.com/playlist/1HagVRt9tdA6FcBevWzhi2"
+      },
+      "href": "https://api.spotify.com/v1/playlists/1HagVRt9tdA6FcBevWzhi2",
+      "id": "1HagVRt9tdA6FcBevWzhi2",
+      "images": [
+        {
+          "height": 640,
+          "url": "https://mosaic.scdn.co/640/ab67616d00001e0219c51410d55dfaed2671a9c2ab67616d00001e02315e5f5dd0a0c21b19c97198ab67616d00001e02ae1866dc5c9ecffabec13f11ab67616d00001e02b43374fe424c9dc9c0fe2cd2",
+          "width": 640
+        },
+        {
+          "height": 300,
+          "url": "https://mosaic.scdn.co/300/ab67616d00001e0219c51410d55dfaed2671a9c2ab67616d00001e02315e5f5dd0a0c21b19c97198ab67616d00001e02ae1866dc5c9ecffabec13f11ab67616d00001e02b43374fe424c9dc9c0fe2cd2",
+          "width": 300
+        },
+        {
+          "height": 60,
+          "url": "https://mosaic.scdn.co/60/ab67616d00001e0219c51410d55dfaed2671a9c2ab67616d00001e02315e5f5dd0a0c21b19c97198ab67616d00001e02ae1866dc5c9ecffabec13f11ab67616d00001e02b43374fe424c9dc9c0fe2cd2",
+          "width": 60
+        }
+      ],
+      "name": "Psytrance",
+      "owner": {
+        "display_name": "Redford",
+        "external_urls": {
+          "spotify": "https://open.spotify.com/user/r5oyh9pwnlxvtsu6ozlgtsdlp"
+        },
+        "href": "https://api.spotify.com/v1/users/r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "id": "r5oyh9pwnlxvtsu6ozlgtsdlp",
+        "type": "user",
+        "uri": "spotify:user:r5oyh9pwnlxvtsu6ozlgtsdlp"
+      },
+      "primary_color": null,
+      "public": true,
+      "snapshot_id": "AAAACjjkG87H/JoW0xHishU0zs5/GPg2",
+      "tracks": {
+        "href": "https://api.spotify.com/v1/playlists/1HagVRt9tdA6FcBevWzhi2/tracks",
+        "total": 8
+      },
+      "items": {
+        "href": "https://api.spotify.com/v1/playlists/1HagVRt9tdA6FcBevWzhi2/items",
+        "total": 8
+      },
+      "type": "playlist",
+      "uri": "spotify:playlist:1HagVRt9tdA6FcBevWzhi2"
+    }
+  ]
+}

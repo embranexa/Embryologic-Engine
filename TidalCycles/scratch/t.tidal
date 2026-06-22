@@ -1,0 +1,49 @@
+d1 $ jux rev $ chunk 4 (fast 2 . (|- n 12)) $ off 0.25 (|+ 7) $ struct (iter 4 "t(5,8)")
+  $ n (scale "major" "0 .. 7") # sound "metal"
+
+scaleList
+
+scaleTable
+
+chordList
+
+import Sound.Tidal.Chords
+
+d1 $ n (arpg "'major7 [0,4,7,11]") # sound "metal"
+
+-- Transpose an existing synth pattern up a perfect fifth (7 semitones)
+d1 $ note "c e g a" # s "metal" |+ note "12"
+
+-- Transpose down one octave (-12 semitones)
+d1 $ note "c e g a" # s "metal" |+ note "-12"
+
+"4 5 6 3"
+
+"2 3" |+ "4 5 6"
+
+d1 $ n "0,3" |+| n "3" 
+    # s "metal"
+
+d1 $ sound "drum" |+| n "1 2 3"
+
+d1 $ sound "metal" + n "2 3!2"
+
+"0 .. 7"
+
+d1 $ n (scale "minor" "0 .. 3") |+ n "<0 2>" # sound "metal"
+
+d1 $ n "a'maj!3" |+ n "<0 2>" # sound "metal" |+ (n "24" |* n "2")
+
+d1 $ n (arpg "'major7 [0,4,7,11]") # sound "metal"
+
+p 1234 $ s "bd bd"
+
+d1 $ s "{bd bd bd bd, cp cp hh}"
+
+d1 $ s "bd*4%2"
+
+d1 $ mask "t t t ~ t t ~ t"
+  $ s (cat ["sn*8", "[cp*4 bd*4, bass*5]"])
+  # n (run 8)
+
+d1 $ n (toScale [0,2,3,5,7,8,10] "0 1 2 3 4 5 6 7") # sound "metal"

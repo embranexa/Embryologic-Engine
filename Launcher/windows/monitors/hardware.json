@@ -1,0 +1,119 @@
+{
+    "CPU": {
+        "usage": {
+            "unit": "%",
+            "good_range": [0, 60],
+            "medium_range": [60, 85]
+        },
+        "temperature": {
+            "unit": "°C",
+            "good_range": [30, 70],
+            "medium_range": [70, 85]
+        },
+        "frequency": {
+            "unit": "MHz",
+            "good_range": [2000, 4000],
+            "medium_range": [1000, 2000]
+        },
+        "throttling": {
+            "unit": "event",
+            "good_range": [0, 0],
+            "medium_range": [1, 2]
+        },
+        "fan speed": {
+            "unit": "RPM",
+            "good_range": [800, 2000],
+            "medium_range": [2000, 3500]
+        }
+    },
+    "GPU": {
+        "usage": {
+            "unit": "%",
+            "good_range": [0, 70],
+            "medium_range": [70, 90]
+        },
+        "power draw": {
+            "unit": "W",
+            "good_range": [0,0],
+            "medium_range": [0,0]
+        },
+        "voltage": {
+            "unit": "V",
+            "good_range": [1.1, 1.3],
+            "medium_range": [1.0, 1.1]
+        },
+        "temperature": {
+            "unit": "°C",
+            "good_range": [30, 75],
+            "medium_range": [75, 90]
+        },
+        "memory": {
+            "unit": "MB",
+            "good_range": [0, 6000],
+            "medium_range": [6000, 8000]
+        },
+        "fan speed": {
+            "unit": "RPM",
+            "good_range": [800, 2000],
+            "medium_range": [2000, 3500]
+        }
+    },
+    "PSU": {
+        "power draw": {
+            "unit": "W",
+            "good_range": [0, 300],
+            "medium_range": [300, 500]
+        },
+        "voltage": {
+            "unit": "V",
+            "good_range": [11.8, 12.2],
+            "medium_range": [11.5, 11.8]
+        }
+    },
+    "MOBO": {
+        "chipset temp": {
+            "unit": "°C",
+            "good_range": [20, 60],
+            "medium_range": [60, 75]
+        },
+        "VRM temp": {
+            "unit": "°C",
+            "good_range": [20, 70],
+            "medium_range": [70, 85]
+        },
+        "battery voltage (CMOS)": {
+            "unit": "V",
+            "good_range": [2.8, 3.2],
+            "medium_range": [2.5, 2.8]
+        }
+    },
+    "SYS": {
+        "fan speed": {
+            "unit": "RPM",
+            "good_range": [800, 2000],
+            "medium_range": [2000, 3500]
+        },
+        "uptime": {
+            "unit": "hours",
+            "good_range": [0, 168],      
+            "medium_range": [168, 336]  
+        },
+        "load average": {
+            "unit": "",
+            "good_range": [0, 2],
+            "medium_range": [2, 4]
+        },
+        "number of processes": {
+            "unit": "count",
+            "good_range": [0, 200],
+            "medium_range": [200, 400]
+        }
+    },
+    "RAM": {
+        "usage": {
+            "unit": "%",
+            "good_range": [0, 70],
+            "medium_range": [70, 90]
+        }
+    }
+}

@@ -1,0 +1,21 @@
+cps_v = 40 / 60
+
+setcps cps_v
+
+d1 $ s "bd sd"
+
+let mask_v = "<[t -]!2 t!2>"
+
+d2 $ mask mask_v
+    $ n (scale "major" "[[0,2,4]!3]*2" |+ "<2 4 0!2>")
+    # s "metal"
+
+do
+    let
+        mask_v = "<[t -]!2 t!2>"
+        notes = "[[0,2,4]!3]*2"
+        progression = "<2 4 0!2>"
+    d2 $
+        mask mask_v $
+        n (scale "major" notes |+ progression)
+        # s "metal"

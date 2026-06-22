@@ -1,0 +1,11 @@
+setCpm(75)
+
+let rhythm = n("[5@4 0 ~!3]/4"
+        .transpose("<2 0>/4")
+        .add("0,4")
+    )
+    .scale("D3:major")
+    .sound("gm_french_horn")
+
+$: rhythm
+$: s("<[bd sd]>")

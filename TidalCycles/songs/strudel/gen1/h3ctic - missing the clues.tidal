@@ -1,0 +1,41 @@
+setCpm(35)
+
+$rhythm: n("<[3 1 0 1 3 1 4 1]/2>"
+        .add("0,4")
+    )
+    .scale("E4:major")
+    .sound("z_square")
+    .gain(.4)
+    .room(1.3)
+
+$rhythm_enhance: n("<[3 1 0 1 3 1 4 1]/2>"
+        .transpose("7")
+        .add("0,4")
+    )
+    .mask("<0 1!3>/8")
+    .scale("E4:major")
+    .sound("gm_viola")
+    .gain(.9)
+    .room(1.3)
+
+$choir: n("<[7@7 [7 4]] [0@7 -2] [0@4 -2@2 7 [7 4]] [5@4 0@3 [-2 0]]>/2")
+    .mask("<0 1>/16")
+    .scale("E5:major")
+    .sound("gm_choir_aahs")
+    .gain(1.7)
+    .room(1.5)
+    
+let pattern = "<[0!6]>"
+//let pattern = "<[~ 0!4] 0>"
+$bass: n(pattern
+        .transpose("<0!2 2 4 7 0 2 [4 [4 6 7]]>")
+        .add("0,4")
+    )
+    .scale("C2:major")
+    .sound("z_square")
+
+let drums = "< [ [bd@3 bd] [sd@3 bd] ] [ [~@3 bd] [sd@3 bd] ] >"
+$: s(drums)
+
+let drum_fill = "<~!15 [bd:3 bd:2 sd bd:2 bd:3 bd:2]>*2"
+$: s(drum_fill)

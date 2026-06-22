@@ -1,0 +1,22 @@
+setCpm(50)
+
+// $lead:
+
+$rhythm_1: n("<[[0@3 0] [2 3]]>")
+    .mask("<1 0>/2")
+    .scale("C4:major")
+    .sound("piano")
+
+$rhythm_2: n("<[ [4!3 [1 3@3]] [[1 3@3] [1 3@2 4]] ]>/2")
+    .mask("<0 1 0!2>/2")
+    .scale("C4:major")
+    .sound("piano")
+
+$rhythm_3: n("<[ [7 6 5 [4@3 1]] [[2 4] [7@2 4]] ]>/2")
+    .mask("<0!3 1>/2")
+    .scale("C4:major")
+    .sound("piano")
+
+// $bass:
+
+$drums: s("bd sd")

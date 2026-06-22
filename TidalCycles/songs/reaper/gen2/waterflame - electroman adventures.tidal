@@ -1,0 +1,12 @@
+setbpm 82.656
+
+d1 $ fast 4 $ stream_drums "<0 [- 0 -@2]>" "- 0"
+
+do
+    let progression = "<0 -4 -2 7>"
+    d2 $ fast 2 $ n (progression +| "0!8" - "12" + offset) # s "bass"
+    d3 $ fast 2 $ n (progression +| "[0 [7 12 7 0]]" + "0" + offset) # s "rhythm"
+    -- d4 $ fast 2 $ n (progression +"0,7,12" + offset) # s "voice"
+    -- d5 $ fast 2 $ n (progression +| "0@3 0@3 0@2" +"0,7,12" + offset) # s "violin"
+
+ 

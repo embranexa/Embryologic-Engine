@@ -1,6 +1,7 @@
 import os, time, signal, subprocess
 
-from operators.monitor_processes import *
+from operators.monitors.processes import *
+from operators.activate_optimizers import de_activate_optimizers
 
 def disconnect_process(process):
 
@@ -25,6 +26,7 @@ def disconnect_process(process):
         # Normal processes
         print(f'A*Disconnecting {process}')
         for pid in pids:
+            # print(pid)
             try:
                 os.kill(pid, signal.SIGTERM)
             except Exception as e:
@@ -32,14 +34,27 @@ def disconnect_process(process):
 
     return True
 
+def disconnect_virtual_cam():
+    cmd = 'sudo modprobe -r v4l2loopback'
+    cmd = cmd.split(' ')
+    subprocess.run(cmd)
+    print("A*Disconnected Virtual Cam")
+
 def disconnect_processes():
 
     print('I*Disconnecting processes...')
     
     for process in PROCESS_ID_PATTERNS.keys():
+
+        if process == 'MediaPipe':
+            continue
+        
         disconnect_process(process)
 
+    de_activate_optimizers()
+
 def main():
+    disconnect_virtual_cam()
     if monitor_all(target='offline',log=False):
         print('W*All processes already disconnected. Aborting')
     else:

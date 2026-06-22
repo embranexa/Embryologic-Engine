@@ -1,7 +1,0 @@
-[Desktop Entry]
-Version=1.0
-Type=Application
-Name=Embra Nexa
-Terminal=true
-Icon=/home/embryonia/Desktop/Embryologic_Engine/Launcher/icon.svg
-Exec=gnome-terminal -- bash -lc "/home/embryonia/Desktop/Embryologic_Engine/Launcher/launch.sh; exec bash"

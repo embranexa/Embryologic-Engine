@@ -31,14 +31,15 @@ class Stems2Leaves(Processor):
     def stems2leaves(self,stem_files: list[str]):
 
         cmd = [
-            'python', 'operators/_3_demucs.py',
+            'operators/_3_demucs.py',
             '--repo', 'checkpoints',
             '-n', DRUMSEP_CHECKPOINT,
             '-o', self.sink_repo,
             # '--two-stems','drums',  # Only extract drums
         ] + stem_files
 
-        run_cmd_with_env(cmd,'stem-splitter')
+        run_cmd(cmd,
+                env='stem-splitter')
 
     def surrogate(self,stem_files: list[str]):
         out_dir = self.sink_repo / DRUMSEP_CHECKPOINT

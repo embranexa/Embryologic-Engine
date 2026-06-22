@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QSizePolicy, QTextEdit
+from PySide6.QtWidgets import QSizePolicy, QTextEdit
 from windows.base import Window_Base
 
 from utils.paths import AUDIO_DECOMPOSITOR_DIR
@@ -10,11 +10,8 @@ class Window_Decomposite_Audio(Window_Base):
 
     def hydrate(self):
 
-        horizontal = QHBoxLayout()
-        self.layout.addLayout(horizontal)
-
-        self.generate_editor_panel(horizontal)
-        self.generate_feedback_panel(horizontal)
+        self.generate_editor_panel(self.horizontal)
+        self.generate_feedback_panel(self.horizontal)
         self.generate_exit_button()
         
     def generate_editor_panel(self,stack):

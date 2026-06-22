@@ -1,0 +1,25 @@
+setCpm(42)
+
+$drums: s("bd sd")
+
+$rhythm: n("[~ [0,2,4]]*2")
+    .scale("E4:minor")
+    .sound("z_square")
+    .gain(.2)
+
+$bass: n("[~ [[0@3 -1] [0 0]]]/2")
+    .scale("E2:minor")
+    .sound("z_triangle")
+    .gain(2.5)
+
+let progression = "<0 2 6 5>"
+
+$rhythm: n("[~ 0 2 4]*2")
+    .scale("E5:minor")
+    .sound("pulse")
+
+$ambient: n("0,2,4")
+    .scale("E3:minor")
+    .sound("gm_pad_halo")
+    .gain(.6)
+    ._pianoroll()

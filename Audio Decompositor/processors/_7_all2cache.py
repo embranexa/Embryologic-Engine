@@ -27,7 +27,8 @@ class All2Cache(Processor):
         # 3. transfer stems
         stem_dir = sink_dir / 'stems'
         create_dir(stem_dir)
-        for stem in ['drums','no_drums']:
+        # for stem in ['drums','no_drums']:
+        for stem in ['drums','vocals','bass','other']:
             source = self.assets_repo / '4_stems' / song / f'{stem}.wav'
             sink = stem_dir / f'{stem}.wav'
             move_file(source,sink)
@@ -48,7 +49,7 @@ class All2Cache(Processor):
         move_file(source,sink)
 
         # 6. transfer metadata
-        original_name,(url,_) = [(k,v.values()) for k,v in self.urls_json.items() if v['title'] == song][0]
+        original_name,(url,title) = [(k,v.values()) for k,v in self.urls_json.items() if v['title'] == song][0]
         metadata = {
             'original_name':original_name,
             'url':url,

@@ -1,0 +1,14 @@
+setCpm(116/2)
+
+$drums: stack(
+  s("bd:1").beat("0",4),
+  s("sd:2").beat("2",4)
+)
+._pianoroll()
+
+$: note("a*2").euclid(2,8).cat(
+    note("e").euclid(3,8),
+    note("f").euclid(2,8),
+    note("g").euclid(3,8),
+)
+  ._pianoroll()

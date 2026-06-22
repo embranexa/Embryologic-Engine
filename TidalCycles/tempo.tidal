@@ -1,0 +1,20 @@
+let bpm = cF 150 "tempo"
+    cps_v = bpm / 60 / 4
+    tc p = p # cps cps_v
+    z1 p = d1 $ tc $ p
+
+setcps cps_v
+
+z1 $ stack [
+    s "kick",
+    s "[- snare]",
+    s "[- hh]!2"
+]
+
+setbpm bpm = setcps $ bpm / 60 / 4
+
+
+
+let time = pF "time"
+
+d16 $ time (smooth "0 1") # s "time"

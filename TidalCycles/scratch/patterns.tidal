@@ -1,0 +1,54 @@
+:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/osc/plugin.tidal
+
+do
+    let bpm = 150
+    let cps = bpm / 60 / 4
+    setcps(cps)
+
+x1 silence
+
+x1 $ "0*4" # s "tick"
+
+let p = "1 2 3"
+x1 $ p
+
+-- Set cps to be a fast house beat
+setcps (160/60/4)
+
+x1 $ "1 2 3"
+
+x1 $ scale "E4:major" (n "[0 1 2] 3")
+  # s "test"
+
+d1 $ s "bd sd"
+
+setcps 1
+
+d1 $ arp "up" $ n "c'maj'4"
+  # sound "metal"
+
+x1 $ n "0!2"
+  # s "metal"
+  # cps 1
+
+x1 silence
+
+setcps 1
+
+do
+    let progression = "[c'maj e'min]/2"
+    d1 $ n progression # s "metal"
+
+cps_v = 130/60/4
+
+do
+    let progression = "[c'maj e'min]/2"
+    x1 $ n progression # s "lead"
+      # cps 2
+
+x1 silence
+
+x2 $ s "<kick snare>/2"
+  # cps 2
+
+x2 silence

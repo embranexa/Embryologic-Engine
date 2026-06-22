@@ -1,0 +1,39 @@
+-- source: https://tidalcycles.org/docs/configuration/MIDIOSC/osc/
+
+-- usage: :script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/osc/plugin.tidal
+
+-- 1. target (sink)
+:{
+let target = Target
+      { oName = "visualiser",
+        oAddress = "127.0.0.1",
+        oPort = 5050,
+        oLatency = 0,
+        oSchedule = Live,
+        oWindow = Nothing,
+        oHandshake = False,
+        oBusPort = Nothing
+      }
+:}
+
+-- 2. message structure/schema (expose all parameters)
+let oscplay = OSC "/play" Named {requiredArgs = ["s"]}
+
+-- 3. custom parameter
+intensity = pF "intensity"
+
+-- 4. mapping schema to target
+oscmap = [(target, [oscplay])]
+
+-- 5. extend config to override SuperDirt listener
+-- cfg = defaultConfig { cCtrlListen = False }
+cfg = defaultConfig { cCtrlListen = True }
+
+-- 6. initialize stream
+stream <- startStream cfg oscmap
+
+-- 7. shortcut
+let x1 = streamReplace stream 1
+    x2 = streamReplace stream 2
+    x3 = streamReplace stream 3
+    x4 = streamReplace stream 4

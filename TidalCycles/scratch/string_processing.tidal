@@ -1,0 +1,13 @@
+import Text.Printf
+
+let test = 4
+
+putStrLn $ printf "bd!%d" test
+
+let test2 = printf "bd!%d" test
+    in putStrLn test2
+
+print $ s "bd!4"
+
+d1 $ s (parseBP_E (printf "bd!%d" test))
+
