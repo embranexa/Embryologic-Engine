@@ -46,8 +46,8 @@ def disconnect_processes():
     
     for process in PROCESS_ID_PATTERNS.keys():
 
-        if process == 'MediaPipe':
-            continue
+        # if process != 'MediaPipe':
+        #     continue
         
         disconnect_process(process)
 

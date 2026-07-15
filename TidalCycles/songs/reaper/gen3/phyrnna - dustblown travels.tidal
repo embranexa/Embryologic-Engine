@@ -1,0 +1,7 @@
+-- bullshit
+
+setbpm 100
+
+p 1 $ fast 2 $ stream_drums "<[0 -]>" "<[- 0]>"
+
+p 2 $ fast 3 $ n ("<[0 2 4 -1]>" + "2") # s "rhythm"

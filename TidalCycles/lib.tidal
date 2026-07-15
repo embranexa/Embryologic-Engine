@@ -1,9 +1,12 @@
--- functions
-let
-    stream_drums p_kick p_snare = stack [ n p_kick # "kick", n p_snare # "snare" ]
-    setbpm bpm = setcps $ bpm / 60 / 4
-
 -- controls
 let
-    offset = cN 0 "offset"
     time = pF "time"
+    offset = cN 0 "offset"
+    riser = pF "riser"
+
+-- functions
+let
+    start_time = p "time" $ n "0!60" # time saw
+    stream_drums p_kick p_snare = stack [ n p_kick # "kick", n p_snare # "snare" ]
+
+start_time

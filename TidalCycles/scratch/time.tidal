@@ -1,0 +1,21 @@
+:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/osc/time_channel.tidal
+
+:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/osc/main.tidal
+
+setbpm 200
+
+setcps (0.6)
+
+x1 silence
+
+p 1 $ stream_drums "<[0 -]!3 [0 [6..0]]>" "<[- 0]>"
+
+instance Tidally where tidal = tidalInst
+
+:i tidalInst
+
+time = pF "time"
+
+p "time" $ n "0!60"
+    -- # s "fx"
+    # time saw

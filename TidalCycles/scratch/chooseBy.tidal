@@ -1,0 +1,82 @@
+currentBass = cS "bass"
+
+
+
+-- do
+    let currentBass = 1
+        bass0 = "0!1"
+        bass1 = "0!2"
+        bass2 = "0!3"
+        wtf = chooseBy currentBass [bass0,bass1,bass2]
+    -- p 1 $ (wtf) # s "kick"
+
+:i wtf
+
+let wtf2 = chooseBy 0 [bass0,bass1]
+
+:i wtf2
+
+wtf
+
+parseBP_E $ wtf
+
+p 1 $ n wtf # s "kick"
+
+chooseBy currentBass
+    [bass0,bass1,bass2]
+
+let currentBass = 2
+    index = cI 0 "index"
+    basses =
+        [ "0!1"
+        , "0!2"
+        , "0!3"
+        ]    
+
+:i currentBass
+
+:i !!
+
+do
+    
+        
+    p 1 $ n (basses !! index) # s "kick"
+
+:i lookupPattern
+
+-- $$ MONEY $$
+
+let index = cI 0 "index" 
+    bass = squeeze index
+        [ n "0!1"
+        , n "0!2"
+        , n "0!3"
+        ]
+        
+p 1 $ bass # s "kick"
+
+bass
+
+
+t = cP "pattern"
+
+p 1 $ n t # s "rhythm"
+
+t2 = n "1"
+
+t3 = n t
+
+:i t3
+
+
+:i squeeze
+
+-- $$$$ MONEYYYY $$$$
+
+let name = cS "house" "name"
+    bass_2 = inhabit [
+            ("buildup", n "~" # s "kick"),
+            ("drop", n "0!4" # s "kick")
+        ]
+
+p 1 $ bass_2 name

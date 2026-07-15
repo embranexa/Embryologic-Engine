@@ -1,0 +1,119 @@
+{
+  "kind": "Instance",
+  "version": "2.18.2",
+  "value": {
+    "mainUnit": {
+      "version": "2.18.2",
+      "id": "eycYJK-0",
+      "name": "Main",
+      "stayActiveWhenProjectInBackground": "OnlyIfBackgroundProjectIsRunning",
+      "livesOnUpperFloor": false,
+      "controlDeviceId": "0",
+      "feedbackDeviceId": "0",
+      "defaultGroup": {},
+      "defaultControllerGroup": {},
+      "mappings": [
+        {
+          "id": "UWxKbOvv3aiz6OpvFXOvD",
+          "name": "2",
+          "source": {
+            "channel": 0,
+            "number": 0,
+            "isRegistered": false,
+            "is14Bit": false,
+            "oscArgIndex": 0,
+            "buttonIndex": 0,
+            "buttonDesign": {
+              "background": {
+                "kind": "Color"
+              },
+              "foreground": {
+                "kind": "None"
+              },
+              "static_text": ""
+            }
+          },
+          "mode": {
+            "minTargetValue": 0.08,
+            "maxTargetValue": 0.24,
+            "maxStepSize": 0.05,
+            "minStepFactor": 1,
+            "maxStepFactor": 5
+          },
+          "target": {
+            "trackGUID": "BE3ACEAE-021D-24E9-F389-AE1739E63052",
+            "fxAnchor": "id",
+            "fxGUID": "5E1ACEA5-2F82-09AB-E735-AB436D4DC1FC",
+            "useSelectionGanging": false,
+            "useTrackGrouping": false,
+            "paramIndex": 391,
+            "seekBehavior": "Immediate",
+            "useProject": true,
+            "moveView": true,
+            "seekPlay": true,
+            "oscArgIndex": 0,
+            "mouseAction": {
+              "kind": "MoveTo",
+              "axis": "X"
+            },
+            "takeMappingSnapshot": {
+              "kind": "LastLoaded"
+            }
+          },
+          "preventEchoFeedback": true
+        },
+        {
+          "id": "sX-SqP1I2fsc_CbwdKRTI",
+          "name": "2",
+          "source": {
+            "channel": 6,
+            "number": 0,
+            "isRegistered": false,
+            "is14Bit": false,
+            "oscArgIndex": 0,
+            "buttonIndex": 0,
+            "buttonDesign": {
+              "background": {
+                "kind": "Color"
+              },
+              "foreground": {
+                "kind": "None"
+              },
+              "static_text": ""
+            }
+          },
+          "mode": {
+            "maxStepSize": 0.05,
+            "minStepFactor": 1,
+            "maxStepFactor": 5
+          },
+          "target": {
+            "trackGUID": "26E590D3-4DD1-024D-3257-C8D8E652D03E",
+            "fxAnchor": "id",
+            "fxGUID": "753E2535-7D95-E218-D229-1624C4A54DC6",
+            "useSelectionGanging": false,
+            "useTrackGrouping": false,
+            "paramIndex": 449,
+            "seekBehavior": "Immediate",
+            "useProject": true,
+            "moveView": true,
+            "seekPlay": true,
+            "oscArgIndex": 0,
+            "mouseAction": {
+              "kind": "MoveTo",
+              "axis": "X"
+            },
+            "takeMappingSnapshot": {
+              "kind": "LastLoaded"
+            }
+          },
+          "preventEchoFeedback": true
+        }
+      ],
+      "instanceFx": {
+        "address": "Focused"
+      }
+    },
+    "additionalUnits": []
+  }
+}

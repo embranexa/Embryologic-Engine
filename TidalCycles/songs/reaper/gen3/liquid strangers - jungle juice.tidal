@@ -1,0 +1,16 @@
+setbpm 140
+
+-- same instruments as "xaebor - foul"
+
+do
+    let mask_a = "<[- t] t!2 [t -]>"
+        mask_b = "<[t -] -!3>"
+        progression = "<0!4 -4!4 7!4 -7!4>"
+    p 1 $ mask mask_a $ stream_drums "<[0 -]>" "<[- 0]>"
+    p 2 $ mask mask_a $ n "<[[- 0]!2]>" # s "hh"
+    -- p 3 $ mask mask_a $ n ("<[0!3 [0!2]]>" - "24" + progression + offset) # s "bass_2"
+    p 4 $ mask mask_a $ n ("<[0!4]>" + progression + offset) # s "bass"
+    p 5 $ mask mask_a $ n ("<[[- 0]!2]>" + "0,3,7" + progression + offset) # s "rhythm"
+    p 8 $ mask "<-!3 [- t]>" $ n "<[- [12 7 4 0]]>" # s "bass"
+    p 7 $ mask "<-!3 [- t]>" $ n ("<[- [12 7 4 0]]>" - "24") # s "bass_2"
+    p 6 $ mask mask_b $ n ("<[0 -]>" - "24" + progression + offset) # s "bass_2"

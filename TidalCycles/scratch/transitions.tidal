@@ -1,0 +1,8 @@
+import Sound.Tidal.Boot (qtrigger)
+p 1 $ n "0!4" # s "bass"
+
+clutchIn 1 4 $ n "0!8" # s "bass"
+
+p 1 $ n ("0!6" +| (range 0 12 saw)) # s "rhythm"
+
+range 0 12 saw

@@ -1,0 +1,45 @@
+-- source: https://tidalcycles.org/docs/configuration/MIDIOSC/osc/
+--------------------------------------------------
+-- TouchDesigner target
+--------------------------------------------------
+
+:{
+let mainTarget = Target
+      { oName = "main",
+        oAddress = "127.0.0.1",
+        oPort = 5050,
+        oLatency = 0,
+        oSchedule = Live,
+        oWindow = Nothing,
+        oHandshake = False,
+        oBusPort = Nothing
+      }
+:}
+
+let mainSchema = OSC "/play" Named {requiredArgs = ["s"]}
+
+:{
+let timeTarget = Target
+      { oName = "visualiser",
+        oAddress = "127.0.0.1",
+        oPort = 5051,
+        oLatency = 0,
+        oSchedule = Live,
+        oWindow = Nothing,
+        oHandshake = False,
+        oBusPort = Nothing
+      }
+:}
+
+let timeSchema = OSC "/time" Named {requiredArgs = ["time"]}
+
+:{
+targets =
+  [ (mainTarget, [mainSchema])
+  , (timeTarget, [timeSchema])
+  ]
+:}
+
+tidalInst <- mkTidalWith targets defaultConfig
+
+-- tidalInst <- mkTidalWith [ (target, [oscplay]) ] defaultConfig

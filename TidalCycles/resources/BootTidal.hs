@@ -14,7 +14,7 @@ default (Rational, Integer, Double, Pattern String)
 
 -- tidalInst <- mkTidalWith [(superdirtTarget { oLatency = 0.01 }, [superdirtShape])] (defaultConfig {cFrameTimespan = 1/50, cProcessAhead = 1/20})
 
-:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/osc/d12td.tidal
+:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/osc/main.tidal
 
 
 -- This orphan instance makes the boot aliases work!
@@ -32,3 +32,6 @@ enableLink
 :set prompt-cont ""
 
 -- :script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/osc/plugin.tidal
+
+-- TIME
+-- :script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/osc/time_channel.tidal

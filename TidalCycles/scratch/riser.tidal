@@ -1,6 +1,15 @@
 let riser = pF "riser"
 
-d1 $ stack [
-    riser (smooth "0 1" |/ "2") # s "riser",
+-- unlike smooth, saw doesn't seem to be a "primary signal generator (PSG)",
+-- by which I mean it won't trigger signals unless placed syntactically after legitimate PSGs
+
+-- once plays once, but doesn't seem to work w/ qtrigger / wait
+-- once $ stack [
+p 1 $ qtrigger $ stack [
+-- wait 1 1 $ stack [
+    -- riser (smooth "0 1" |/ "2") # s "riser",
+    n "0!60" # s "fx" # riser saw,
     n "0" # s "riser"
 ]
+
+p 2 $ stream_drums "0 -" "- 0"

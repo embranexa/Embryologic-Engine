@@ -17,4 +17,4 @@ setbpm bpm = setcps $ bpm / 60 / 4
 
 let time = pF "time"
 
-d16 $ time (smooth "0 1") # s "time"
+p "time" $ time (smooth "0 1") # s "time"
