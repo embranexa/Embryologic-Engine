@@ -6,16 +6,15 @@ let mode = cS "charge" "mode"
     progression_b = ("<[[0@2 -]!4 -!2]*2>" + "<[0 3 7 12 -@2]*2>" + offset)
     mask_b = "<-!6 t!2>"
     patterns = inhabit [
-        ("charge", stack [
+        ("low", stack [
             stream_drums "0 -" "- 0",
             mask "<t!6 -!2>" $ fast 2 $ n ("[- 0]" + offset + "0,3,7,12") # s "rhythm"
         ]),
-        ("shoot", n "-" # s "kick"),
-        ("0", stack [
+        ("ascending", stack [
             stream_drums "0 -" "- 0",
             mask "<t!6 -!2>" $ fast 2 $ n ("[- 0]" + offset + "0,3,7,12") # s "rhythm"
         ]),
-        ("1", stack [
+        ("high", stack [
             stream_drums "0 -" "- 0",
             mask "<t!6 -!2>" $ fast 2 $ n ("[- 0]" + offset + "0,3,7,12") # s "rhythm",
             mask mask_a $ n (progression_a - "12") # s "bass",
@@ -23,6 +22,9 @@ let mode = cS "charge" "mode"
             mask mask_b $ n (progression_b - "12") # s "bass",
             mask mask_b $ n (progression_b) # s "voice",
             n ("<-!7 [-@4 7 3]>") # s "bass,rhythm"
+        ]),
+        ("descending", stack [
+            stream_drums "0 -" "-",
         ])
         ]
 

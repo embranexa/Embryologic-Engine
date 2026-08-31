@@ -1,0 +1,39 @@
+setbpm 170
+
+p 1 $ stack [ 
+    stream_drums "<[0 -]>" "<[- 0]>",
+    n "<[0!8]>" # s "hh"
+]
+
+do
+    let progression = "<0 -4>/4"
+    p 2 $ n ("<[0@3 0@3 0@2]>" + progression) # s "rhythm"
+    p 3 $ n ("<- [-@3 0]>" + "0,7" + "12" + progression) # s "voice"
+    p 4 $ n ("<0>/4" + progression) # s "bass"
+
+-- consolidated
+
+let progression = "<0 -4>/4"
+    instrumental = stack [
+        stream_drums "<[0 -]>" "<[- 0]>",
+        n "<[0!8]>" # s "hh",
+        n ("<[0@3 0@3 0@2]>" + progression) # s "rhythm",
+        n ("<- [-@3 0]>" + "0,7" + "12" + progression) # s "voice",
+        n ("<0>/4" + progression) # s "bass"
+        ]
+    patterns = inhabit [
+        ("low", stack [
+            n ("<0>/4" + progression) # s "bass"
+        ]),
+        ("ascending", stack [
+            n "<[0!8]>" # s "hh"
+        ]),
+        ("high", instrumental),
+        ("descending", stack [
+            n "<[0!8]>" # s "hh"
+        ])
+        ]
+
+let mode = cS "charge" "mode"
+
+p 1 $ patterns mode
