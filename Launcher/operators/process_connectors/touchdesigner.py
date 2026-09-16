@@ -14,7 +14,8 @@ def connect_touchdesigner():
     # PATCH_NAME = 'drum decomposition'
     # PATCH_NAME = 'den'
     #PATCH_NAME = 'tidalcycles'
-    PATCH_NAME = 'ESNE'
+    #PATCH_NAME = 'ESNE'
+    PATCH_NAME = 'performance_core'
     EXTENSION_TO_TOE = f'TouchDesigner/drive_c/users/steamuser/Desktop/{PATCH_NAME}.toe'
     
     # Build full path and quote

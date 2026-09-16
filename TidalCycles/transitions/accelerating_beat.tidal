@@ -1,0 +1,41 @@
+p 1 $ fast (range 1 8 $ sine) $ n "0" # s "kick"
+
+p 1 $ n "0" # s "kick"
+
+p 1 $ slow 1 $ cat
+  [
+    --  n "0" # s "kick"
+--   n "0*2" # s "kick"
+  n "0*4" # s "kick"
+  , n "0*8" # s "kick"
+  , n "0*16" # s "kick"
+  , stream_drums "0!3 -" "-!3 0"
+--   , n "0*32" # s "kick"
+  ]
+
+p 2 $ slow 4 $ stack [
+-- wait 1 1 $ stack [
+    -- riser (smooth "0 1" |/ "2") # s "riser",
+    n "0!60" # s "fx" # riser (range 0 1 saw / "1.5"),
+    n "0" # s "riser" -- trigger note
+]
+
+-- INDENTATION FORMAT VERY IMPORTANT/STRICT
+let transitions = inhabit [
+        ("build_up", slow 1 $ cat [
+            n "0*4" # s "kick"
+            , n "0*8" # s "kick"
+            , n "0*16" # s "kick"
+            , stream_drums "0!3 -" "-!3 0"
+        ]),
+        ("riser", slow 4 $ stack [
+            n "0!60" # s "fx" # riser (range 0 1 saw / "1.5"),
+            n "0" # s "riser" -- trigger note
+        ])
+        ]
+    consolidated = stack [
+        transitions "build_up",
+        transitions "riser"
+        ]
+
+p 1 $ consolidated
