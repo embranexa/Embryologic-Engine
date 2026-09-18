@@ -1,10 +1,13 @@
--- controls
-let time = pF "time"
+let 
+    -- outbound controls
+    time = pF "time"
     offset = cN 0 "offset"
-    riser = pF "riser"
-
--- functions
-let start_time = p "time" $ n "0!120" # time saw
+    energy = cT 0 "energy"
+    -- inbound controls
+    pattern_id = cS "a" "pattern_id"
+    cc = pF "cc"
+    -- functions
+    start_time = p "time" $ n "0!120" # time saw
     stream_drums p_kick p_snare = stack [ n p_kick # "kick", n p_snare # "snare" ]
 
 start_time

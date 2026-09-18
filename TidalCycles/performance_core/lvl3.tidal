@@ -1,0 +1,39 @@
+setbpm 139.961
+
+-- INDENTATION FORMAT VERY IMPORTANT/STRICT
+let transitions = inhabit [
+        ("build_up", n (segment energy (cN 0 "energy")) # s "kick")
+        , ("riser", stack [
+            slow 4 $ n "0" # s "riser"
+            , n "0!60" # s "cc.riser" # cc ((cF 0 "energy") / 20)
+            , n "0!60" # s "cc.lpf" # cc ((cF 0 "energy") / 20)
+        ])
+        ]
+    consolidated = stack [
+        transitions "build_up"
+        , transitions "riser"
+        ]
+
+let pattern_id = cS "charge" "pattern_id"
+    progression_a = "0!12" + offset + "<0 7 0!2 -7 [-7 [-9 -5]] -!2>"
+    mask_a = "<t [- t] [[t -]!2]!2>"
+    progression_b = ("<[[0@2 -]!4 -!2]*2>" + "<[0 3 7 12 -@2]*2>" + offset)
+    mask_b = "<-!6 t!2>"
+    patterns = inhabit [
+        ("a", stack [
+            stream_drums "0 -" "- 0"
+            , mask "<t!6 -!2>" $ fast 2 $ n ("[- 0]" + offset + "0,3,7,12") # s "rhythm"
+            , mask mask_a $ n (progression_a - "12") # s "bass"
+            , mask mask_a $ n (progression_a + "24" + "0,3,7,12") # s "guitar"
+            , mask mask_b $ n (progression_b - "12") # s "bass"
+            , mask mask_b $ n (progression_b) # s "voice"
+            , n ("<-!7 [-@4 7 3]>") # s "bass,rhythm"
+        ])
+        , ("b", stack [
+            stream_drums "0 -" "- 0"
+            , mask "<t!6 -!2>" $ fast 2 $ n ("[- 0]" + offset + "0,3,7,12") # s "rhythm"
+        ])
+        , ("build_up", consolidated)
+        ]
+
+p 1 $ patterns pattern_id

@@ -1,0 +1,73 @@
+setbpm 140
+
+-- INDENTATION FORMAT VERY IMPORTANT/STRICT
+let transitions = inhabit [
+        ("build_up", n (segment energy (cN 0 "energy")) # s "kick")
+        , ("riser", stack [
+            slow 4 $ n "0" # s "riser"
+            , segment 60 $ s "cc.riser" # cc ((cF 0 "energy") / 20)
+            , segment 60 $ s "cc.lpf" # cc ((cF 0 "energy") / 20)
+        ])
+        ]
+    consolidated = stack [
+        transitions "build_up"
+        , transitions "riser"
+        ]
+
+let progression_a = "0!12" + offset + "<0 7 0!2 -7 [-7 [-9 -5]] -!2>"
+    mask_a = "<t [- t] [[t -]!2]!2>"
+    progression_b = ("<[[0@2 -]!4 -!2]*2>" + "<[0 3 7 12 -@2]*2>" + offset)
+    mask_b = "<-!6 t!2>"
+    skrillex = stack [
+        stream_drums "0 -" "- 0"
+        , mask "<t!6 -!2>" $ fast 2 $ n ("[- 0]" + offset + "0,3,7,12") # s "rhythm"
+        , mask mask_a $ n (progression_a - "12") # s "bass"
+        , mask mask_a $ n (progression_a + "24" + "0,3,7,12") # s "guitar"
+        , mask mask_b $ n (progression_b - "12") # s "bass"
+        , mask mask_b $ n (progression_b) # s "voice"
+        , n ("<-!7 [-@4 7 3]>") # s "bass,rhythm"
+        ]
+
+let mask_a = "<[- t] t!2 [t -]>"
+    mask_b = "<[t -] -!3>"
+    progression = "<0!4 -4!4 7!4 -7!4>"
+    xaebor = stack [
+        stream_drums "<[0 -]!3 [0 [6..0]]>" "<[- 0]>"
+        , mask mask_a $ n "<[[- 0]!2]>" # s "hh"
+        , mask mask_a $ n ("<[0!3 [0!2]]>" - "24" + progression + offset) # s "bass_2"
+        , mask mask_a $ fast 2 $ n ("<[12 7 0 7] [12 7 0@2]>" + progression + offset) # s "bass"
+        , mask mask_a $ n ("<[[- 0]!2]>" + "0,3,7" + progression + offset) # s "rhythm"
+        , mask mask_b $ n ("<[0 -]>" - "24" + progression + offset) # s "bass_2"
+        ]
+
+
+let mask_a = "<[- t] t>"
+    mask_b = "<[t -] ->"
+    progression = "<0!4 -4!4 7!4 -7!4>"
+    eptic = stack [
+        stream_drums "<[0 -]>" "<[- 0]>"
+        , mask mask_a $ n "<[[- 0]!2]>" # s "hh"
+        , mask mask_a $ n ("<[[0!2] [0!4]]>*2" + "12" + progression + offset) # s "bass"
+        , mask mask_a $ n ("<[[- 0]!2]>" + "0,3,7" + progression + offset) # s "rhythm"
+        , mask mask_b $ n ("<[0 -]>" - "24" + progression + offset) # s "bass_2"
+        ]
+
+let progression = "<[0!3 [0 12]]!2 [10!3 9] [9!2 5!2]>" + offset
+    excision = stack [
+        stream_drums "<[0 -]>" "<[- 0]>"
+        , n "<[[- 0]!2]>" # s "hh"
+        , n (progression) # s "bass"
+        , n (progression - "24") # s "bass_2"
+        ]
+
+let patterns = inhabit [
+        ("build_up", consolidated)
+        , ("a", skrillex)
+        , ("b", xaebor)
+        , ("c", eptic)
+        , ("d", excision)
+        ]
+
+p 1 $ patterns pattern_id
+
+start_time

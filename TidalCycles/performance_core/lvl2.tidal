@@ -24,7 +24,8 @@ let transitions = inhabit [
         ("build_up", n (segment energy (cN 0 "energy")) # s "kick"),
         ("riser", stack [
             slow 4 $ n "0" # s "riser"
-            , n "0!60" # s "fx" # riser ((cF 0 "energy") / 20)
+            , n "0!60" # s "cc.riser" # cc ((cF 0 "energy") / 20)
+            , n "0!60" # s "cc.lpf" # cc ((cF 0 "energy") / 20)
         ])
         ]
     consolidated = stack [
@@ -34,7 +35,7 @@ let transitions = inhabit [
 
 p 1 $ consolidated
 
-let mode = cS "charge" "mode"
+let pattern_id = cS "charge" "pattern_id"
     progression_a = "0!12" + offset + "<0 7 0!2 -7 [-7 [-9 -5]] -!2>"
     mask_a = "<t [- t] [[t -]!2]!2>"
     progression_b = ("<[[0@2 -]!4 -!2]*2>" + "<[0 3 7 12 -@2]*2>" + offset)
@@ -53,7 +54,7 @@ let mode = cS "charge" "mode"
         ("build_up", consolidated)
         ]
 
-p 1 $ patterns mode
+p 1 $ patterns pattern_id
 
 p 1 $ patterns "high"
 
