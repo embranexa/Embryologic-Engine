@@ -1,0 +1,9 @@
+:{
+let progression = "<[0!3 [0 12]]!2 [10!3 9] [9!2 5!2]>" + offset
+    excision = stack [
+        stream_drums "<[0 -]>" "<[- 0]>"
+        , n "<[[- 0]!2]>" # s "hh"
+        , n (progression) # s "bass"
+        , n (progression - "24") # s "bass_2"
+        ]
+:}

@@ -1,0 +1,13 @@
+:{
+let mask_a = "<[- t] t!2 [t -]>"
+    mask_b = "<[t -] -!3>"
+    progression = "<0!4 -4!4 7!4 -7!4>"
+    xaebor = stack [
+        stream_drums "<[0 -]!3 [0 [6..0]]>" "<[- 0]>"
+        , mask mask_a $ n "<[[- 0]!2]>" # s "hh"
+        , mask mask_a $ n ("<[0!3 [0!2]]>" - "24" + progression + offset) # s "bass_2"
+        , mask mask_a $ fast 2 $ n ("<[12 7 0 7] [12 7 0@2]>" + progression + offset) # s "bass"
+        , mask mask_a $ n ("<[[- 0]!2]>" + "0,3,7" + progression + offset) # s "rhythm"
+        , mask mask_b $ n ("<[0 -]>" - "24" + progression + offset) # s "bass_2"
+        ]
+:}

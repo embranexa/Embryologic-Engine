@@ -1,0 +1,9 @@
+:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/lib.tidal
+
+:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/boot/load_patterns.hs
+
+:def! load_patterns load_patterns
+
+:load_patterns
+
+:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/main.tidal

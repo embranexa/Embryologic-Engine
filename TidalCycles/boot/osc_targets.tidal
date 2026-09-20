@@ -34,9 +34,25 @@ let timeTarget = Target
 let timeSchema = OSC "/time" Named {requiredArgs = ["time"]}
 
 :{
+let metadataTarget = Target
+      { oName = "visualiser",
+        oAddress = "127.0.0.1",
+        oPort = 5052,
+        oLatency = 0,
+        oSchedule = Live,
+        oWindow = Nothing,
+        oHandshake = False,
+        oBusPort = Nothing
+      }
+:}
+
+let metadataSchema = OSC "/metadata" Named {requiredArgs = ["metadata"]}
+
+:{
 targets =
   [ (mainTarget, [mainSchema])
   , (timeTarget, [timeSchema])
+  , (metadataTarget, [metadataSchema])
   ]
 :}
 

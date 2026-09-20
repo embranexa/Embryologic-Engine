@@ -1,0 +1,14 @@
+:{
+
+let mask_a = "<[- t] t>"
+    mask_b = "<[t -] ->"
+    progression = "<0!4 -4!4 7!4 -7!4>"
+    eptic = stack [
+        stream_drums "<[0 -]>" "<[- 0]>"
+        , mask mask_a $ n "<[[- 0]!2]>" # s "hh"
+        , mask mask_a $ n ("<[[0!2] [0!4]]>*2" + "12" + progression + offset) # s "bass"
+        , mask mask_a $ n ("<[[- 0]!2]>" + "0,3,7" + progression + offset) # s "rhythm"
+        , mask mask_b $ n ("<[0 -]>" - "24" + progression + offset) # s "bass_2"
+        ]
+
+:}

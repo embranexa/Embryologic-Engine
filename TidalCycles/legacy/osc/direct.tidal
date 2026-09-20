@@ -1,0 +1,61 @@
+:set -package hosc
+
+import Sound.Osc.Fd (openUDP, sendOSC, Message(..), Datum(..))
+
+-- Helper to send pattern keys directly to an external port (e.g. 9000 for Max/MSP, TouchDesigner, or Python)
+sendKeys :: String -> [String] -> IO ()
+sendKeys addr keys = do
+    fd <- openUDP "127.0.0.1" 9000
+    sendOSC fd $ Message addr (map string keys)
+
+
+import Sound.Osc hiding (sendMessage)
+import Sound.Osc.Transport.Fd
+
+import qualified Sound.Osc as OSC
+
+main :: IO ()
+main = do
+    let message = OSC.Message "/test" [OSC.Float 440.0]
+    print message
+
+main :: IO ()
+main = do
+    t <- Fd.open "127.0.0.1" 57110
+    let msg = OSC.Message "/test" [OSC.Float 440.0]
+    Sound.Osc.Transport.Fd.sendMessage t msg
+    close t
+
+:t Sound.Osc.sendMessage
+
+:t Sound.Osc.Transport.Fd.sendMessage
+
+:browse Sound.Osc.Transport.Fd
+
+import qualified Sound.Osc as OSC
+import qualified Sound.Osc.Transport.Fd as Fd
+
+main :: IO ()
+main = do
+    socket <- OSC.openOscSocket (OSC.Udp, "127.0.0.1", 57110)
+-- 
+    let msg = OSC.message "/test" [OSC.float 440.0]
+-- 
+    Sound.Osc.Transport.Fd.sendMessage socket msg
+    Sound.Osc.Transport.Fd.close socket
+
+import qualified Sound.Osc as OSC
+import qualified Sound.Osc.Transport.Fd as Fd
+
+main :: IO ()
+main = do
+    socket <- OSC.openOscSocket (OSC.Udp, "127.0.0.1", 57110)
+-- 
+    let msg = OSC.message "/hello" [OSC.string "from Haskell"]
+-- 
+    Sound.Osc.Transport.Fd.sendMessage socket msg
+-- 
+    putStrLn "Sent OSC message"
+    OSC.pauseThread 5
+-- 
+    Sound.Osc.Transport.Fd.close socket

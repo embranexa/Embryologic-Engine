@@ -1,0 +1,17 @@
+import Data.List (intercalate)
+
+metadataCsv :: [(String, a)] -> String
+metadataCsv = intercalate "," . map fst
+
+do
+    let pattern_defs = [
+            ("a",1)
+            , ("b",2)
+            , ("c",3)
+            , ("d",3)
+            , ("e",3)
+            ]
+        pattern_names = metadataCsv pattern_defs
+        patterns = inhabit pattern_defs
+        -- 
+    once $ n "0" # metadata (pure pattern_names)

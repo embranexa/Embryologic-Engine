@@ -1,0 +1,50 @@
+:{
+skrillex = let
+
+    -- [ PHRASE A ]
+
+    mask_a        = "<t [- t] [[t -]!2]!2>"
+
+    base_pulse_rate = 12
+    -- somatic energy manipulation
+    pulse_rate = floor_functor $ range 1 (base_pulse_rate*1.5) (cT 0 "energy")
+    progression_a = segment pulse_rate $
+        offset + "<0 7 0!2 -7 [-7 [-9 -5]] 0!2>"
+
+    bass_a = mask mask_a $ stack [
+        s "bass"   <| n (progression_a - 12),
+        s "guitar" <| n (progression_a + 24 + "0,3,7,12")
+        ]
+
+    rhythm_a =
+        s "rhythm" <| n ("[- 0]*2" + offset + "0,3,7,12")
+
+    phrase_a = stack [bass_a, rhythm_a]
+
+    -- [ PHRASE B ]
+
+    progression_b =
+        "<[[0@2 -]!4 -!2]*2>"
+        + "<[0 3 7 12 -@2]*2>"
+        + offset
+
+    phrase_b = stack [
+            s "voice" <| n progression_b
+        ,   s "bass"  <| n (progression_b - 12)
+        ]
+
+    -- [ AGGREGATION ]
+
+    full = seqPLoop [
+            (0,6, phrase_a)
+        ,   (6,8, phrase_b)
+        ]
+
+    fill = s "bass,rhythm" <| n "-@4 7 3"
+
+    in
+        stack [
+                stream_drums "0 -" "- 0"
+            ,   insert_fill fill full
+        ]
+:}
