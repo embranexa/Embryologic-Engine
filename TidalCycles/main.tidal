@@ -20,4 +20,6 @@ do
     start_time
 
     p 1 $ patterns pattern_id
+    -- p 1 $ patterns "skrillex"
+    -- p 1 $ stream_drums "0 -" "- 0"
 :}

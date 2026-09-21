@@ -3,11 +3,11 @@ skrillex = let
 
     -- [ PHRASE A ]
 
-    mask_a        = "<t [- t] [[t -]!2]!2>"
+    mask_a = "<t [- t] [[t -]!2]!2>"
 
     base_pulse_rate = 12
     -- somatic energy manipulation
-    pulse_rate = floor_functor $ range 1 (base_pulse_rate*1.5) (cT 0 "energy")
+    pulse_rate = (4*) $ floor_functor $ range 1 5 (cT 0 "energy")
     progression_a = segment pulse_rate $
         offset + "<0 7 0!2 -7 [-7 [-9 -5]] 0!2>"
 

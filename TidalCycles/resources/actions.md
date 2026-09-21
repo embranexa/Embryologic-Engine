@@ -10,3 +10,5 @@
 - text_POP
     
 ** artefact **
+
+symlink TD repo -> github version control
