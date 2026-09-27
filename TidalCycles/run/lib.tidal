@@ -20,7 +20,7 @@ let
     floor_functor = fmap (fromIntegral . floor)
 
     -- infuse_template progression name pattern = name <. pattern + progression + offset
-    infuse_offset name pattern = name <. pattern + offset
+    infuse_offset name pattern = name <. pattern |+ offset
     
     -- [ OPERATORS ] --
     (<.) name pattern = s name <| n pattern

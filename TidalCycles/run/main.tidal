@@ -1,11 +1,19 @@
 :{
 do
-    let stable_pattern_defs = [
+    let riddim_pattern_defs = [
                 ("skrillex__make_it_bun_dem",skrillex__make_it_bun_dem)
             ,   ("eptic__flesh_eaters",eptic__flesh_eaters)
             ,   ("excision__africa",excision__africa)
             ,   ("xaebor__foul",xaebor__foul)
             ]
+
+        trap_pattern_defs = [
+                ("oozi__dreams",oozi__dreams)
+            ,   ("viljo__kaste",viljo__kaste)
+            ]
+
+        -- stable_pattern_defs = riddim_pattern_defs
+        stable_pattern_defs = trap_pattern_defs
 
         stable_pattern_names = extract_keys stable_pattern_defs
         
@@ -26,12 +34,12 @@ do
     send_pattern_names stable_pattern_names
 
     -- setbpm $ bpm_mapper genre
-    setbpm 164
+    setbpm 80
 
     start_time
 
     -- p 1 $ patterns pattern_id
     -- p 1 $ patterns "xaebor__foul"
     -- p 1 $ stream_drums "0 -" "- 0"
-    p 1 $ jerry_baccardi__sound_farmer
+    p 1 $ new_pattern
 :}

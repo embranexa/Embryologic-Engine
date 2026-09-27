@@ -1,0 +1,20 @@
+:{
+
+-- setbpm 80
+
+new_pattern = let
+
+    bass_rhythm = "<[0@3 0] - [-@3 0]!2>*2"
+
+    -- somatic infusion
+    pulse_rate = (1*) <$> floor_functor $ range 0 6 (cN 0 "energy")
+
+    in stack [
+            stream_drums bass_rhythm "- 0"
+        ,   "hh" <. segment 4 0
+        ,   "bass" <@ bass_rhythm - (2*12)
+        ,   "rhythm" <@ "[0@3 -7@5]/2" |+ "0,4"
+        ,   "voice" <@ (segment pulse_rate 0) + "<0 -7>"
+    ]
+
+:}
