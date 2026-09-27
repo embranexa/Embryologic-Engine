@@ -3,7 +3,8 @@ from windows.base import Window_Base
 ROUTES = {
     'main':[
         'connect',
-        'connect_no_sensors',
+        # 'connect_ignore_sensors',
+        'connect_ignore_medipipe',
         'disconnect',
     ],
     'monitors':[
@@ -63,9 +64,15 @@ class Window_Hub(Window_Base):
                              text='Connect',
                              callback=self.map_cmd(route,'connect'))
 
+        # self.generate_button(stack=connect_panel,
+        #                      text='Connect \n(Ignore Sensors)',
+        #                      callback=self.map_cmd(route,'connect_ignore_sensors'),
+        #                      width=130,
+        #                      font_size=5)
+
         self.generate_button(stack=connect_panel,
-                             text='Connect \n(Ignore Sensors)',
-                             callback=self.map_cmd(route,'connect_no_sensors'),
+                             text='Connect \n(No Webcam)',
+                             callback=self.map_cmd(route,'connect_no_webcam'),
                              width=130,
                              font_size=5)
 
@@ -99,8 +106,12 @@ class Window_Hub(Window_Base):
         if cmd in ['connect','disconnect']:
             return lambda: self.run_py_operator(cmd)
         
-        elif cmd == 'connect_no_sensors':
+        elif cmd == 'connect_ignore_sensors':
             args = ['--ignore-devices']
+            return lambda: self.run_py_operator('connect',args)
+        
+        elif cmd == 'connect_no_webcam':
+            args = ['--no-webcam']
             return lambda: self.run_py_operator('connect',args)
         
         else:

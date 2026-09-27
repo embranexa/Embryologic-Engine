@@ -12,7 +12,8 @@ def activate_optimizers():
     for optimizer,cmd in OPTIMIZER_ACTIVATE_CMDS.items():
         try:
             cmd = cmd.split(' ')
-            subprocess.run(cmd)
+            # subprocess.run(cmd)
+            subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except Exception as e:
             print(f'E*Failed to activate optimizer {optimizer}: {e}')
 
@@ -28,7 +29,8 @@ def de_activate_optimizers():
     for optimizer,cmd in OPTIMIZER_DE_ACTIVATE_CMDS.items():
         try:
             cmd = cmd.split(' ')
-            subprocess.run(cmd)
+            # subprocess.run(cmd)
+            subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except Exception as e:
             print(f'E*Failed to activate optimizer {optimizer}: {e}')
 

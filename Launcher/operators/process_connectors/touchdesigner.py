@@ -37,7 +37,7 @@ def connect_touchdesigner():
         win_path
     ]
 
-    print(cmd)
+    # print(cmd)
 
     # Launch detached (do not wait for process)
     subprocess.Popen(cmd)

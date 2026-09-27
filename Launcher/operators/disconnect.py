@@ -42,7 +42,7 @@ def disconnect_virtual_cam():
 
 def disconnect_processes():
 
-    print('I*Disconnecting processes...')
+    # print('I*Disconnecting processes...')
     
     for process in PROCESS_ID_PATTERNS.keys():
 

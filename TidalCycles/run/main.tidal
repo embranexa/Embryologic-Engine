@@ -41,5 +41,6 @@ do
     -- p 1 $ patterns pattern_id
     -- p 1 $ patterns "xaebor__foul"
     -- p 1 $ stream_drums "0 -" "- 0"
-    p 1 $ new_pattern
+    -- p 1 $ new_pattern
+    p 1 $ "sampler" <. "0 1"
 :}
