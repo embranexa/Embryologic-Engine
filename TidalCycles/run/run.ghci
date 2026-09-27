@@ -1,0 +1,7 @@
+:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/run/lib.tidal
+
+:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/run/load_patterns.hs
+
+:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/run/patterns.ghci
+
+:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/run/main.tidal

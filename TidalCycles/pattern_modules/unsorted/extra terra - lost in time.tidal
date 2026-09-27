@@ -1,0 +1,23 @@
+:{
+
+-- setbpm 151.353
+
+extra_terra__lost_in_time = let
+
+    voice =  "<0 - - [[2 4] -2] 0 - - [[2 4] -]>*2" + 12
+    guitar = "<- [0 7 0 -7] [12 7 0 -7] - - [0 7 12@2] [7 0 -7 -12] ->*2" + "0,7,12" + 12
+
+    core = stack [
+            basic_drums
+        ,   "voice"         <@  voice
+        -- ,   "guitar"        <@  (toScale [-12,-7,0,7,12] guitar) + "0,7,12"
+        ,   "guitar"        <@  guitar
+        ,   "bass,bass_2"   <@  "[0 -]!2" - 12
+        ]
+
+    insert_fill fill = whenmod 4 3 $ within (0.5,1) $ const fill
+    fill = fast 2 $ "kick" <. "0*2"
+    
+    in insert_fill fill core
+
+:}

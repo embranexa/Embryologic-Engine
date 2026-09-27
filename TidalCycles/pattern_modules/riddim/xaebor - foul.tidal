@@ -1,0 +1,32 @@
+:{
+    
+xaebor__foul = let
+
+    prog = "<0 -4 7 -7>/4"
+
+    core = stack [
+            basic_drums
+        ,   basic_hh
+        ,   "bass"      <@ prog + "<[12 7 0 7] [12 7 0@2]>*2"
+        ,   "bass_2"    <@ prog + "<[0!3 [0!2]]>" - 24
+        ,   "rhythm"    <@ prog + "[- 0]*2" + "0,3,7"
+        ]
+
+    burst = "bass_2" <@ prog - 24
+
+    fill = "kick" <. "[6..0]*2"
+
+    -- CAN'T USE THIS BC LOOPS -> DISRUPTS PROGRESSION
+    -- in seqPLoop [
+    --         (0  ,0.5, burst)
+    --     ,   (0.5,3.5, core)
+    --     ,   (3.5,  4, fill)
+    --     ]
+
+    insert_burst burst = every 4 $ within (0,0.5) $ const burst
+    
+    insert_fill fill = whenmod 4 3 $ within (0.5,1) $ const fill
+    
+    in insert_burst burst $ insert_fill fill core
+
+:}

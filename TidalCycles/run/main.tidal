@@ -1,0 +1,37 @@
+:{
+do
+    let stable_pattern_defs = [
+                ("skrillex__make_it_bun_dem",skrillex__make_it_bun_dem)
+            ,   ("eptic__flesh_eaters",eptic__flesh_eaters)
+            ,   ("excision__africa",excision__africa)
+            ,   ("xaebor__foul",xaebor__foul)
+            ]
+
+        stable_pattern_names = extract_keys stable_pattern_defs
+        
+        unstable_pattern_defs = [
+                ("build_up",build_up)
+            ]
+
+        pattern_defs = stable_pattern_defs ++ unstable_pattern_defs
+        patterns = inhabit pattern_defs
+
+        -- bpm_mapper = inhabit [
+        --         ("riddim",140)
+        --     ,   ("trap",100)
+        --     ]
+
+        -- genre = "riddim"
+    
+    send_pattern_names stable_pattern_names
+
+    -- setbpm $ bpm_mapper genre
+    setbpm 164
+
+    start_time
+
+    -- p 1 $ patterns pattern_id
+    -- p 1 $ patterns "xaebor__foul"
+    -- p 1 $ stream_drums "0 -" "- 0"
+    p 1 $ jerry_baccardi__sound_farmer
+:}

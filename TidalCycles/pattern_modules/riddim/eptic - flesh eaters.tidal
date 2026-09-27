@@ -1,0 +1,23 @@
+:{
+
+eptic__flesh_eaters = let
+
+    prog = "<0 -4 7 -7>/4"
+
+    phrase_a = stack [
+            basic_hh
+        ,   "bass"      <@ prog + "<[[0!2] [0!4]]>*2" + 12
+        ,   "rhythm"    <@ prog + "<[[- 0]!2]>" + "0,3,7"
+        ]
+
+    burst = "bass_2" <@ "-24"
+    insert_burst burst = every 4 $ within (0,0.5) $ const burst
+
+    core = insert_burst burst phrase_a
+
+    in stack [
+                basic_drums
+            ,   core
+        ]
+
+:}

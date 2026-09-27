@@ -1,0 +1,44 @@
+-- loads patterns before lib?
+
+:{
+let 
+
+    -- [ OUTBOUND CONTROLS ] --
+    cc = pF "cc"
+    time = pF "time"
+    metadata = pS "metadata"
+    
+    -- [ INBOUND CONTROLS ] --
+    offset = range 0 24 (cN 0 "offset") - 12
+    energy = cT 0 "energy"
+    pattern_id = cS "a" "pattern_id"
+    
+    -- [ FUNCTIONS ] --
+    start_time = p "time" $ segment 120 $ time saw
+    stream_drums p_kick p_snare = stack [ n p_kick # "kick", n p_snare # "snare" ]
+    
+    floor_functor = fmap (fromIntegral . floor)
+
+    -- infuse_template progression name pattern = name <. pattern + progression + offset
+    infuse_offset name pattern = name <. pattern + offset
+    
+    -- [ OPERATORS ] --
+    (<.) name pattern = s name <| n pattern
+    infixr 0 <.
+
+    (<@) = infuse_offset
+    infixr 0 <@
+
+    -- infixr 0 <@
+
+    -- [ BASIC PATTERNS ] --
+    basic_drums = stream_drums "0 -" "- 0"
+    -- basic_hh = "hh" <. "<[[- 0]!2]>"
+    basic_hh = "hh" <. segment 12 0
+
+    -- [ LOGISTIC HELPERS ] --
+    extract_keys :: [(String, a)] -> String
+    extract_keys = intercalate "," . map fst
+    send_pattern_names pattern_names = once $ n "0" # metadata (pure pattern_names)
+
+:}

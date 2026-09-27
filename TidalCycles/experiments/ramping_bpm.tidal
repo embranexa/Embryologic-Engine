@@ -1,0 +1,11 @@
+-- TD: Ableton Link CHOP
+-- https://userbase.tidalcycles.org/Link_synchronisation.html
+
+-- Define a helper that converts BPM to CPS (4 beats per cycle)
+let rampBPM dur low high osc = slow dur $ range (low/60/4) (high/60/4) osc
+
+-- Use it in your patterns:
+d1 $ sound "bd sd [hh hh] cp" 
+   # cps (rampBPM 16 110 140 saw)
+
+p "cpsfun" $ s "bd sd(3,8)" # cps (slow 8 $ 0.5 + saw)

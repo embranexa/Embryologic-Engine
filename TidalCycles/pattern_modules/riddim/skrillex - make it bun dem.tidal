@@ -1,0 +1,56 @@
+:{
+skrillex__make_it_bun_dem = let
+
+    -- [ PHRASE A ]
+
+    -- mask_a = "<t [- t] [[t -]!2]!2>"
+    mask_a = slow 2 $ cat [ "t [- t]", "[t -]!4" ]
+
+    -- somatic energy manipulation
+    pulse_rate = (4*) $ floor_functor $ range 1 5 (cT 0 "energy")
+    -- pulse_rate = 12
+
+    a = (segment pulse_rate 0) + "<0 7 0!2 -7 [-7 [-9 -5]] 0!2>" + 12
+
+    bass_a = mask mask_a $ stack [
+            "bass"      <@ a
+        ,   "guitar"    <@ a + 12 + "0,3,7,12"
+        ]
+
+    rhythm_a = "rhythm" <@ "[- 0]*2" + "0,3,7,12"
+
+    phrase_a = stack [bass_a, rhythm_a]
+
+    -- [ PHRASE B ]
+
+    b = toScale [0,3,7,12] "<[0 1 2 3 -@2]>*2"
+
+    phrase_b = stack [
+            "voice" <@ b
+        ,   "bass"  <@ b - 12
+        ]
+
+    -- [ AGGREGATION ]
+
+    fill = "bass,rhythm" <. "-@4 7 3"
+
+    -- replace (7.5-8) of phrase with fill
+    -- insert_fill fill = within (0.5,1) $ whenmod 8 7 (const fill) 
+    -- insert_fill = within (0.5,1) $ whenmod 8 7 $ const
+    -- core = insert_fill fill seqPLoop [
+    --         (0,6, phrase_a)
+    --     ,   (6,8, phrase_b)
+    --     ]
+
+    core = seqPLoop [
+            (0,6,   phrase_a)
+        ,   (6,7.5, phrase_b)
+        ,   (7.5,8, fill)
+        ]
+
+    in
+        stack [
+                basic_drums
+            ,   core
+        ]
+:}

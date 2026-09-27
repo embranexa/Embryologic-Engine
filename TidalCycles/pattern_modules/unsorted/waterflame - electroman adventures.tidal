@@ -1,0 +1,19 @@
+:{
+
+-- setbpm 164
+
+waterflame__electroman_adventures = let
+
+    drums = fast 2 $ stream_drums "<0 [[- 0] -]>" "- 0"
+
+    prog = "<0 -12 -7 7>"
+
+    in stack [
+            drums
+        ,   "bass"      <@ prog +| (segment 8 0) - 12
+        ,   "rhythm"    <@ prog + "[0 [7 12 7 0]]"
+        ,   "voice"     <@ prog + "0,7,12"
+        ,   "violin"    <@ prog + "0@3 0@3 0@2" + "0,7,12"
+        ]
+
+:}

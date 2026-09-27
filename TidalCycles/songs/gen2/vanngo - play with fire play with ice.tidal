@@ -1,9 +1,0 @@
-setbpm 123.905
-
-let progression = "<0 7 0 4>*2" |+ offset
-
-do
-    let rock = fast 2 $ swingBy (1/4) 2 $ n "0 7 0 4"
-    d1 $ n (progression) |+| rock # "rhythm"
-
-d2 $ n (progression |+ "0,4,7" |- "12") # s "bass"

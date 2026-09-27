@@ -1,0 +1,24 @@
+:{
+build_up = let
+    
+    -- pulse_rate = range 1 20 (cT 0 "energy")
+    quanta = 5
+    exponent = floor_functor $ range 1 quanta (cT 0 "energy")
+    pulse_rate = (2 ^) <$> exponent
+    -- pulse_rate = fmap (2 ^) exponent
+
+    pitch = floor_functor $ range 0 24 (cN 0 "energy") - 12
+    
+    beat_freq = "kick" <. segment pulse_rate pitch
+
+    riser = stack [
+            "riser" <. segment (1/4) "0"
+        ,   s "cc.riser,cc.lpf" <| cc (segment 60 $ cF 0 "energy")
+        ]
+
+    in stack [
+        beat_freq
+        , riser
+        ]
+
+:}

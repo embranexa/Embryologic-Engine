@@ -1,0 +1,14 @@
+:{
+    
+excision__africa = let
+
+    prog = "<[0!3 [0 12]]!2 [10!3 9] [9!2 5!2]>"
+
+    in stack [
+            basic_drums
+        ,   basic_hh
+        ,   "bass"      <@ prog
+        ,   "bass_2"    <@ prog - 24
+    ]
+
+:}

@@ -1,0 +1,17 @@
+:{
+
+-- setbpm 170
+
+polygon__midnight = let
+
+    drums = stream_drums "<[0 -] [[- 0] -]>*2" "<[- 0]>*2"
+
+    prog = "<0 -4>/2"
+    
+    in stack [
+            drums
+        ,   "rhythm"    <@ prog + "<[[[0 4 -@2]!4 [0 4 0 -]] [[0 7 -@2]!3 [0 7 - 0] [4 7 0 -]]] [[0 4 -@2]!8 [0 5 -@2]!2]>/4"
+        ,   "bass"      <@ prog +| (segment 5 0) + "<0 [0@4 1]>/4" - 12
+    ]
+
+:}

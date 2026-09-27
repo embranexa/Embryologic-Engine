@@ -13,7 +13,7 @@ def connect_processes():
     for process in PROCESS_ID_PATTERNS.keys():
         connect_func = eval(f'connect_{process.lower()}')
 
-        # if process == 'MediaPipe':
+        #if process == 'MediaPipe':
         #    continue
 
         try:

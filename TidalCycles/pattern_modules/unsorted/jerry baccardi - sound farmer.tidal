@@ -1,0 +1,16 @@
+:{
+
+-- setbpm 170
+
+jerry_baccardi__sound_farmer = let
+
+    prog = "<0 -4>/4"
+
+    in stack [
+            basic_drums
+        ,   "hh"        <. segment 8 0
+        ,   "rhythm"    <@ prog + "<[0@3 0@3 0@2]>"
+        ,   "voice"     <@ prog + "<- [-@3 0]>" + "0,7" + 12
+        ,   "bass"      <@ prog + "<0>/4"
+        ]
+:}

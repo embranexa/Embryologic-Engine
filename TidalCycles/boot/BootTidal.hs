@@ -4,7 +4,9 @@ import System.Process (readProcess)
 :set -package filepath
 import System.FilePath ((</>), takeExtension)
 :set -package directory
-import System.Directory (listDirectory)
+import System.Directory (listDirectory, doesDirectoryExist)
+
+import Control.Monad (filterM, forM)
 
 -- src: ~/.cabal/store/ghc-8.8.4/tidal-1.10.2-301b9cbfcbd3cf0c5d5389e4ba427195584fd87f63d9ac8056aaf7b21576a4d0/share/BootTidal.hs
 

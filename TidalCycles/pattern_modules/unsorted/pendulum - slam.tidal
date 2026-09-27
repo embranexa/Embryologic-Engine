@@ -1,0 +1,44 @@
+:{
+
+-- setbpm 170
+
+pendulum__slam___A = let
+
+    drums = stream_drums "<0 [- 0 -@2]>" "- 0"
+    hh = fast 12 $ sometimesBy 0.6 (# n "0") $ s "hh"
+    
+    in stack [
+            drums
+        ,   hh
+        ,   "voice,guitar"  <@ "<[12@7 -4] [0@2 3 6] [8@3 10] [[8@3 6] [3 0]]>" + 12
+        ,   "bass_2"        <@ "0(3,8)" + "<12 0 8 [8 0]>" - 24
+        ]
+
+pendulum__slam___B = let
+
+    drums = fast 2 $ stream_drums "<0 [- 0 -@2] 0 [[- 0]!2]>" "<[- 0]>"
+    hh = fast 12 $ sometimesBy 0.6 (# n "0") $ s "hh"
+
+    core_progression = slow 4 $ cat [
+            "[8 [6 4]]  [6 [6@2 4]]     [0 1 ~@3]  [~ [4 6]]"
+        ,   "[8 [6 4]]  [6 [0@2 0]]     [8 0 ~]    ~"
+        ,   "[0@3 [4 2 1]]              [4@3 [6 5 4]]"
+        ,   "6                          [[0 6] [4 3 4 6]]"
+        ]
+
+    bass_progression = slow 4 $ toScale [0,4,6,8] $ cat [
+            "[3 2 0 0]"
+        ,   "[3 2 3@2]"
+        ,   "[0 1]"
+        ,   "[3 [0 2]]"
+        ]
+
+    in stack [
+            drums
+        ,   hh
+        ,   "voice,guitar"  <@ core_progression + 12
+        ,   "bass"          <@ bass_progression + "0(3,8)"
+        ,   "bass_2"        <@ bass_progression +| (segment 6 0) - 12
+        ]
+
+:}

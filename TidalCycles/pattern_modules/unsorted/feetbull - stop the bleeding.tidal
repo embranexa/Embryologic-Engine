@@ -1,0 +1,48 @@
+:{
+
+-- setbpm 161.83
+
+feetbull__stop_the_bleeding = let
+
+    drums = stream_drums "<0 - [- 0] ->*4" "<- 0>*4"
+
+    voice_pattern = cat [
+            "[- 0 7 10]"
+        ,   "[12@3 [7 10]]"
+        ,   "[12 19]"
+        ,   "[17 -]"
+        ,   "[- 0 7 10]"
+        ,   "[12@3 [7 10]]"
+        ,   "[12 [[12 7] 4]]"
+        ,   "-"
+        ]
+
+    prog = "<0 -4 -2 -5 -4 [-7 3@2 2] 0 [0@3 -12]>"
+
+    insert_fill fill = whenmod 8 7 $ const fill
+    fill = "guitar" <@ "<-@7 [0 [0!2]!2 0!3 -2 -1]>" + 12
+
+    in stack [
+            drums
+        ,   "voice"     <@ voice_pattern + 12
+        ,   "rhythm"    <@ prog +| (segment 8 0) + "0,7"
+        ,   "bass"      <@ prog - 12
+        ,    insert_fill fill silence
+    ]
+
+    -- core = seqPLoop [
+    --         (0,7,   "voice"     <@ voice_pattern + 12)
+    --     ,   (7,8, "guitar" <@ "<-@7 [0 [0!2]!2 0!3 -2 -1]>" + 12)
+    --     ]
+
+    -- in stack [
+    --         drums
+    --     ,   "rhythm"    <@ prog +| (segment 8 0) + "0,7"
+    --     ,   "bass"      <@ prog - 12
+    --     ,   seqPLoop [
+    --             (0,7,   "voice"     <@ voice_pattern + 12)
+    --         ,   (7,8, "guitar" <@ "<-@7 [0 [0!2]!2 0!3 -2 -1]>" + 12)
+    --         ]
+    --     ]
+
+:}
