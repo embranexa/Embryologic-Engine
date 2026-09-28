@@ -12,8 +12,13 @@ do
             ,   ("viljo__kaste",viljo__kaste)
             ]
 
+        psytrance_pattern_defs = [
+                ("a",psytrance_a)
+            ,   ("b",psytrance_b)
+            ]
+
         -- stable_pattern_defs = riddim_pattern_defs
-        stable_pattern_defs = trap_pattern_defs
+        stable_pattern_defs = psytrance_pattern_defs
 
         stable_pattern_names = extract_keys stable_pattern_defs
         
@@ -35,12 +40,12 @@ do
 
     -- setbpm $ bpm_mapper genre
 
+    setbpm 145
     start_time
 
     -- p 1 $ patterns pattern_id
-    -- p 1 $ patterns "xaebor__foul"
+    p 1 $ patterns "b"
     -- p 1 $ stream_drums "0 -" "- 0"
-    setbpm 150
-    p 1 $ audesi__petrichor
+    -- p 1 $ psytrance_a
     -- p 2 $ multi_sampler
 :}

@@ -15,7 +15,7 @@ deathpact__bad_line = let
             ,   "rhythm"    <@ prog +| "[- 0]*4"
             -- ,   "bass"      <@ prog +| "<[- 0!2 [- 4]] [ [0 [0 -5]] [0!2] ]>/2" - 24 
             -- ,   "bass_2"      <@ prog - 24 +| "<[- 0!2 [- 4]] [ [0 [0 -5]] [0!2] ]>/2" -- SWITCHES SIGN BC ORDER OF OPERATIONS
-            ,   "bass_2"      <@ prog +| "<[- 0!2 [- 4]] [ [0 [0 -5]] [0!2] ]>/2" - 24 
+            ,   "bass_2"      <@ prog +| "<[- 0!2 [- 4]] [ [0 [0 -5]] [0!2] ]>/2" - 0
         ]
 
     in insert_burst burst core

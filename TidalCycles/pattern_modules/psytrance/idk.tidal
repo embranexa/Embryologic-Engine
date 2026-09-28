@@ -1,0 +1,36 @@
+:{
+
+    --     setbpm 145
+
+
+psytrance_a = let
+
+    prog = "<0 [2 4] 6 [2 4]>/2"
+
+    -- rhythm = "[- 0!2]*4"
+    rhythm = toScale [0,12,24] "[0 - 1 2]*4"
+
+    in stack [
+                -- "kick" <. segment 4 0
+                fast 2 $ stream_drums "0!2" "- 0"
+            ,   "bass" <@ prog +| rhythm
+            -- ,   "bass_2" <@ prog
+            -- ,   "bass" <@ "[- 0]*4"
+        ]
+
+psytrance_b = let
+
+    prog = "<0 [-4 -2]>/2"
+
+    rhythm = "[- 0!2]*4"
+    -- rhythm = toScale [0,12,24] "[0 - 1 2]*4"
+
+    in stack [
+                "kick" <. segment 4 0
+                -- fast 2 $ stream_drums "0!2" "- 0"
+            ,   "bass" <@ prog +| rhythm
+            ,   "bass_2" <@ prog
+            -- ,   "bass" <@ "[- 0]*4"
+        ]
+
+:}
