@@ -1,0 +1,13 @@
+:{
+
+    -- setbpm 170
+
+adventure_club__feels_like_you = let
+
+    in stack [
+                stream_drums "<[0 [[- 0] -]] [0 -]>" "- 0"
+            ,   "rhythm" <@ "<[0!2] [-7 -3@3]>*2"
+            ,   "bass" <@ "<[0@3 7] [3]>/2" - 24
+        ]
+
+:}

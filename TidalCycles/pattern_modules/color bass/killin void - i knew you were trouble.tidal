@@ -1,0 +1,19 @@
+:{
+
+    -- setbpm 154
+
+killin_void__i_knew_you_were_trouble = let
+
+    prog = "<0 12 7 12>"
+
+    insert_fill fill = whenmod 4 3 $ within (0.5,1) $ const fill
+    fill = "kick" <. "6..0"
+
+    in stack [
+                basic_drums
+            ,   "voice" <@ prog +| "<[0@7 0]!2 [0@2 0!2] [[0!2] -5 -5 -15]>" - 24 + "[0,7,12]"
+            ,   "guitar" <@ prog +| "- 0"
+            ,    insert_fill ("kick" <. "[6..0]*2") silence
+        ]
+
+:}

@@ -1,0 +1,18 @@
+:{
+
+-- setbpm 140
+
+nikolas_k__universe = let
+
+    prog = toScale [-12,-7,-4,0,4,7,12] "<3@2 1 2>"
+    prog_x = segment 8 prog
+
+    in stack [
+            stream_drums "<[0 [- 0]] [[0 -@2 0] -]>" "- 0"
+        ,   "voice" <@ prog_x + "0,4"
+        ,   "bass" <@ prog_x - 12
+        ,   "rhythm" <@ prog +| "0@3 0@3 0@2"
+        ,   "violin" <@ prog
+        ]
+
+:}

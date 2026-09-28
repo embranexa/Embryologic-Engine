@@ -1,0 +1,10 @@
+:{
+multi_sampler = let
+
+    -- pattern = "[0..6]/3"
+    -- pattern = segment 3 $ floor_functor $ range 0 (6+1) rand
+    pattern = segment (1/16) 0
+    -- pattern = segment (1/8) $ floor_functor $ range 0 (10) rand + 5
+
+    in "sampler" <. pattern
+:}

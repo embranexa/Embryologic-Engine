@@ -1,0 +1,16 @@
+:{
+
+    --     setbpm 135
+
+
+eli_halden__just_a_device = let
+
+    prog = "<0 4 -3 6>/2"
+
+    in stack [
+                fast 2 $ basic_drums
+            ,   "guitar" <@ prog +| "<[[[0@7 0] -] [[0@2 0]!3 4]]>/2" |+ "<[0 [[0 -2]!2]]>/2"
+            ,   "bass" <@ prog - 12
+        ]
+
+:}

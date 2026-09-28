@@ -1,0 +1,17 @@
+:{
+
+audesi__petrichor = let
+
+    -- setbpm 150
+
+    insert_fill fill = whenmod 4 3 $ within (0.75,1) $ const fill
+    fill = "kick" <. segment 16 0
+
+    in stack [
+                fast 2 $ stream_drums "<0 [[- 0] -]>" "- 0"
+        ,       insert_fill fill silence
+        ,       "rhythm" <@ toScale [0,2] "<[1@3 0]!2 [-@3 1] [1!2 0 -]>*2"
+        ,       "bass" <@ segment 4 "<0 4 -4 7>/2"
+        ]
+
+:}

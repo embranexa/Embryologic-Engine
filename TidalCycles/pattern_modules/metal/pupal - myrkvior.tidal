@@ -1,0 +1,18 @@
+:{
+
+    -- setbpm 130
+
+pupal__myrkvior = let
+
+    prog = "<0 4>/4"
+    prog_x = "<[0@3 0!3]*2>" + prog
+
+    in stack [
+            fast 2 $ basic_drums
+        ,   "hh" <@ segment 12 0
+        ,   "guitar" <@ prog_x
+        ,   "bass" <@ prog_x - 12
+        ,   "voice" <@ prog +| "<[[0@3 0@5] -]>*2"
+    ]
+
+:}

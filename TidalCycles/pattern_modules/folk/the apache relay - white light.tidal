@@ -1,0 +1,22 @@
+:{
+
+    -- setbpm 170
+
+the_apache_relay__white_light = let
+
+    prog = "<0 7>/4" - 12
+
+    fill_wrapped = seqPLoop [
+            (0,1,"guitar" <@ "0" + "0,12")
+        ,   (7,8,"guitar" <@ "[7 4]" + "0,12")
+        ]
+
+    in stack [
+                fast 2 $ stream_drums "0!2" "- 0"
+            ,   "rhythm" <@ toScale [0,4,7] "[2 1 0 2 1 0 2 1]" + 12
+            ,   "violin" <@ segment (1/4) prog
+            ,   "bass_2" <@ segment 8 prog
+            ,   fill_wrapped
+        ]
+
+:}

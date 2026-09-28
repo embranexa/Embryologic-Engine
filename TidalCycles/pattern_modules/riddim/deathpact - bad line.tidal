@@ -1,0 +1,23 @@
+:{
+
+    -- setbpm 140
+
+deathpact__bad_line = let
+
+    burst = "guitar" <@ "[0 7 0 -4]*2"
+    insert_burst burst = every 4 $ within (0,0.5) $ const burst
+
+    prog = "<0 [4 -1]>/2"
+
+    core = stack [
+                basic_drums
+            ,   "hh"        <. "[- 0]*4"
+            ,   "rhythm"    <@ prog +| "[- 0]*4"
+            -- ,   "bass"      <@ prog +| "<[- 0!2 [- 4]] [ [0 [0 -5]] [0!2] ]>/2" - 24 
+            -- ,   "bass_2"      <@ prog - 24 +| "<[- 0!2 [- 4]] [ [0 [0 -5]] [0!2] ]>/2" -- SWITCHES SIGN BC ORDER OF OPERATIONS
+            ,   "bass_2"      <@ prog +| "<[- 0!2 [- 4]] [ [0 [0 -5]] [0!2] ]>/2" - 24 
+        ]
+
+    in insert_burst burst core
+
+:}

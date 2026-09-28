@@ -1,0 +1,16 @@
+:{
+
+    -- setbpm 250
+
+xplosn__fur_elise = let
+
+    prog = toScale [0,7] "<1 0 1 ->"
+
+    in stack [
+            basic_drums
+        ,   "bass" <@ prog - 12
+        ,   "bass_2" <@ prog +| "[- [0!3]]" - 12
+        ,   "voice" <@ prog +| toScale [0,4,7] "[0 [0 1 2]]"
+        ]
+
+:}

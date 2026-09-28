@@ -1,0 +1,16 @@
+:{
+
+brvnov__feel_whole = let
+
+    insert_fill fill = whenmod 8 7 $ const fill
+    fill = "voice" <@ "[0..12]" + 12
+
+    in stack [
+                fast 2 $ stream_drums "0!2" "- 0"
+            ,   "hh" <. "[- 0]*4"
+            ,   "rhythm" <@ toScale [0,4,7,12] "<[0@6 3@6 0@6 2@6 1@8] [[1@3 1@3 1@2]!2]>"
+            ,   "bass" <@ toScale [0,4,7,12] "<[3@6 3@6 2@6 2@6 1@8] [[1@3 1@3 1@2]!2] [1@6 1@6 0@6 0@6 2@8] [[2@3 2@3 2@2]!2]>" - 12
+            ,    insert_fill fill silence
+        ]
+
+:}

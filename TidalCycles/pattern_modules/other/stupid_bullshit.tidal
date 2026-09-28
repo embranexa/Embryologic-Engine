@@ -1,0 +1,22 @@
+:{
+stupid_bullshit = let
+
+    insert_fill fill = whenmod 4 3 $ within (0.75,1) $ const fill
+    fill = "guitar" <. toScale [0,5,10,15] "[3..0]*4"
+
+    -- prog_raw = segment (1/2) $ floor_functor $ range 0 (5+1) rand
+    prog_raw = "<2 0 1 4>/2"
+    prog = toScale [-7,-4,0,4,7] prog_raw
+
+    pulse_rate = (3*) <$> floor_functor $ segment (1/2) $ range 1 4 rand
+
+    in stack [
+        -- ,   fast 2 $ stream_drums "<[0 -] [[- 0] -]>" "- 0"
+            basic_drums
+        ,   "hh" <. "[0@3 0@3 0@2]"
+        ,   "bass" <@ prog +| 0
+        ,   "rhythm" <@ prog +| "<[[- 0]!2]>" + "0,7"
+        ,   "voice" <@ prog +| segment pulse_rate 0 + "0,12"
+        ,   insert_fill fill silence
+    ]
+:}

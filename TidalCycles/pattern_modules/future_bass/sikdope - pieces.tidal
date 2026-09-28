@@ -10,7 +10,7 @@ sikdope__pieces = let
 
     in stack [
                 drums
-            ,   "rhythm"    <@ prog + "0,3"
+            ,   "rhythm"    <@ prog
             ,   "bass"      <@ prog - 24
             ,   "bass_2"    <@ "<0 [7 [12 7]]>/2" - 12
         ]

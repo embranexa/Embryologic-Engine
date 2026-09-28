@@ -1,0 +1,13 @@
+:{
+
+-- setbpm 180
+
+laume_dite__mergele = let
+
+    in stack [
+            stream_drums "[0 -12 - -12]" "- 0"
+        ,   "bass"  <@ "<[0@3 0@5] [12@3 7@5]>/2" |- 24
+        ,   "voice" <@ "<[- 0!3]>" + toScale [0,7,12,7] "<0 1 2 1>/2" - 12
+    ]
+
+:}

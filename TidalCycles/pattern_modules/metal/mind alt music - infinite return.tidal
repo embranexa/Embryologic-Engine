@@ -1,0 +1,16 @@
+:{
+
+    -- setbpm 145
+
+mind_alt_music__infinite_return = let
+
+    prog = "<0 -3>/4"
+
+    in stack [
+                stream_drums "<[0 -] [[0@3 0] -] [0 -] [[0@3 0] [[- 0]!2]] >" "<[- 0]!3 [- [0!2]]>"
+            ,   "rhythm"    <@ prog +| toScale [0,3,7] "[0 1 2 1]*2"
+            ,   "violin"    <@ prog +| segment 16 0 - 12
+            ,   "bass"      <@ prog
+        ]
+
+:}
