@@ -1,0 +1,1822 @@
+{
+    "kind": "Instance",
+    "version": "2.18.2",
+    "value": {
+        "mainUnit": {
+            "version": "2.18.2",
+            "id": "uk8eE0h2",
+            "name": "Main",
+            "stayActiveWhenProjectInBackground": "OnlyIfBackgroundProjectIsRunning",
+            "livesOnUpperFloor": false,
+            "controlDeviceId": "0",
+            "defaultGroup": {},
+            "defaultControllerGroup": {},
+            "mappings": [
+                {
+                    "id": "kick-vital-macro0",
+                    "name": "kick-vital-macro0",
+                    "source": {
+                        "channel": 0,
+                        "number": 0,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "kick",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 211,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "kick-vital-macro1",
+                    "name": "kick-vital-macro1",
+                    "source": {
+                        "channel": 0,
+                        "number": 1,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "kick",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 212,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "kick-vital-macro2",
+                    "name": "kick-vital-macro2",
+                    "source": {
+                        "channel": 0,
+                        "number": 2,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "kick",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 213,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "kick-vital-macro3",
+                    "name": "kick-vital-macro3",
+                    "source": {
+                        "channel": 0,
+                        "number": 3,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "kick",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 214,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "snare-vital-macro0",
+                    "name": "snare-vital-macro0",
+                    "source": {
+                        "channel": 1,
+                        "number": 0,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "snare",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 211,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "snare-vital-macro1",
+                    "name": "snare-vital-macro1",
+                    "source": {
+                        "channel": 1,
+                        "number": 1,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "snare",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 212,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "snare-vital-macro2",
+                    "name": "snare-vital-macro2",
+                    "source": {
+                        "channel": 1,
+                        "number": 2,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "snare",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 213,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "snare-vital-macro3",
+                    "name": "snare-vital-macro3",
+                    "source": {
+                        "channel": 1,
+                        "number": 3,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "snare",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 214,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "hh-vital-macro0",
+                    "name": "hh-vital-macro0",
+                    "source": {
+                        "channel": 2,
+                        "number": 0,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "hh",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 211,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "hh-vital-macro1",
+                    "name": "hh-vital-macro1",
+                    "source": {
+                        "channel": 2,
+                        "number": 1,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "hh",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 212,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "hh-vital-macro2",
+                    "name": "hh-vital-macro2",
+                    "source": {
+                        "channel": 2,
+                        "number": 2,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "hh",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 213,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "hh-vital-macro3",
+                    "name": "hh-vital-macro3",
+                    "source": {
+                        "channel": 2,
+                        "number": 3,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "hh",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 214,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "bass_0-vital-macro0",
+                    "name": "bass_0-vital-macro0",
+                    "source": {
+                        "channel": 3,
+                        "number": 0,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "bass_0",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 211,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "bass_0-vital-macro1",
+                    "name": "bass_0-vital-macro1",
+                    "source": {
+                        "channel": 3,
+                        "number": 1,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "bass_0",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 212,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "bass_0-vital-macro2",
+                    "name": "bass_0-vital-macro2",
+                    "source": {
+                        "channel": 3,
+                        "number": 2,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "bass_0",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 213,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "bass_0-vital-macro3",
+                    "name": "bass_0-vital-macro3",
+                    "source": {
+                        "channel": 3,
+                        "number": 3,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "bass_0",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 214,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "bass_1-vital-macro0",
+                    "name": "bass_1-vital-macro0",
+                    "source": {
+                        "channel": 9,
+                        "number": 0,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "bass_1",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 211,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "bass_1-vital-macro1",
+                    "name": "bass_1-vital-macro1",
+                    "source": {
+                        "channel": 9,
+                        "number": 1,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "bass_1",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 212,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "bass_1-vital-macro2",
+                    "name": "bass_1-vital-macro2",
+                    "source": {
+                        "channel": 9,
+                        "number": 2,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "bass_1",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 213,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "bass_1-vital-macro3",
+                    "name": "bass_1-vital-macro3",
+                    "source": {
+                        "channel": 9,
+                        "number": 3,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "bass_1",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 214,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "rhythm_0-vital-macro0",
+                    "name": "rhythm_0-vital-macro0",
+                    "source": {
+                        "channel": 4,
+                        "number": 0,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "rhythm_0",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 211,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "rhythm_0-vital-macro1",
+                    "name": "rhythm_0-vital-macro1",
+                    "source": {
+                        "channel": 4,
+                        "number": 1,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "rhythm_0",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 212,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "rhythm_0-vital-macro2",
+                    "name": "rhythm_0-vital-macro2",
+                    "source": {
+                        "channel": 4,
+                        "number": 2,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "rhythm_0",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 213,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "rhythm_0-vital-macro3",
+                    "name": "rhythm_0-vital-macro3",
+                    "source": {
+                        "channel": 4,
+                        "number": 3,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "rhythm_0",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 214,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "rhythm_1-vital-macro0",
+                    "name": "rhythm_1-vital-macro0",
+                    "source": {
+                        "channel": 8,
+                        "number": 0,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "rhythm_1",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 211,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "rhythm_1-vital-macro1",
+                    "name": "rhythm_1-vital-macro1",
+                    "source": {
+                        "channel": 8,
+                        "number": 1,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "rhythm_1",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 212,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "rhythm_1-vital-macro2",
+                    "name": "rhythm_1-vital-macro2",
+                    "source": {
+                        "channel": 8,
+                        "number": 2,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "rhythm_1",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 213,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "rhythm_1-vital-macro3",
+                    "name": "rhythm_1-vital-macro3",
+                    "source": {
+                        "channel": 8,
+                        "number": 3,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "rhythm_1",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 214,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "voice-vital-macro0",
+                    "name": "voice-vital-macro0",
+                    "source": {
+                        "channel": 5,
+                        "number": 0,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "voice",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 211,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "voice-vital-macro1",
+                    "name": "voice-vital-macro1",
+                    "source": {
+                        "channel": 5,
+                        "number": 1,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "voice",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 212,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "voice-vital-macro2",
+                    "name": "voice-vital-macro2",
+                    "source": {
+                        "channel": 5,
+                        "number": 2,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "voice",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 213,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "voice-vital-macro3",
+                    "name": "voice-vital-macro3",
+                    "source": {
+                        "channel": 5,
+                        "number": 3,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "voice",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 214,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "guitar-vital-macro0",
+                    "name": "guitar-vital-macro0",
+                    "source": {
+                        "channel": 6,
+                        "number": 0,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "guitar",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 211,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "guitar-vital-macro1",
+                    "name": "guitar-vital-macro1",
+                    "source": {
+                        "channel": 6,
+                        "number": 1,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "guitar",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 212,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "guitar-vital-macro2",
+                    "name": "guitar-vital-macro2",
+                    "source": {
+                        "channel": 6,
+                        "number": 2,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "guitar",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 213,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "guitar-vital-macro3",
+                    "name": "guitar-vital-macro3",
+                    "source": {
+                        "channel": 6,
+                        "number": 3,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "guitar",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 214,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "riser-vital-macro0",
+                    "name": "riser-vital-macro0",
+                    "source": {
+                        "channel": 7,
+                        "number": 0,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "riser",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 211,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "riser-vital-macro1",
+                    "name": "riser-vital-macro1",
+                    "source": {
+                        "channel": 7,
+                        "number": 1,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "riser",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 212,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "riser-vital-macro2",
+                    "name": "riser-vital-macro2",
+                    "source": {
+                        "channel": 7,
+                        "number": 2,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "riser",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 213,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                },
+                {
+                    "id": "riser-vital-macro3",
+                    "name": "riser-vital-macro3",
+                    "source": {
+                        "channel": 7,
+                        "number": 3,
+                        "isRegistered": false,
+                        "is14Bit": false,
+                        "oscArgIndex": 0,
+                        "buttonIndex": 0,
+                        "buttonDesign": {
+                            "background": {
+                                "kind": "Color"
+                            },
+                            "foreground": {
+                                "kind": "None"
+                            },
+                            "static_text": ""
+                        }
+                    },
+                    "mode": {
+                        "maxStepSize": 0.05,
+                        "minStepFactor": 1,
+                        "maxStepFactor": 5
+                    },
+                    "target": {
+                        "trackName": "riser",
+                        "fxAnchor": "index",
+                        "useSelectionGanging": false,
+                        "useTrackGrouping": false,
+                        "paramIndex": 214,
+                        "seekBehavior": "Immediate",
+                        "useProject": true,
+                        "moveView": true,
+                        "seekPlay": true,
+                        "oscArgIndex": 0,
+                        "mouseAction": {
+                            "kind": "MoveTo",
+                            "axis": "X"
+                        },
+                        "takeMappingSnapshot": {
+                            "kind": "LastLoaded"
+                        }
+                    }
+                }
+            ],
+            "instanceFx": {
+                "address": "Focused"
+            }
+        },
+        "additionalUnits": []
+    }
+}

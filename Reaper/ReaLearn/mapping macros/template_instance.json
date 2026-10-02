@@ -13,8 +13,8 @@
       "defaultControllerGroup": {},
       "mappings": [
         {
-          "id": "ttuOIPojcEbDQGIH_heIF",
-          "name": "1",
+          "id": "kick-vital-macro0",
+          "name": "kick-vital-macro0",
           "source": {
             "channel": 0,
             "number": 0,
@@ -38,12 +38,11 @@
             "maxStepFactor": 5
           },
           "target": {
-            "trackGUID": "34D80127-F1EE-436C-D8CF-0F17C422C501",
-            "fxAnchor": "id",
-            "fxGUID": "7E95B085-CA00-71D2-A642-073F157D4E72",
+            "trackName": "kick",
+            "fxAnchor": "index",
             "useSelectionGanging": false,
             "useTrackGrouping": false,
-            "paramIndex": 449,
+            "paramIndex": 211,
             "seekBehavior": "Immediate",
             "useProject": true,
             "moveView": true,
@@ -56,13 +55,13 @@
             "takeMappingSnapshot": {
               "kind": "LastLoaded"
             }
-          },
-          "preventEchoFeedback": true
+          }
         },
         {
-          "id": "6oo1LErqqOgz0yoRQuZ1X",
-          "name": "2",
+          "id": "kick-vital-macro1",
+          "name": "kick-vital-macro1",
           "source": {
+            "category": "never",
             "channel": 0,
             "number": 1,
             "isRegistered": false,
@@ -85,12 +84,11 @@
             "maxStepFactor": 5
           },
           "target": {
-            "trackGUID": "34D80127-F1EE-436C-D8CF-0F17C422C501",
-            "fxAnchor": "id",
-            "fxGUID": "7E95B085-CA00-71D2-A642-073F157D4E72",
+            "trackName": "kick",
+            "fxAnchor": "index",
             "useSelectionGanging": false,
             "useTrackGrouping": false,
-            "paramIndex": 97,
+            "paramIndex": 212,
             "seekBehavior": "Immediate",
             "useProject": true,
             "moveView": true,
@@ -106,10 +104,12 @@
           }
         },
         {
-          "id": "pxO86PE3GUaXi5hrozHJz",
-          "name": "3",
+          "id": "kick-vital-macro2",
+          "name": "kick-vital-macro2",
           "source": {
             "category": "never",
+            "channel": 0,
+            "number": 2,
             "isRegistered": false,
             "is14Bit": false,
             "oscArgIndex": 0,
@@ -130,12 +130,11 @@
             "maxStepFactor": 5
           },
           "target": {
-            "trackGUID": "84D68FAF-4A29-1B2F-5920-8EB546B5BAA2",
-            "fxAnchor": "id",
-            "fxGUID": "EDF9F565-7FC1-BDB0-54A6-19B50712E854",
+            "trackName": "kick",
+            "fxAnchor": "index",
             "useSelectionGanging": false,
             "useTrackGrouping": false,
-            "paramIndex": 211,
+            "paramIndex": 213,
             "seekBehavior": "Immediate",
             "useProject": true,
             "moveView": true,
@@ -151,10 +150,12 @@
           }
         },
         {
-          "id": "gh8vvOe6xbs8goZ8qJj9b",
-          "name": "4",
+          "id": "kick-vital-macro3",
+          "name": "kick-vital-macro3",
           "source": {
             "category": "never",
+            "channel": 0,
+            "number": 3,
             "isRegistered": false,
             "is14Bit": false,
             "oscArgIndex": 0,
@@ -175,9 +176,8 @@
             "maxStepFactor": 5
           },
           "target": {
-            "trackGUID": "84D68FAF-4A29-1B2F-5920-8EB546B5BAA2",
-            "fxAnchor": "id",
-            "fxGUID": "EDF9F565-7FC1-BDB0-54A6-19B50712E854",
+            "trackName": "kick",
+            "fxAnchor": "index",
             "useSelectionGanging": false,
             "useTrackGrouping": false,
             "paramIndex": 214,
