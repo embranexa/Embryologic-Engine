@@ -44,8 +44,8 @@ do
     start_time
 
     -- p 1 $ patterns pattern_id
-    p 1 $ patterns "b"
+    -- p 1 $ patterns "b"
     -- p 1 $ stream_drums "0 -" "- 0"
-    -- p 1 $ psytrance_a
+    p 1 $ mind_alt_music__infinite_return
     -- p 2 $ multi_sampler
 :}
