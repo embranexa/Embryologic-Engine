@@ -4,6 +4,7 @@
 let 
 
     -- [ OUTBOUND CONTROLS ] --
+    vel = pF "vel"
     cc = pF "cc"
     time = pF "time"
     metadata = pS "metadata"
@@ -14,6 +15,10 @@ let
     pattern_id = cS "a" "pattern_id"
     
     -- [ FUNCTIONS ] --
+    set_tempo tempo = do
+        setbpm tempo
+        once $ n "0" # metadata (pure "tempo") # cc (pure (fromRational tempo :: Double))
+
     start_time = p "time" $ segment 120 $ time saw
     stream_drums p_kick p_snare = stack [ n p_kick # "kick", n p_snare # "snare" ]
     

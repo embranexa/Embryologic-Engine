@@ -26,8 +26,6 @@ default (Rational, Integer, Double, Pattern String)
 
 :script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/boot/osc_targets.tidal
 
-:script /home/embryonia/Desktop/Embryologic_Engine/TidalCycles/boot/load_patterns.hs
-
 
 -- This orphan instance makes the boot aliases work!
 -- It has to go after you define 'tidalInst'.

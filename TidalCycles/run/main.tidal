@@ -18,7 +18,7 @@ do
             ]
 
         -- stable_pattern_defs = riddim_pattern_defs
-        stable_pattern_defs = psytrance_pattern_defs
+        stable_pattern_defs = riddim_pattern_defs
 
         stable_pattern_names = extract_keys stable_pattern_defs
         
@@ -40,12 +40,13 @@ do
 
     -- setbpm $ bpm_mapper genre
 
-    setbpm 145
+    -- won't update reaper if cached in TD
+    set_tempo 140
     start_time
 
     -- p 1 $ patterns pattern_id
-    -- p 1 $ patterns "b"
+    -- p 1 $ patterns "skrillex__make_it_bun_dem"
     -- p 1 $ stream_drums "0 -" "- 0"
-    p 1 $ mind_alt_music__infinite_return
+    p 1 $ skrillex__make_it_bun_dem
     -- p 2 $ multi_sampler
 :}
