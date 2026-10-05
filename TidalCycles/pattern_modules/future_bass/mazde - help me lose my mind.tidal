@@ -10,12 +10,21 @@ mazde__help_me_lose_my_mind = let
     --     -- ,   "<[[0!3] -4] [[0!3] -4]     [[0!3] -4]      [[0!3] -4]>"
     --     ] + "<0 -4>/4"
 
-    pattern = "<[0 0 -4 0] [- [0 - 7!2]]  [[0@3 0@3 0@2]  [0 -7]] [0 [- 7]] [[0!3] [0 -4]] [[0!3] [0 7 12]] [[0!3] [0 -4]] [0 -]>" + "<0 [-4 0]>/4"
+    -- core
+    pattern_core = "<[0 0 -4 0] [- [0 - 7!2]]  [[0@3 0@3 0@2]  [0 -7]] [0 [- 7]] [[0!3] [0 -4]] [[0!3] [0 7 12]] [[0!3] [0 -4]] [0 -]>" + "<0 [-4 0]>/4"
+
+    -- somatic
+    pulse_rate = (2*) $ floor_functor $ range 1 4 (cT 0 "length")
+    pitch = toScale [-7,-4,0,4,7,12] $ floor_functor $ range 0 5 (cT 0 "theta")
+    pattern_somatic = segment pulse_rate pitch
+
+    -- pattern = pattern_core
+    pattern = pattern_somatic
 
     in stack [
             basic_drums
         ,   "bass" <@ pattern - 12
         ,   "voice" <@ pattern
-    ]
+        ]
 
 :}

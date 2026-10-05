@@ -47,6 +47,11 @@ do
     -- p 1 $ patterns pattern_id
     -- p 1 $ patterns "skrillex__make_it_bun_dem"
     -- p 1 $ stream_drums "0 -" "- 0"
-    p 1 $ skrillex__make_it_bun_dem
+    -- p 1 $ mazde__help_me_lose_my_mind
     -- p 2 $ multi_sampler
+
+    p 1 $ stack [
+            "voice" <. segment (1/4) 0
+        -- ,   fast 2 $ "rhythm_0" <. toScale [0,4,7,12] "- 0..2"
+        ]
 :}

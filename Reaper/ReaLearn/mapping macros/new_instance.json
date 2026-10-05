@@ -736,7 +736,7 @@
                     "id": "bass_1-vital-macro0",
                     "name": "bass_1-vital-macro0",
                     "source": {
-                        "channel": 9,
+                        "channel": 4,
                         "number": 0,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -781,7 +781,7 @@
                     "id": "bass_1-vital-macro1",
                     "name": "bass_1-vital-macro1",
                     "source": {
-                        "channel": 9,
+                        "channel": 4,
                         "number": 1,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -826,7 +826,7 @@
                     "id": "bass_1-vital-macro2",
                     "name": "bass_1-vital-macro2",
                     "source": {
-                        "channel": 9,
+                        "channel": 4,
                         "number": 2,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -871,7 +871,7 @@
                     "id": "bass_1-vital-macro3",
                     "name": "bass_1-vital-macro3",
                     "source": {
-                        "channel": 9,
+                        "channel": 4,
                         "number": 3,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -916,7 +916,7 @@
                     "id": "rhythm_0-vital-macro0",
                     "name": "rhythm_0-vital-macro0",
                     "source": {
-                        "channel": 4,
+                        "channel": 5,
                         "number": 0,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -961,7 +961,7 @@
                     "id": "rhythm_0-vital-macro1",
                     "name": "rhythm_0-vital-macro1",
                     "source": {
-                        "channel": 4,
+                        "channel": 5,
                         "number": 1,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1006,7 +1006,7 @@
                     "id": "rhythm_0-vital-macro2",
                     "name": "rhythm_0-vital-macro2",
                     "source": {
-                        "channel": 4,
+                        "channel": 5,
                         "number": 2,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1051,7 +1051,7 @@
                     "id": "rhythm_0-vital-macro3",
                     "name": "rhythm_0-vital-macro3",
                     "source": {
-                        "channel": 4,
+                        "channel": 5,
                         "number": 3,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1096,7 +1096,7 @@
                     "id": "rhythm_1-vital-macro0",
                     "name": "rhythm_1-vital-macro0",
                     "source": {
-                        "channel": 8,
+                        "channel": 6,
                         "number": 0,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1141,7 +1141,7 @@
                     "id": "rhythm_1-vital-macro1",
                     "name": "rhythm_1-vital-macro1",
                     "source": {
-                        "channel": 8,
+                        "channel": 6,
                         "number": 1,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1186,7 +1186,7 @@
                     "id": "rhythm_1-vital-macro2",
                     "name": "rhythm_1-vital-macro2",
                     "source": {
-                        "channel": 8,
+                        "channel": 6,
                         "number": 2,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1231,7 +1231,7 @@
                     "id": "rhythm_1-vital-macro3",
                     "name": "rhythm_1-vital-macro3",
                     "source": {
-                        "channel": 8,
+                        "channel": 6,
                         "number": 3,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1276,7 +1276,7 @@
                     "id": "voice-vital-macro0",
                     "name": "voice-vital-macro0",
                     "source": {
-                        "channel": 5,
+                        "channel": 7,
                         "number": 0,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1321,7 +1321,7 @@
                     "id": "voice-vital-macro1",
                     "name": "voice-vital-macro1",
                     "source": {
-                        "channel": 5,
+                        "channel": 7,
                         "number": 1,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1366,7 +1366,7 @@
                     "id": "voice-vital-macro2",
                     "name": "voice-vital-macro2",
                     "source": {
-                        "channel": 5,
+                        "channel": 7,
                         "number": 2,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1411,7 +1411,7 @@
                     "id": "voice-vital-macro3",
                     "name": "voice-vital-macro3",
                     "source": {
-                        "channel": 5,
+                        "channel": 7,
                         "number": 3,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1456,7 +1456,7 @@
                     "id": "guitar-vital-macro0",
                     "name": "guitar-vital-macro0",
                     "source": {
-                        "channel": 6,
+                        "channel": 8,
                         "number": 0,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1501,7 +1501,7 @@
                     "id": "guitar-vital-macro1",
                     "name": "guitar-vital-macro1",
                     "source": {
-                        "channel": 6,
+                        "channel": 8,
                         "number": 1,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1546,7 +1546,7 @@
                     "id": "guitar-vital-macro2",
                     "name": "guitar-vital-macro2",
                     "source": {
-                        "channel": 6,
+                        "channel": 8,
                         "number": 2,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1591,7 +1591,7 @@
                     "id": "guitar-vital-macro3",
                     "name": "guitar-vital-macro3",
                     "source": {
-                        "channel": 6,
+                        "channel": 8,
                         "number": 3,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1636,7 +1636,7 @@
                     "id": "riser-vital-macro0",
                     "name": "riser-vital-macro0",
                     "source": {
-                        "channel": 7,
+                        "channel": 9,
                         "number": 0,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1681,7 +1681,7 @@
                     "id": "riser-vital-macro1",
                     "name": "riser-vital-macro1",
                     "source": {
-                        "channel": 7,
+                        "channel": 9,
                         "number": 1,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1726,7 +1726,7 @@
                     "id": "riser-vital-macro2",
                     "name": "riser-vital-macro2",
                     "source": {
-                        "channel": 7,
+                        "channel": 9,
                         "number": 2,
                         "isRegistered": false,
                         "is14Bit": false,
@@ -1771,7 +1771,7 @@
                     "id": "riser-vital-macro3",
                     "name": "riser-vital-macro3",
                     "source": {
-                        "channel": 7,
+                        "channel": 9,
                         "number": 3,
                         "isRegistered": false,
                         "is14Bit": false,
