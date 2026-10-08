@@ -6,8 +6,8 @@ local ROOT = '/home/embryonia/Desktop/Embryologic_Engine/'
 local scriptPath = ROOT .. 'Reaper/ReaScripts/'
 package.path = scriptPath .. '?.lua;' .. scriptPath .. '?/init.lua;' .. package.path
 
-local utils = require('utils.reaper_utils')
-local utils = require('utils.soundbank_utils')
+require('utils.reaper_utils')
+require('utils.soundbank_utils')
 
 -- == [ JSON ] ==
 
