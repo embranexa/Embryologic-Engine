@@ -16,3 +16,6 @@ unzip tools/SDK/sdk.zip -d tools/SDK/
 [LAUNCH]:
 /home/embryonia/HISE/projects/standalone/Builds/LinuxMakefile/build/HISE
 
+[compiling]:
+- ~/Documents/HISE Projects/<project>/Builds/batchCompileLinux.sh
+- reaper: ~/Documents/HISE Projects/<project>/Builds/LinuxMakefile/build/
