@@ -44,3 +44,8 @@ USB-C 5V ─┬─► U3 charger ──► LiPo (J3)
 [PBCWay_phases]
 - order
 - receipt/acquisition
+
+[tracing/routing]
+- vias cant be directly on top of most (soldered?) pins
+- power lines should be thick and mostly on front
+- vias (V) > microvias (ctrl+V)

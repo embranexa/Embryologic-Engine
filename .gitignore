@@ -51,3 +51,6 @@ _autosave-*
 *-bak
 *.kicad_sch-bak
 *.kicad_pcb-bak
+*.kicad_sch.expected.json
+Step Sensor/KiCAD/*/pcbway_production
+Step Sensor/KiCAD/**/*.zip

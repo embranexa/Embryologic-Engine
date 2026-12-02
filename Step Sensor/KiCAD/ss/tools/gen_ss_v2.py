@@ -1,12 +1,19 @@
 """Generate ss_v2.kicad_sch: ESP32-C3 step-sensor board (USB-C, LiPo charger, 16-zone mux)."""
 import sys, uuid, math, json, os
 sys.path.insert(0, os.path.dirname(__file__))
-from sexp import Q, dump, get_symbol, pins, prop, find, find1
+from sexp import Q, parse, dump, get_symbol, pins, prop, find, find1
 
 OUT = sys.argv[1]
 PROJECT = 'ss_v2'
-ROOT = str(uuid.uuid4())
 U = lambda: Q(str(uuid.uuid4()))
+# Reuse root + per-reference symbol UUIDs from an existing OUT so PCB footprints stay linked on regen.
+ROOT, KEEP = str(uuid.uuid4()), {}
+if os.path.exists(OUT):
+    _old = parse(open(OUT).read())
+    ROOT = str(find1(_old, 'uuid')[1])
+    for _s in find(_old, 'symbol'):
+        _ref = next((e[2] for e in find(_s, 'property') if e[1] == 'Reference'), None)
+        if _ref and find1(_s, 'uuid'): KEEP[str(_ref)] = str(find1(_s, 'uuid')[1])
 G = 2.54
 snap = lambda v: round(v / 1.27) * 1.27
 
@@ -102,6 +109,9 @@ LED('D4', 'GREEN', 'PWR_LED_A', 'GND', 'Power indicator', S4)
 S5 = 'sense'
 zone_pins = ['1', '2', '3', '4', '5', '6', '8', '9', '11', '12', '13', '14', '16', '17', '18', '19']
 mux_in = ['9', '8', '7', '6', '5', '4', '3', '2', '23', '22', '21', '20', '19', '18', '17', '16']  # I0..I15
+# Channel per zone_pins entry, chosen for crossing-free routing with U1 at 180 deg: left FPC group wraps
+# up U1's left column (inner J1 pin -> I8 ... outer -> I15), right group wraps the right column (I7 ... I0).
+ch_of = [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
 geo = [0, 1, 2, 3, 5, 6, 7, 4, 12, 13, 8, 9, 15, 14, 11, 10]  # user's geometric zone index per zone_pins entry
 j1 = {p: f'Z{geo[i]}' for i, p in enumerate(zone_pins)}
 j1.update({'7': 'SENSE', '15': 'SENSE', '10': None, '20': None, 'MP': 'GND'})
@@ -109,7 +119,8 @@ part('J1', 'Connector_Generic_MountingPin', 'Conn_01x20_MountingPin', 'FPC 20P 1
      'Connector_FFC-FPC:TE_2-84952-0_1x20-1MP_P1.0mm_Horizontal', j1,
      'Sensor FPC ZIF, bottom contact (confirmed). Nets Zn = geometric zone index',
      S5, '2-84952-0', 'TE Connectivity')
-mux = {mux_in[i]: f'Z{geo[i]}' for i in range(16)}  # PROVISIONAL channel order: finalise after routing
+mux = {mux_in[ch_of[i]]: f'Z{geo[i]}' for i in range(16)}
+CH_TO_ZONE = [geo[ch_of.index(c)] for c in range(16)]
 mux.update({'24': '+3V3', '12': 'GND', '15': 'GND', '1': '+3V3', '10': 'MUX_S0', '11': 'MUX_S1',
             '14': 'MUX_S2', '13': 'MUX_S3'})
 part('U1', '74xx', 'CD74HC4067SM', 'CD74HC4067', 'Package_SO:SSOP-24_5.3x8.2mm_P0.65mm', mux,
@@ -172,7 +183,7 @@ def place_symbol(lib, name, ref, value, x, y, fp='', extra=None, in_bom=True, hi
         props.append(pr(k, v, x, y, hide=True))
     node = ['symbol', ['lib_id', Q(key)], ['at', f'{x:.2f}', f'{y:.2f}', str(rot)], ['unit', '1'],
             ['exclude_from_sim', 'no'], ['in_bom', 'yes' if in_bom else 'no'], ['on_board', 'yes'],
-            ['dnp', 'no'], ['uuid', U()]] + props
+            ['dnp', 'no'], ['uuid', Q(KEEP[ref]) if ref in KEEP else U()]] + props
     for num in sorted({p['number'] for p in ps}):
         node.append(['pin', Q(num), ['uuid', U()]])
     node.append(['instances', ['project', Q(PROJECT), ['path', Q('/' + ROOT), ['reference', Q(ref)], ['unit', '1']]]])
@@ -279,7 +290,7 @@ for i, net in enumerate(FLAGS):
 
 notes = [
     'ss_v2 - generated draft. Every part has a hidden "Purpose" field (hover or open properties to read why it exists).',
-    'Mux channel -> zone: CH_TO_ZONE = {0,1,2,3,5,6,7,4,12,13,8,9,15,14,11,10} (PROVISIONAL until routed).',
+    'Mux channel -> zone: CH_TO_ZONE = {' + ','.join(map(str, CH_TO_ZONE)) + '}. Route with U1 rotated 180 deg.',
     'LAYOUT: WROOM-02 antenna end overhangs board edge, no copper beneath. J3 +/- on silkscreen. U5 next to J2.',
 ]
 for i, n in enumerate(notes):
