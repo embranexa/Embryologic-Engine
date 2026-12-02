@@ -1,0 +1,18 @@
+{
+  // OpenCode project config
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "You are Flint, a helpful AI coding agent.",
+    "Keep answers clear and practical."
+  ],
+  "autoupdate": true,
+  "mcp": {
+    "servers": {
+      "touchdesigner": {
+        "type": "remote",
+        "url": "http://127.0.0.1:13316/mcp",
+        "codemode": false
+      }
+    }
+  }
+}

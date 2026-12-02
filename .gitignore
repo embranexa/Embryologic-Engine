@@ -1,5 +1,6 @@
 TouchDesigner/TD_password.txt
 Artefacts/Step Sensor
+
 Audio Decompositor/assets
 Audio Decompositor/assets_cache
 Audio Decompositor/depr
@@ -8,19 +9,45 @@ Audio Decompositor/drumsep
 Audio Decompositor/magenta
 Audio Decompositor/ReaScript/Backups
 Audio Decompositor/ReaScript/Media
+
 MediaPipe/__pycache__
 MediaPipe/hand_landmarker.task
+
 Sensor
 .vscode
+
 Enclosure/*/*.gcode
 Enclosure/*/*.stl
 Enclosure/*/*.blend1
+
 __pycache__/
 .vscode/
 minimize_latency
-ESP-IDF
+
 Reaper/*/Backups
 Reaper/*/Media
 Reaper/*/*/Backups
 Reaper/*/*/Media
+
 Artefacts
+
+ESP-IDF/build/
+ESP-IDF/sdkconfig
+ESP-IDF/sdkconfig.old
+ESP-IDF/components/esp32_BNO08x
+ESP-IDF/.devcontainer
+ESP-IDF/legacy
+ESP-IDF/CMakeLists.txt
+
+Battle Console/.venv
+
+# KiCad
+*-backups/
+fp-info-cache
+*.kicad_prl
+*.lck
+_autosave-*
+*.bak
+*-bak
+*.kicad_sch-bak
+*.kicad_pcb-bak
