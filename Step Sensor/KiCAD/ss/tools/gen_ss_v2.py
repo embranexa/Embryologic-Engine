@@ -1,12 +1,19 @@
 """Generate ss_v2.kicad_sch: ESP32-C3 step-sensor board (USB-C, LiPo charger, 16-zone mux)."""
 import sys, uuid, math, json, os
 sys.path.insert(0, os.path.dirname(__file__))
-from sexp import Q, dump, get_symbol, pins, prop, find, find1
+from sexp import Q, parse, dump, get_symbol, pins, prop, find, find1
 
 OUT = sys.argv[1]
 PROJECT = 'ss_v2'
-ROOT = str(uuid.uuid4())
 U = lambda: Q(str(uuid.uuid4()))
+# Reuse root + per-reference symbol UUIDs from an existing OUT so PCB footprints stay linked on regen.
+ROOT, KEEP = str(uuid.uuid4()), {}
+if os.path.exists(OUT):
+    _old = parse(open(OUT).read())
+    ROOT = str(find1(_old, 'uuid')[1])
+    for _s in find(_old, 'symbol'):
+        _ref = next((e[2] for e in find(_s, 'property') if e[1] == 'Reference'), None)
+        if _ref and find1(_s, 'uuid'): KEEP[str(_ref)] = str(find1(_s, 'uuid')[1])
 G = 2.54
 snap = lambda v: round(v / 1.27) * 1.27
 
@@ -37,7 +44,10 @@ R('R3', '5.1k', 'CC2', 'GND', 'CC2 pull-down: tells USB-C host this is a 5 V sin
 part('U3', 'Battery_Management', 'MCP73831-2-OT', 'MCP73831', 'Package_TO_SOT_SMD:SOT-23-5',
      {'4': 'VBUS', '2': 'GND', '3': '+BATT', '5': 'CHG_PROG', '1': 'CHG_STAT'},
      'LiPo charger (4.2 V)', S1, 'MCP73831T-2ACI/OT', 'Microchip')
-R('R4', '4.7k', 'CHG_PROG', 'GND', 'Sets charge current: 1000/R = ~210 mA. Keep <= 1C of battery mAh', S1)
+R('R4', '2.7k', 'CHG_PROG', 'GND', 'Sets charge current: 1000/R = ~370 mA (0.45C for 820 mAh LP653042). MCP73831 thermally throttles if hot', S1)
+part('U5', 'Power_Protection', 'USBLC6-2SC6', 'USBLC6-2SC6', 'Package_TO_SOT_SMD:SOT-23-6',
+     {'1': 'USB_DP', '6': 'USB_DP', '3': 'USB_DN', '4': 'USB_DN', '5': 'VBUS', '2': 'GND'},
+     'USB ESD protection: clamps static on D+/D-/VBUS. Place close to J2', S1, 'USBLC6-2SC6', 'STMicroelectronics')
 C('C1', '4.7uF', 'VBUS', 'GND', 'Charger input cap (MCP73831 datasheet)', S1)
 C('C2', '4.7uF', '+BATT', 'GND', 'Charger output cap (MCP73831 datasheet)', S1)
 R('R5', '1k', 'VBUS', 'CHG_LED_A', 'Charge LED current limit', S1)
@@ -64,7 +74,7 @@ C('C4', '10uF', '+3V3', 'GND', 'LDO output cap (AP2112K datasheet)', S2)
 S3 = 'bat'
 part('J3', 'Connector_Generic_MountingPin', 'Conn_01x02_MountingPin', 'LiPo',
      'Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal',
-     {'1': '+BATT', '2': 'GND', 'MP': None}, 'LiPo JST-PH 2.0. CHECK battery polarity vs silkscreen!', S3,
+     {'1': '+BATT', '2': 'GND', 'MP': None}, 'LiPo JST-PH 2.0 (820 mAh LP653042, has PCM protection). Pin1=+ / Pin2=- : Adafruit/SparkFun polarity. Meter-check before first plug-in', S3,
      'S2B-PH-SM4-TB(LF)(SN)', 'JST')
 R('R7', '100k', '+BATT', 'VBAT_SENSE', 'Battery divider top: 4.2 V -> 2.1 V for ADC', S3)
 R('R8', '100k', 'VBAT_SENSE', 'GND', 'Battery divider bottom', S3)
@@ -75,7 +85,7 @@ S4 = 'mcu'
 part('U2', 'RF_Module', 'ESP32-C3-WROOM-02', 'ESP32-C3-WROOM-02', 'RF_Module:ESP32-C3-WROOM-02',
      {'1': '+3V3', '9': 'GND', '19': 'GND', '2': 'EN', '15': 'SENSE', '3': 'VBAT_SENSE', '4': 'MUX_S0',
       '5': 'MUX_S1', '6': 'MUX_S2', '10': 'MUX_S3', '17': 'LED_TX', '16': 'IO2', '7': 'IO8', '8': 'BOOT',
-      '13': 'USB_DN', '14': 'USB_DP', '18': None, '11': None, '12': None},
+      '13': 'USB_DN', '14': 'USB_DP', '18': None, '11': 'U0RXD', '12': 'U0TXD'},
      'MCU: Wi-Fi/ESP-NOW. IO3=SENSE(ADC1), IO4=VBAT(ADC1), IO5/6/7/10=mux select, IO1=TX LED',
      S4, 'ESP32-C3-WROOM-02-N4', 'Espressif')
 C('C6', '10uF', '+3V3', 'GND', 'ESP32 bulk decoupling (Espressif guide)', S4)
@@ -99,30 +109,44 @@ LED('D4', 'GREEN', 'PWR_LED_A', 'GND', 'Power indicator', S4)
 S5 = 'sense'
 zone_pins = ['1', '2', '3', '4', '5', '6', '8', '9', '11', '12', '13', '14', '16', '17', '18', '19']
 mux_in = ['9', '8', '7', '6', '5', '4', '3', '2', '23', '22', '21', '20', '19', '18', '17', '16']  # I0..I15
-j1 = {p: f'Z{i}' for i, p in enumerate(zone_pins)}
+# Channel per zone_pins entry, chosen for crossing-free routing with U1 at 180 deg: left FPC group wraps
+# up U1's left column (inner J1 pin -> I8 ... outer -> I15), right group wraps the right column (I7 ... I0).
+ch_of = [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+geo = [0, 1, 2, 3, 5, 6, 7, 4, 12, 13, 8, 9, 15, 14, 11, 10]  # user's geometric zone index per zone_pins entry
+j1 = {p: f'Z{geo[i]}' for i, p in enumerate(zone_pins)}
 j1.update({'7': 'SENSE', '15': 'SENSE', '10': None, '20': None, 'MP': 'GND'})
 part('J1', 'Connector_Generic_MountingPin', 'Conn_01x20_MountingPin', 'FPC 20P 1.0mm',
      'Connector_FFC-FPC:TE_2-84952-0_1x20-1MP_P1.0mm_Horizontal', j1,
-     'Sensor FPC. Bottom contact assumed (2-84952-0); top-contact = 2-84953-0. VERIFY vs cable',
+     'Sensor FPC ZIF, bottom contact (confirmed). Nets Zn = geometric zone index',
      S5, '2-84952-0', 'TE Connectivity')
-mux = {mux_in[i]: f'Z{i}' for i in range(16)}
+mux = {mux_in[ch_of[i]]: f'Z{geo[i]}' for i in range(16)}
+CH_TO_ZONE = [geo[ch_of.index(c)] for c in range(16)]
 mux.update({'24': '+3V3', '12': 'GND', '15': 'GND', '1': '+3V3', '10': 'MUX_S0', '11': 'MUX_S1',
             '14': 'MUX_S2', '13': 'MUX_S3'})
 part('U1', '74xx', 'CD74HC4067SM', 'CD74HC4067', 'Package_SO:SSOP-24_5.3x8.2mm_P0.65mm', mux,
      '16:1 mux: COM=3V3 powers one zone at a time; return comes back on SENSE', S5, 'CD74HC4067SM96',
      'Texas Instruments')
 C('C9', '100nF', '+3V3', 'GND', 'Mux decoupling', S5)
-R('R1', '470k', 'SENSE', 'GND', 'Sensor divider pull-down (empirically tuned; re-tune for C3 ADC)', S5)
+R('R1', '200k', 'SENSE', 'GND', 'Sensor divider pull-down (tuned for C3 ADC). Hand-swappable', S5)
+
+# --- 6. test points
+S6 = 'test'
+for i, (net, why) in enumerate([('+3V3', '3.3 V rail'), ('GND', 'ground reference'), ('+BATT', 'battery voltage'),
+                                ('SENSE', 'sensor return / ADC input'), ('U0TXD', 'ESP serial TX (boot log)'),
+                                ('U0RXD', 'ESP serial RX')]):
+    part(f'TP{i+1}', 'Connector', 'TestPoint', net, 'TestPoint:TestPoint_Pad_D1.5mm', {'1': net},
+         f'Test pad: {why}', S6, mfr='-')
 
 # PWR_FLAGs on nets fed only by passive pins
 FLAGS = ['GND', 'VBUS', 'VSYS']  # +BATT is driven by U3 VBAT (power out)
 
 SECTIONS = {
-    'usb':   ('USB-C INPUT + LIPO CHARGER', 15, 18, 150, 118),
-    'pwr':   ('POWER PATH + 3.3 V REGULATOR', 155, 18, 290, 118),
-    'bat':   ('BATTERY + BATTERY SENSE', 295, 18, 405, 118),
+    'usb':   ('USB-C INPUT + LIPO CHARGER', 15, 18, 172, 118),
+    'pwr':   ('POWER PATH + 3.3 V REGULATOR', 177, 18, 290, 118),
+    'bat':   ('BATTERY + BATTERY SENSE', 295, 18, 405, 80),
     'mcu':   ('ESP32-C3 + BOOT/RESET + LEDS', 15, 123, 200, 245),
     'sense': ('SENSOR: 16:1 MUX + FPC', 205, 123, 405, 245),
+    'test':  ('TEST PADS', 295, 84, 405, 118),
 }
 
 # ---------------------------------------------------------------- build
@@ -159,7 +183,7 @@ def place_symbol(lib, name, ref, value, x, y, fp='', extra=None, in_bom=True, hi
         props.append(pr(k, v, x, y, hide=True))
     node = ['symbol', ['lib_id', Q(key)], ['at', f'{x:.2f}', f'{y:.2f}', str(rot)], ['unit', '1'],
             ['exclude_from_sim', 'no'], ['in_bom', 'yes' if in_bom else 'no'], ['on_board', 'yes'],
-            ['dnp', 'no'], ['uuid', U()]] + props
+            ['dnp', 'no'], ['uuid', Q(KEEP[ref]) if ref in KEEP else U()]] + props
     for num in sorted({p['number'] for p in ps}):
         node.append(['pin', Q(num), ['uuid', U()]])
     node.append(['instances', ['project', Q(PROJECT), ['path', Q('/' + ROOT), ['reference', Q(ref)], ['unit', '1']]]])
@@ -221,7 +245,8 @@ for title_key, (title, x0, y0, x1, y1) in SECTIONS.items():
             cx, cy, rowh = x0 + 3, cy + rowh + 2, 0
         sx, sy = snap(cx - b['x0']), snap(cy - b['y0'])
         extra = {'MPN': p['mpn'], 'Manufacturer': p['mfr'], 'Purpose': p['purpose']}
-        ps = place_symbol(p['lib'], p['sym'], p['ref'], p['value'], sx, sy, p['fp'], extra)
+        ps = place_symbol(p['lib'], p['sym'], p['ref'], p['value'], sx, sy, p['fp'], extra,
+                          in_bom=not p['ref'].startswith('TP'))
         done_pos = set()
         for q in ps:
             num = q['number']
@@ -265,8 +290,8 @@ for i, net in enumerate(FLAGS):
 
 notes = [
     'ss_v2 - generated draft. Every part has a hidden "Purpose" field (hover or open properties to read why it exists).',
-    'OPEN ITEMS: (1) FPC contact side - J1 assumes bottom contact. (2) R4 charge current vs battery mAh. (3) Re-tune R1 for ESP32-C3 ADC (~0-2.5 V range).',
-    '(4) LiPo JST polarity is NOT standardised - check before plugging in. (5) Antenna: WROOM-02 antenna end must overhang board edge / no copper beneath.',
+    'Mux channel -> zone: CH_TO_ZONE = {' + ','.join(map(str, CH_TO_ZONE)) + '}. Route with U1 rotated 180 deg.',
+    'LAYOUT: WROOM-02 antenna end overhangs board edge, no copper beneath. J3 +/- on silkscreen. U5 next to J2.',
 ]
 for i, n in enumerate(notes):
     text(n, 17, 259 + i * 4)
