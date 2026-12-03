@@ -1,0 +1,26 @@
+Lapdock level_1 kinematic mini, scale 1:4 (PETG)
+Axle: 1.75 mm filament offcut through both hinges (hole 1.95 mm).
+Plates/panel/keyboard/boards are stand-in slabs - glue parts on, no screws.
+
+hinge_base_leaf_R      x2    10.0 x    6.7 x  11.4 mm
+hinge_screen_leaf_R    x2    10.0 x    9.5 x   4.4 mm
+corner_front_R         x1     7.4 x    7.4 x   6.4 mm
+corner_front_L         x1     7.4 x    7.4 x   6.4 mm
+retainer_top_R         x1     5.2 x    5.2 x   4.3 mm
+retainer_top_L         x1     5.2 x    5.2 x   4.3 mm
+retainer_bottom_R      x1     5.2 x    4.0 x   4.3 mm
+retainer_bottom_L      x1     5.2 x    4.0 x   4.3 mm
+cable_guide            x1    10.0 x    3.0 x   4.9 mm
+cradle_driver          x1    33.6 x   17.3 x   1.4 mm
+cradle_hub             x1    17.3 x    9.8 x   1.4 mm
+cradle_buck            x1    13.5 x    7.3 x   1.4 mm
+kb_stop_RF             x4     4.9 x    4.9 x   1.5 mm
+base_plate             x1    93.7 x   66.1 x   1.2 mm
+screen_plate           x1    90.9 x   60.9 x   1.2 mm
+panel                  x1    89.9 x   55.9 x   1.0 mm
+keyboard               x1    72.5 x   29.5 x   3.8 mm
+driver                 x1    31.2 x   15.0 x   3.0 mm
+hub                    x1    15.0 x    7.5 x   2.5 mm
+buck                   x1    11.2 x    5.0 x   3.0 mm
+
+total solid volume ~31.0 cm3
