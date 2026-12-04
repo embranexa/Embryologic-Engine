@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384.0mm" height="264.0mm" viewBox="-12 -22 384.0 264.0" font-family="sans-serif">
+<rect x="0" y="0" width="360.0" height="230.0" fill="none" stroke="black" stroke-width="0.3"/>
+<text x="0" y="-4" font-size="4">base_plate  360.0 x 230.0 mm, 2.5 mm PC  -  viewed from outside; origin = lower-left; 1:1 at 100% print</text>
+<circle cx="347.50" cy="217.50" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M344.50,217.50H350.50M347.50,214.50V220.50" stroke="red" stroke-width="0.15"/>
+<circle cx="12.50" cy="217.50" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M9.50,217.50H15.50M12.50,214.50V220.50" stroke="red" stroke-width="0.15"/>
+<circle cx="12.50" cy="12.50" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M9.50,12.50H15.50M12.50,9.50V15.50" stroke="red" stroke-width="0.15"/>
+<circle cx="347.50" cy="12.50" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M344.50,12.50H350.50M347.50,9.50V15.50" stroke="red" stroke-width="0.15"/>
+<circle cx="347.50" cy="144.50" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M344.50,144.50H350.50M347.50,141.50V147.50" stroke="red" stroke-width="0.15"/>
+<circle cx="12.50" cy="160.50" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M9.50,160.50H15.50M12.50,157.50V163.50" stroke="red" stroke-width="0.15"/>
+<circle cx="263.00" cy="217.50" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M260.00,217.50H266.00M263.00,214.50V220.50" stroke="red" stroke-width="0.15"/>
+<circle cx="255.00" cy="83.70" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M252.00,83.70H258.00M255.00,80.70V86.70" stroke="red" stroke-width="0.15"/>
+<circle cx="113.00" cy="217.50" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M110.00,217.50H116.00M113.00,214.50V220.50" stroke="red" stroke-width="0.15"/>
+<circle cx="105.00" cy="83.70" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M102.00,83.70H108.00M105.00,80.70V86.70" stroke="red" stroke-width="0.15"/>
+<circle cx="327.00" cy="24.50" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M324.00,24.50H330.00M327.00,21.50V27.50" stroke="red" stroke-width="0.15"/>
+<circle cx="327.00" cy="60.50" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M324.00,60.50H330.00M327.00,57.50V63.50" stroke="red" stroke-width="0.15"/>
+<circle cx="191.50" cy="19.50" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M188.50,19.50H194.50M191.50,16.50V22.50" stroke="red" stroke-width="0.15"/>
+<circle cx="191.50" cy="61.50" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M188.50,61.50H194.50M191.50,58.50V64.50" stroke="red" stroke-width="0.15"/>
+</svg>
