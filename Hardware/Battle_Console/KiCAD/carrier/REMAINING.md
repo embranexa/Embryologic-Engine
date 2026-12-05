@@ -4,7 +4,7 @@
 
 ## Status
 
-The board is routed and connected; three items remain before it can be ordered. Source files are in `Battle Console/KiCAD/carrier/` (`carrier.kicad_sch`, `carrier.kicad_pcb`).
+The board is routed and connected; three items remain before it can be ordered. Source files are in `Hardware/Battle_Console/KiCAD/carrier/` (`carrier.kicad_sch`, `carrier.kicad_pcb`).
 
 | Check | Result |
 | --- | --- |

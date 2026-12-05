@@ -5,7 +5,7 @@ Run with the system python (needs KiCad's pcbnew module), from the carrier/ fold
     /usr/bin/python3 tools/gen_carrier_pcb.py carrier.kicad_sch carrier.kicad_pcb
 
 Board frame: mm from the board's rear-left corner; x -> right, y -> FORWARD (toward the keyboard well).
-In the chassis (Battle Console/chassis) the board sits in the rear bay with its rear edge 1 mm off the
+In the chassis (Hardware/Battle_Console/chassis) the board sits in the rear bay with its rear edge 1 mm off the
 rear wall and its left edge just right of the rear-left corner block:
     rear edge   DC IN, host USB-C, 6x USB-A, ESP32 EN switch (all through rear-wall cut-outs)
     right edge  2x 12 V OUT barrel jacks, facing the eDP driver board
@@ -14,6 +14,9 @@ The rear-edge connectors must stay left of the 40 mm eDP ribbon slot in the rear
 """
 import sys, os, re, json, subprocess, tempfile
 sys.path.insert(0, os.path.dirname(__file__))
+_d = os.path.dirname(os.path.abspath(__file__))   # find Hardware/shared/pcb/hwlib by walking up
+while not os.path.isdir(os.path.join(_d, 'shared', 'pcb', 'hwlib')) and os.path.dirname(_d) != _d: _d = os.path.dirname(_d)
+sys.path.insert(0, os.path.join(_d, 'shared', 'pcb', 'hwlib'))
 import pcbnew
 from sexp import parse, find, find1
 

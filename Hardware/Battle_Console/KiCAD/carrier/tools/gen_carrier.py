@@ -8,11 +8,14 @@ Host USB-C (data only, VBUS isolated) -> hub A (USB2514B, MTT) -> hub B (USB2514
 ESP32-S3-WROOM-1: native USB on hub B port 4 (serial + flashing, no CH340 / auto-reset needed),
 EN slide switch for hardware power gating, BOOT/RESET buttons, 2 status LEDs, expansion header.
 
-Same conventions as Step Sensor/KiCAD/ss/tools/gen_ss_v2.py: every part carries a hidden Purpose field,
+Same conventions as Hardware/Step_Sensor/KiCAD/ss/tools/gen_ss_v2.py: every part carries a hidden Purpose field,
 labels instead of wires, and <out>.expected.json lists every (ref.pin -> net) for netlist checks.
 """
 import sys, uuid, math, json, os
 sys.path.insert(0, os.path.dirname(__file__))
+_d = os.path.dirname(os.path.abspath(__file__))   # find Hardware/shared/pcb/hwlib by walking up
+while not os.path.isdir(os.path.join(_d, 'shared', 'pcb', 'hwlib')) and os.path.dirname(_d) != _d: _d = os.path.dirname(_d)
+sys.path.insert(0, os.path.join(_d, 'shared', 'pcb', 'hwlib'))
 from sexp import Q, parse, dump, get_symbol, pins, prop, find, find1
 
 OUT = sys.argv[1]

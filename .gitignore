@@ -31,15 +31,15 @@ Reaper/*/*/Media
 
 Artefacts
 
-ESP-IDF/build/
-ESP-IDF/sdkconfig
-ESP-IDF/sdkconfig.old
-ESP-IDF/components/esp32_BNO08x
-ESP-IDF/.devcontainer
-ESP-IDF/legacy
-ESP-IDF/CMakeLists.txt
+Hardware/Step_Sensor/firmware/build/
+Hardware/Step_Sensor/firmware/sdkconfig
+Hardware/Step_Sensor/firmware/sdkconfig.old
+Hardware/shared/firmware/components/esp32_BNO08x
+Hardware/Step_Sensor/firmware/.devcontainer
+Hardware/Step_Sensor/firmware/legacy
+Hardware/Step_Sensor/firmware/CMakeLists.txt
 
-Battle Console/.venv
+Hardware/Battle_Console/.venv
 
 # KiCad
 *-backups/
@@ -52,5 +52,5 @@ _autosave-*
 *.kicad_sch-bak
 *.kicad_pcb-bak
 *.kicad_sch.expected.json
-Step Sensor/KiCAD/*/pcbway_production
-Step Sensor/KiCAD/**/*.zip
+Hardware/Step_Sensor/KiCAD/*/pcbway_production
+Hardware/Step_Sensor/KiCAD/**/*.zip

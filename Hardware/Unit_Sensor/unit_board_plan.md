@@ -188,7 +188,7 @@ USB-C (native USB for flashing and 5 V charging), MCP73831 charger, ideal-diode 
 
 ## 9. Relationship to ss_v2
 
-ss_v2 (`Step Sensor/KiCAD/ss/ss_v2`, ESP32-C3, sent to PCBWay 2026-12-02) was designed for a narrower scope: distal array only. It stays in use as the **front-end prototype**: check FSR scan rate, crosstalk, insole zone mapping and pull-down sizing on it. Its power section and USB block carry over directly. Its MCU, sensor front end and connector set do not.
+ss_v2 (`Hardware/Step_Sensor/KiCAD/ss/ss_v2`, ESP32-C3, sent to PCBWay 2026-12-02) was designed for a narrower scope: distal array only. It stays in use as the **front-end prototype**: check FSR scan rate, crosstalk, insole zone mapping and pull-down sizing on it. Its power section and USB block carry over directly. Its MCU, sensor front end and connector set do not.
 
 ## 10. Open decisions
 

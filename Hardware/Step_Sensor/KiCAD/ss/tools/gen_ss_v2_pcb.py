@@ -10,6 +10,9 @@ Components face outward; the LiPo sits behind the board (leg side).
 """
 import sys, os, re
 sys.path.insert(0, os.path.dirname(__file__))
+_d = os.path.dirname(os.path.abspath(__file__))   # find Hardware/shared/pcb/hwlib by walking up
+while not os.path.isdir(os.path.join(_d, 'shared', 'pcb', 'hwlib')) and os.path.dirname(_d) != _d: _d = os.path.dirname(_d)
+sys.path.insert(0, os.path.join(_d, 'shared', 'pcb', 'hwlib'))
 import pcbnew
 from sexp import parse, find, find1
 

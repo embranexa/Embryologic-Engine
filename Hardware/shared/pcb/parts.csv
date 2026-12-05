@@ -1,0 +1,60 @@
+key,category,symbol,value,footprint,mpn,manufacturer,lcsc,status,price_ref_usd,used_in,replaces,notes
+R_1k_0603,R,Device:R,1k,Resistor_SMD:R_0603_1608Metric,0603WAF1001T5E,UNI-ROYAL,,approved,0.082 PCBWay q2 2026-12,ss_v2 carrier,,"1% thick film, LCSC basic part expected. PCBWay bought ROHM/Vishay when MPN was blank"
+R_2.2k_0603,R,Device:R,2.2k,Resistor_SMD:R_0603_1608Metric,0603WAF2201T5E,UNI-ROYAL,,approved,,carrier,,"1% thick film, LCSC basic part expected. PCBWay bought ROHM/Vishay when MPN was blank"
+R_2.7k_0603,R,Device:R,2.7k,Resistor_SMD:R_0603_1608Metric,0603WAF2701T5E,UNI-ROYAL,,approved,0.13 PCBWay q2 2026-12,ss_v2,,"1% thick film, LCSC basic part expected. PCBWay bought ROHM/Vishay when MPN was blank"
+R_4.7k_0603,R,Device:R,4.7k,Resistor_SMD:R_0603_1608Metric,0603WAF4701T5E,UNI-ROYAL,,approved,0.061 PCBWay q2 2026-12,ss_v2 carrier,,"1% thick film, LCSC basic part expected. PCBWay bought ROHM/Vishay when MPN was blank"
+R_5.1k_0603,R,Device:R,5.1k,Resistor_SMD:R_0603_1608Metric,0603WAF5101T5E,UNI-ROYAL,,approved,0.029 PCBWay q2 2026-12,ss_v2 carrier,,"1% thick film, LCSC basic part expected. PCBWay bought ROHM/Vishay when MPN was blank"
+R_10k_0603,R,Device:R,10k,Resistor_SMD:R_0603_1608Metric,0603WAF1002T5E,UNI-ROYAL,,approved,0.017 PCBWay q2 2026-12,ss_v2 carrier,,"1% thick film, LCSC basic part expected. PCBWay bought ROHM/Vishay when MPN was blank"
+R_22k_0603,R,Device:R,22k,Resistor_SMD:R_0603_1608Metric,0603WAF2202T5E,UNI-ROYAL,,approved,,carrier,,"1% thick film, LCSC basic part expected. PCBWay bought ROHM/Vishay when MPN was blank"
+R_47k_0603,R,Device:R,47k,Resistor_SMD:R_0603_1608Metric,0603WAF4702T5E,UNI-ROYAL,,approved,,carrier,,"1% thick film, LCSC basic part expected. PCBWay bought ROHM/Vishay when MPN was blank"
+R_100k_0603,R,Device:R,100k,Resistor_SMD:R_0603_1608Metric,0603WAF1003T5E,UNI-ROYAL,,approved,0.068 PCBWay q2 2026-12,ss_v2 carrier,,"1% thick film, LCSC basic part expected. PCBWay bought ROHM/Vishay when MPN was blank"
+R_200k_0603,R,Device:R,200k,Resistor_SMD:R_0603_1608Metric,0603WAF2003T5E,UNI-ROYAL,,approved,0.158 PCBWay q2 2026-12,ss_v2,,"1% thick film, LCSC basic part expected. PCBWay bought ROHM/Vishay when MPN was blank"
+R_1M_0603,R,Device:R,1M,Resistor_SMD:R_0603_1608Metric,0603WAF1004T5E,UNI-ROYAL,,approved,,carrier,,"1% thick film, LCSC basic part expected. PCBWay bought ROHM/Vishay when MPN was blank"
+R_10k_1pct_0603,R,Device:R,10k 1%,Resistor_SMD:R_0603_1608Metric,0603WAF1002T5E,UNI-ROYAL,,approved,,carrier,,"Same 1% part family as the plain values: generator can drop the "" 1%"" suffix and share one feeder"
+R_12k_1pct_0603,R,Device:R,12k 1%,Resistor_SMD:R_0603_1608Metric,0603WAF1202T5E,UNI-ROYAL,,approved,,carrier,,"Same 1% part family as the plain values: generator can drop the "" 1%"" suffix and share one feeder"
+R_56k_1pct_0603,R,Device:R,56k 1%,Resistor_SMD:R_0603_1608Metric,0603WAF5602T5E,UNI-ROYAL,,approved,,carrier,,"Same 1% part family as the plain values: generator can drop the "" 1%"" suffix and share one feeder"
+RN_10k_4x0603,RN,Device:R_Pack04,10k,Resistor_SMD:R_Array_Convex_4x0603,4D03WGJ0103T5E,UNI-ROYAL,,approved,,carrier,,
+C_18pF_0603,C,Device:C,18pF,Capacitor_SMD:C_0603_1608Metric,CL10C180JB8NNNC,Samsung,,approved,,carrier,,C0G crystal load
+C_100nF_0603,C,Device:C,100nF,Capacitor_SMD:C_0603_1608Metric,CL10B104KB8NNNC,Samsung,,approved,0.048 PCBWay q2 2026-12,ss_v2 carrier,,
+C_1uF_0603,C,Device:C,1uF,Capacitor_SMD:C_0603_1608Metric,CL10A105KB8NNNC,Samsung,,approved,0.144 PCBWay q2 2026-12,ss_v2 carrier,,
+C_4.7uF_0603,C,Device:C,4.7uF,Capacitor_SMD:C_0603_1608Metric,CL10A475KO8NNNC,Samsung,,approved,0.153 PCBWay q2 2026-12,ss_v2,,"Consolidation candidate: MCP73831 in/out caps can be 10uF (C_10uF_0603), saving one feeder"
+C_10uF_0603,C,Device:C,10uF,Capacitor_SMD:C_0603_1608Metric,CL10A106KP8NNNC,Samsung,,approved,0.18 PCBWay q2 2026-12,ss_v2,,10 V X5R: inputs <= 5 V only
+C_4.7uF_0805,C,Device:C,4.7uF,Capacitor_SMD:C_0805_2012Metric,CL21A475KAQNNNE,Samsung,,approved,,carrier,,
+C_10uF_0805,C,Device:C,10uF,Capacitor_SMD:C_0805_2012Metric,CL21A106KAYNNNE,Samsung,,approved,,carrier,,
+C_22uF_0805,C,Device:C,22uF,Capacitor_SMD:C_0805_2012Metric,CL21A226MAQNNNE,Samsung,,approved,,carrier,,
+C_10uF25V_1206,C,Device:C,10uF 25V,Capacitor_SMD:C_1206_3216Metric,,,,approved,,carrier,,"12 V input bulk; MPN TBD (X5R/X7R, >= 25 V)"
+C_22uF10V_1206,C,Device:C,22uF 10V,Capacitor_SMD:C_1206_3216Metric,,,,approved,,carrier,,Buck output; MPN TBD
+C_47uF10V_1210,C,Device:C,47uF 10V,Capacitor_SMD:C_1210_3225Metric,,,,approved,,carrier,,Buck output; MPN TBD
+LED_RED_0603,LED,Device:LED,RED,LED_SMD:LED_0603_1608Metric,,,,replace,0.547 PCBWay q2 2026-12,ss_v2 carrier,,MPN TBD: generic LCSC 0603 LED (~0.01). Blank MPN let PCBWay buy ROHM. Consider one color for all status LEDs
+LED_GREEN_0603,LED,Device:LED,GREEN,LED_SMD:LED_0603_1608Metric,,,,replace,0.873 PCBWay q2 2026-12,ss_v2 carrier,,MPN TBD: generic LCSC 0603 LED (~0.01). Blank MPN let PCBWay buy ROHM. Consider one color for all status LEDs
+LED_BLUE_0603,LED,Device:LED,BLUE,LED_SMD:LED_0603_1608Metric,,,,replace,1.462 PCBWay q2 2026-12,ss_v2 carrier,,MPN TBD: generic LCSC 0603 LED (~0.01). Blank MPN let PCBWay buy ROHM. Consider one color for all status LEDs
+LED_YELLOW_0603,LED,Device:LED,YELLOW,LED_SMD:LED_0603_1608Metric,,,,replace,,carrier,,MPN TBD: generic LCSC 0603 LED (~0.01). Blank MPN let PCBWay buy ROHM. Consider one color for all status LEDs
+D_B5819W,D,Device:D_Schottky,B5819W,Diode_SMD:D_SOD-123,B5819W,,,replace,0.53 PCBWay q2 2026-12,ss_v2,,Commodity part; PCBWay bought R+O brand. Pin a cheap LCSC maker MPN (~0.02)
+D_BZT52C10,D,Device:D_Zener,10V,Diode_SMD:D_SOD-123,BZT52C10,,,approved,,carrier,,Gate clamp for reverse-polarity P-FET
+D_SMBJ15A,D,Device:D_TVS,SMBJ15A,Diode_SMD:D_SMB,SMBJ15A,Littelfuse,,approved,,carrier,,
+Q_AO3401A,Q,Transistor_FET:AO3401A,AO3401A,Package_TO_SOT_SMD:SOT-23,AO3401A,Alpha & Omega,,approved,0.255 PCBWay q2 2026-12,ss_v2,,
+Q_DMP3013SFV,Q,Transistor_FET:DMP3013SFV,DMP3013SFV,Package_SON:Diodes_PowerDI3333-8,DMP3013SFV-7,Diodes Incorporated,,approved,,carrier,,
+L_4.7uH_SRP7028A,L,Device:L,4.7uH,Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm,SRP7028A-4R7M,Bourns,,verify,,carrier,,Buck inductor: confirm value / saturation current against TPS565208 datasheet
+F_5A_NANO2,F,Device:Fuse,5A,Fuse:Fuse_Littelfuse-NANO2-451_453,0451005.MRL,Littelfuse,,approved,,carrier,,Global sourcing; check fab stock
+F_PTC_0.75A_1206,F,Device:Polyfuse,0.75A,Fuse:Fuse_1206_3216Metric,1206L075/13.2YR,Littelfuse,,approved,,carrier,,
+Y_24MHz_3225,Y,Device:Crystal_GND24,24MHz,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,X322524MSB4SI,Yangxing,,approved,,carrier,,
+U_MCP73831,U,Battery_Management:MCP73831-2-OT,MCP73831,Package_TO_SOT_SMD:SOT-23-5,MCP73831T-2ACI/OT,Microchip,,approved,1.208 PCBWay q2 2026-12,ss_v2,,"Proven charger, keep until ss_v2 validated. TP4054-class is ~0.10 but NOT pin-compatible"
+U_AP2112K-3.3,U,Regulator_Linear:AP2112K-3.3,AP2112K-3.3,Package_TO_SOT_SMD:SOT-23-5,AP2112K-3.3TRG1,Diodes Incorporated,,approved,0.302 PCBWay q2 2026-12,ss_v2,,"600 mA LDO, low dropout: LiPo-capable"
+U_AMS1117-3.3,U,Regulator_Linear:AMS1117-3.3,AMS1117-3.3,Package_TO_SOT_SMD:SOT-223-3_TabPin2,AMS1117-3.3,Advanced Monolithic Systems,,approved,,carrier,,"~1.1 V dropout: 5 V input only, never LiPo. Candidate to unify with a >= 1 A low-dropout LDO"
+U_TPS565208,U,Regulator_Switching:TPS565208,TPS565208,Package_TO_SOT_SMD:SOT-23-6,TPS565208DDCR,Texas Instruments,,verify,,carrier,,Feedback/inductor/cap values drawn from memory; datasheet check pending (carrier REMAINING.md item 3)
+U_USBLC6-2SC6,U,Power_Protection:USBLC6-2SC6,USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,USBLC6-2SC6,STMicroelectronics,,approved,0.569 PCBWay q2 2026-12,ss_v2 carrier,,
+U_CD74HC4067,U,74xx:CD74HC4067SM,CD74HC4067,Package_SO:SSOP-24_5.3x8.2mm_P0.65mm,CD74HC4067SM96,Texas Instruments,,approved,0.906 PCBWay q2 2026-12,ss_v2,,
+U_USB2514B,U,Interface_USB:USB2514B_Bi,USB2514B,Package_DFN_QFN:QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm,USB2514B/M2,Microchip,,verify,,carrier,,Strap / RBIAS / VBUS_DET / crystal values drawn from memory; datasheet check pending
+U_ESP32-C3-WROOM-02,U,RF_Module:ESP32-C3-WROOM-02,ESP32-C3-WROOM-02,RF_Module:ESP32-C3-WROOM-02,ESP32-C3-WROOM-02-N4,Espressif,,approved,3.019 PCBWay q2 2026-12,ss_v2,,ss_v2 only; Unit Sensor moves to S3
+U_ESP32-S3-WROOM-1,U,RF_Module:ESP32-S3-WROOM-1,ESP32-S3-WROOM-1,RF_Module:ESP32-S3-WROOM-1,ESP32-S3-WROOM-1-N8,Espressif,,approved,,carrier,,"N8 = no PSRAM, so GPIO35-37 stay free"
+U_ESP32-S3-MINI-1,U,RF_Module:ESP32-S3-MINI-1,ESP32-S3-MINI-1,RF_Module:ESP32-S3-MINI-1,ESP32-S3-MINI-1-N8,Espressif,,candidate,,unit,,Planned Unit Sensor MCU (unit_board_plan.md)
+J_USB-C_HRO-31-M-12,J,Connector:USB_C_Receptacle_USB2.0_16P,USB-C,Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12,TYPE-C-31-M-12,Korean Hroparts Elec,,approved,0.604 PCBWay q2 2026-12,ss_v2 carrier,,"Carrier writes Value ""HOST USB-C""; same part"
+J_JST-PH-2_SMD,J,Connector_Generic_MountingPin:Conn_01x02_MountingPin,LiPo,Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,S2B-PH-SM4-TB(LF)(SN),JST,,approved,0.657 PCBWay q2 2026-12,ss_v2,,Battery only. Never use 2-pin PH for anything else (mis-mate risk)
+J_FPC20_1.0_TE,J,Connector_Generic_MountingPin:Conn_01x20_MountingPin,FPC 20P 1.0mm,Connector_FFC-FPC:TE_2-84952-0_1x20-1MP_P1.0mm_Horizontal,2-84952-0,TE Connectivity,,replace,3.612 PCBWay q2 2026-12,ss_v2,,Set the 1-month lead time (7-10 workdays sourcing). Replace with an LCSC-stocked 1.0 mm 20P BOTTOM-contact ZIF; check footprint + contact side
+J_BARREL_PJ-102AH,J,Connector:Barrel_Jack_Switch,DC IN 12V,Connector_BarrelJack:BarrelJack_CUI_PJ-102AH_Horizontal,PJ-102AH,CUI Devices,,approved,,carrier,,Used 3x (Values: DC IN 12V / 12V OUT eDP / 12V OUT AUX). Global sourcing; LCSC DC-005-class jack is cheaper but footprint differs
+J_USB-A_GCT1046,J,Connector:USB_A,USB-A 1,Connector_USB:USB_A_Receptacle_GCT_USB1046,USB1046-GF-L-A,GCT,,approved,,carrier,,Used 6x (Values USB-A 1..6). Global sourcing; consider an LCSC USB-A receptacle (footprint differs). Hand-solder candidate
+J_HDR_1x06_2.54,J,Connector_Generic:Conn_01x06,EXPANSION,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical,,,,approved,,carrier,,DNP by default; MPN TBD (generic header)
+SW_PCM12,SW,Switch:SW_SPDT,POWER,Button_Switch_SMD:SW_SPDT_PCM12,PCM12SMTR,C&K,,replace,2.264 PCBWay q2 2026-12,ss_v2 carrier,,"2.26 each, used on both boards. MSK12C02-class (~0.05-0.10) is the target; footprint differs, so add one before switching"
+SW_TS-1187A,SW,Switch:SW_Push,RESET,Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A,TS-1187A-B-A-B,XKB Connection,,approved,0.253 PCBWay q2 2026-12,ss_v2 carrier,,BOOT and RESET. Can be DNP on native-USB boards (hand-solder fallback)
+SW_MSK12C02,SW,Switch:SW_SPDT,POWER,TBD,MSK12C02,,,candidate,,,SW_PCM12,Verify footprint; not in KiCad stock library under this name
+J_FPC20_1.0_LCSC,J,Connector_Generic_MountingPin:Conn_01x20_MountingPin,FPC 20P 1.0mm,TBD,,,,candidate,,,J_FPC20_1.0_TE,"Find: 1.0 mm, 20P, bottom contact, ZIF, in LCSC stock"
