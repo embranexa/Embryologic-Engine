@@ -424,12 +424,20 @@ def route(pcb, passes=40, timeout=1800):
     dsn, ses = base + '.dsn', base + '.ses'
     if not pcbnew.ExportSpecctraDSN(b, dsn):
         raise SystemExit('DSN export failed')
+    # KiCad's DSN has no control section, and Freerouting then drops vias straight into SMD pads (solder wicking,
+    # JLC DFM "via in pad"): forbid it
+    txt = open(dsn).read()
+    if 'via_at_smd' not in txt:
+        txt = txt.replace('(structure', '(structure\n    (control (via_at_smd off))', 1)
+        open(dsn, 'w').write(txt)
     # analytics off for every run (overrides only, the user's freerouting.json is left alone); optimizer off:
     # it spends minutes for ~1 % and the USB pairs get hand-tuned in KiCad anyway
     r = subprocess.run(['java', '-Djava.awt.headless=true', '-jar', FREEROUTING, '--gui.enabled=false',
                         '--usage_and_diagnostic_data.disable_analytics=true', '--profile.allow_telemetry=false',
                         '--profile.allow_contact=false', '--router.optimizer.enabled=false',
-                        '-de', dsn, '-do', ses, '-mp', str(passes)],
+                        # otherwise the router infers via-in-pad from the board's own (thermal-grid) vias
+                        '--router.autorouter.via_in_pad=false', '--router.autorouter.via_touching_pad=false',
+                        f'--router.autorouter.max_passes={passes}', '-de', dsn, '-do', ses],
                        capture_output=True, text=True, timeout=timeout)
     if not os.path.exists(ses):
         raise SystemExit('freerouting produced no session:\n' + (r.stdout + r.stderr)[-3000:])
@@ -537,8 +545,9 @@ def post_route(pcb, check_only=False, pitch=4.0):
                 blockers.append(bb)
         for fp in b.GetFootprints():
             for p in fp.Pads():
-                if p.GetNetCode() != gnd.GetNetCode() or p.GetDrillSize().x > 0 or p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
-                    blockers.append(p.GetBoundingBox())
+                # every pad blocks, GND SMD pads included: a via in an SMD pad wicks solder (JLC DFM "via in pad").
+                # Deliberate thermal grids under exposed pads are placed by Board.via_grid, not here.
+                blockers.append(p.GetBoundingBox())
             if fp.GetReference().startswith('H'):
                 blockers.append(fp.GetBoundingBox())
         gz = {z.GetLayer(): z for z in b.Zones() if not z.GetIsRuleArea() and z.GetNetCode() == gnd.GetNetCode()
@@ -578,8 +587,8 @@ def post_route(pcb, check_only=False, pitch=4.0):
                 return True              # hole-to-hole
         for fp in b.GetFootprints():
             for p in fp.Pads():
-                if p.GetNetCode() == gnd.GetNetCode() and p.GetDrillSize().x == 0:
-                    continue
+                if p.GetNetCode() == gnd.GetNetCode() and p.GetDrillSize().x == 0 and not via:
+                    continue             # a GND track may run onto a GND pad; a via may not sit in one
                 for l in (pcbnew.F_Cu, pcbnew.B_Cu):
                     if p.IsOnLayer(l) and p.GetEffectiveShape(l).Collide(pt, r):
                         return True
@@ -673,9 +682,9 @@ def post_route(pcb, check_only=False, pitch=4.0):
                     break
                 if linked:
                     continue
-                for rad in (0.9, 1.2, 1.5, 1.8):
-                    for k in range(16):
-                        a = 2 * math.pi * k / 16
+                for rad in (0.9, 1.2, 1.5, 1.8, 2.1, 2.4, 2.7, 3.0):
+                    for k in range(24):
+                        a = 2 * math.pi * k / 24
                         pt = pcbnew.VECTOR2I(int(c.x + mm(rad) * math.cos(a)), int(c.y + mm(rad) * math.sin(a)))
                         steps = [pcbnew.VECTOR2I(int(c.x + (pt.x - c.x) * f), int(c.y + (pt.y - c.y) * f))
                                  for f in (0.35, 0.5, 0.65, 0.8)]
@@ -708,8 +717,20 @@ def post_route(pcb, check_only=False, pitch=4.0):
         out.append(f'stitching vias added: {stitch()}')
         out.append(f'island vias added: {islands()}')
         pcbnew.SaveBoard(pcb, b)
+    bad = pad_vias(b)
+    out.append(f'vias in SMD pads: {len(bad)}' + (f'  {bad}' if bad else ''))
     out += usb_skew(b)
     return '\n'.join(out)
+
+
+def pad_vias(b):
+    """Unlocked vias touching an SMD pad (Board.via_grid's thermal vias are locked, so they're allowed)."""
+    smd = [(f.GetReference(), p) for f in b.GetFootprints() for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
+    out = []
+    for v in b.GetTracks():
+        if v.GetClass() == 'PCB_VIA' and not v.IsLocked():
+            out += [f'{r}.{p.GetNumber()}' for r, p in smd if p.HitTest(v.GetPosition(), v.GetWidth(pcbnew.F_Cu) // 2)]
+    return out
 
 
 def usb_skew(b):
