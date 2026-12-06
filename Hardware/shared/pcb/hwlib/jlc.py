@@ -25,6 +25,11 @@ ROT_OFFSET = [
     (r'^(R|C|L|D|LED|Fuse)_\d{4}_', 0), (r'^D_SOD-123', 0), (r'^D_SMB', 0),
 ]
 
+# footprints whose KiCad origin is not where JLC centres its part model: write the pad-bounding-box centre instead.
+# Evidence (unit_host SMT DFM 2026-12-05): USB-C legs 1.42 mm off their holes (origin->pad centre 1.46 mm), MINI-1
+# 49 "pin without pad" (origin->pad centre 2.55 mm). Re-run JLC's SMT DFM to confirm.
+CENTRE_BY_PADS = [r'^USB_C_Receptacle_HRO_TYPE-C-31-M-12', r'^ESP32-S\d-MINI-1']
+
 
 def rot_offset(fp):
     name = fp.split(':', 1)[-1]
@@ -75,6 +80,10 @@ def write_cpl(sch, pcb, path):
                 continue
             missing.discard(ref)
             pos = fp.GetPosition()
+            if any(re.search(p_, str(fp.GetFPID().GetUniStringLibItemName())) for p_ in CENTRE_BY_PADS):
+                xs = [v for p in fp.Pads() for v in (p.GetBoundingBox().GetLeft(), p.GetBoundingBox().GetRight())]
+                ys = [v for p in fp.Pads() for v in (p.GetBoundingBox().GetTop(), p.GetBoundingBox().GetBottom())]
+                pos = pcbnew.VECTOR2I(int((min(xs) + max(xs)) / 2), int((min(ys) + max(ys)) / 2))
             off, known = rot_offset(str(fp.GetFPID().GetUniStringLibItemName()))
             if not known:
                 unchecked.add(str(fp.GetFPID().GetUniStringLibItemName()))
