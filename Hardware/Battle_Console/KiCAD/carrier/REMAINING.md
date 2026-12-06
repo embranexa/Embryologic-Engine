@@ -1,5 +1,7 @@
 # Battle Console carrier rev 0.2: remaining items before ordering
 
+> **2026-12-06:** the carrier drops its ESP32 (receiver = LILYGO T-Dongle-S3). Items about the ESP antenna, BOOT and the MINI-1 go away when the carrier is regenerated (`shared/docs/rev_a_run_plan.md` M3).
+
 2026-12-05. Two boards, both generated from `hwlib` blocks and autorouted:
 
 | Board | Folder | Layers | Size | Parts |

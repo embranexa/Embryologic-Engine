@@ -69,5 +69,6 @@
    "net": "GND",
    "kind": "gnd"
   }
- ]
+ ],
+ "superseded": "2026-12-06: Rev A is now a wearable monolithic hub + limb pod (unit_board_plan.md v2). Kept until the old unit boards are removed from boards.json."
 }

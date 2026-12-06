@@ -1,5 +1,7 @@
 # Unit Sensor Rev A: remaining items before ordering
 
+> **Superseded 2026-12-06.** These v1 bench boards are replaced by the wearable Rev A (hub, pod, IMU module, adapters): `Unit_Sensor/unit_board_plan.md` v2, `shared/docs/rev_a_run_plan.md`. They are archived in the run (M0) and never ordered.
+
 2026-12-05. Five boards, all 2-layer, generated from `hwlib` blocks by `tools/gen_unit.py` (schematics) and `tools/gen_unit_pcb.py` (place, route, post-route, DRC).
 
 | # | Board | Folder | Size | Parts | Mounts |

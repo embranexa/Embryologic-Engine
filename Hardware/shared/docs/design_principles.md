@@ -81,6 +81,8 @@ Rule: **new boards are built from blocks.** A new block starts as `unproven` in 
 
 ## ★4. Partition for blast radius: sever, replace, reprint only what failed
 
+> **Exception, 2026-12-06 (user decision):** Unit Sensor Rev A is monolithic so it can be worn (a socketed stack is too tall and shakes loose). Tier-A jumpers and test pads stay at the old daughterboard boundaries, and the charger keeps tier-B COTS pads. Partitioning moved to where the design will actually change: the transducer **adapter** behind a frozen port (`interfaces/distal_port.json`).
+
 **Emphasis.** Assume a first revision contains errors. Verification (7) lowers their number; partitioning limits what each one costs. Two goals:
 
 1. **Save the board.** Sever the failed block and get the rest working.

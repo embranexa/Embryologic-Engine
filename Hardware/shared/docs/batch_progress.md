@@ -1,5 +1,7 @@
 # Layout batch: progress (paused 2026-12-05)
 
+> **2026-12-06:** the unit-board items here are superseded by the wearable Rev A (`rev_a_run_plan.md`). The carrier buck pre-route and hub keep-clear code carry into run milestone M3.
+
 This is the 7-item batch from the pcb_status Items sheet, plus the manual items doc. Read this first when resuming.
 
 ## Done and committed

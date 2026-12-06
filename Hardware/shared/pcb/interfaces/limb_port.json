@@ -1,0 +1,75 @@
+{
+ "name": "limb_port",
+ "board_host": "unit_hub",
+ "board_module": "unit_pod",
+ "link": "cable",
+ "doc": "Unit hub (wrist / leg) <-> limb pod (back of hand / lateral malleolus) over a JST-GH-6 cable, 1:1, <= 30 cm (expect 8-25 cm). Frozen interface: never change pins without a new contract name. unit_board_plan.md v2 section 3.",
+ "host_part": "J_GH-6_SMD",
+ "module_part": "J_GH-6_SMD",
+ "mating": "Cable, pin n to pin n on both ends (user crimps GH; meter pin 1 to pin 1 before first power). Hub connector on the hub bottom edge, pod connector on the pod top edge.",
+ "bus": {
+  "protocol": "I2C",
+  "speed_hz": 400000,
+  "pullups": "2.2k to +3V3 on the hub only",
+  "addresses": {
+   "0x17": "pod ADC A (TLA2528, fixed on the pod)",
+   "0x10-0x13": "pod ADC B (TLA2528, set by the adapter: adapter ID)",
+   "0x68": "MPU6050 (GY-521 fallback IMU)",
+   "0x6A": "LSM6DSO32 IMU module",
+   "0x50-0x57": "reserved: optional adapter EEPROM (future gloves)"
+  }
+ },
+ "pins": [
+  {
+   "pin": 1,
+   "net": "+3V3",
+   "kind": "rail",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 60,
+   "host_net": "POD_3V3",
+   "note": "Feeds pod, adapter and sensors. Budget 60 mA (pod ~1 mA, IMU ~1 mA, sensors <= 50 mA)"
+  },
+  {
+   "pin": 2,
+   "net": "GND",
+   "kind": "gnd"
+  },
+  {
+   "pin": 3,
+   "net": "SDA",
+   "kind": "signal",
+   "dir": "bidir",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ESD (USBLC6-2) on the hub side"
+  },
+  {
+   "pin": 4,
+   "net": "SCL",
+   "kind": "signal",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ESD (USBLC6-2) on the hub side"
+  },
+  {
+   "pin": 5,
+   "net": "IMU_INT",
+   "kind": "signal",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "Push-pull from the IMU; 10k pull-down on the pod (LSM6DSO32 INT1 must not be high at power-up)"
+  },
+  {
+   "pin": 6,
+   "net": "AUX_INT",
+   "kind": "signal",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "Open-drain, active low, 10k pull-up on the hub. Spare interrupt for active adapters; unused by the foot adapters"
+  }
+ ]
+}

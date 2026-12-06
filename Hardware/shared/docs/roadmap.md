@@ -1,6 +1,6 @@
-# Hardware Roadmap: Battle Console carrier + Unit Sensor Rev A
+# Hardware Roadmap: Battle Console carrier + Unit Sensor Rev A (wearable)
 
-2026-12-05. **Goal:** both designs complete, verified and ordered from JLCPCB in a single shipment. Principles referenced as ★n are in `design_principles.md`. This file supersedes `next_steps.md` and §10 of `design_principles.md`. Tick items off here.
+2026-12-05, revised 2026-12-06 (wearable Rev A, console without ESP). **Goal:** both designs complete, verified and ordered from JLCPCB in a single shipment. Principles referenced as ★n are in `design_principles.md`. This file supersedes `next_steps.md` and §10 of `design_principles.md`. Tick items off here.
 
 ```
 Phase 0  decisions + inputs ──► Phase 1  shared library ──┬─► Phase 2  carrier ──────┬─► Phase 4  verification gate ──► Phase 5  order
@@ -9,6 +9,8 @@ Phase 0  decisions + inputs ──► Phase 1  shared library ──┬─► Ph
                                                                                 Phase 7  bring-up ──► Unit Sensor Rev B
 ```
 
+**2026-12-06 revision.** Unit Sensor Rev A is now worn and used as a real device: a monolithic hub, a limb pod with 2 I2C ADCs, and passive adapters behind a frozen port (`Unit_Sensor/unit_board_plan.md` v2). The console carrier loses its ESP32: the receiver is a LILYGO T-Dongle-S3 that also plugs into the Android phone. The autonomous build run is specified in `rev_a_run_plan.md`. Phase 3 below is rewritten; the v1 Phase 3 boards (unit_host, unit_power, unit_frontend, loopback, dorsal_pod) are superseded and never ordered.
+
 ## Decisions in force
 
 | Decision | Date | Consequence |
@@ -16,11 +18,19 @@ Phase 0  decisions + inputs ──► Phase 1  shared library ──┬─► Ph
 | Fab is **JLCPCB** (was PCBWay) | 2026-12-05 | LCSC numbers mandatory on every part. Basic vs extended parts drive assembly cost. |
 | **ss_v2 is never printed** | 2026-12-05 | Every block is `unproven`. These boards are the first real validation. |
 | **No breadboard/COTS bench check** before ordering | 2026-12-05 | Verification is paper-only (Phase 4). Severing jumpers and daughterboards carry the residual risk. |
-| **ESP32-S3-MINI-1 on both boards**; carrier drops the WROOM-1 | 2026-12-05 | One module, one pin table, one core block to validate. |
+| ~~ESP32-S3-MINI-1 on both boards~~ → **unit hub only**; the carrier has **no ESP** (2026-12-06) | 2026-12-05 | One module, one pin table. Receiver = LILYGO T-Dongle-S3 (console USB-A port or Android phone). |
 | **Carrier power stays inline**, with a COTS buck **bypass footprint** | 2026-12-05 | No separate power sub-board. |
 | Modularity uses the three tiers below, chosen per block by status | 2026-12-05 | Replaces "sever with mouse bites". |
-| Unit Sensor Rev A = bench host + daughterboards; Rev B = wearable, after bring-up | 2026-12-04 | Rev B is out of scope for this order. |
-| Unit distal front end uses a **shared firmware-switched pull-down** after the mux (3 resistors on 3 GPIOs, 7 values + off) | 2026-12-05 | No per-channel resistors and **no insole adapter**: the insole plugs straight into the distal FPC. Identity comes from a profile stored in flash. See `unit_board_plan.md` §3. |
+| ~~Unit Sensor Rev A = bench host + daughterboards~~ → **Rev A is wearable** (2026-12-06) | 2026-12-04 | Monolithic hub + limb pod + adapters, enclosures included. |
+| ~~Unit distal front end uses a shared firmware-switched pull-down after the mux~~ superseded 2026-12-06 by the pod ADCs | 2026-12-05 | Historical. Profile-in-NVS identity carries over (now keyed by adapter ID). |
+| **Rev A wearable, monolithic hub** (option B): power and charger inline with tier-A jumpers + tier-B COTS charger pads | 2026-12-06 | No daughterboards on the unit. ★4 exception: this rev trades reprint granularity for wearability; jumpers keep isolation. |
+| **Limb pod** does distal sensing: 2× TLA2528 (8-ch 12-bit I2C ADC), no mux, fixed pull-downs on the adapter | 2026-12-06 | Only a GH-6 cable crosses the wrist/ankle. Contracts `limb_port.json`, `distal_port.json`. |
+| **Passive adapters** per transducer through a frozen 2x12 2.54 mm port; ID = ADC B address resistor | 2026-12-06 | Foot L / R (mirror-wired), surrogate. Glove adapter later, without pod/hub changes. |
+| **Plug-in IMU** in the GY-521 1x8 pinout: LSM6DSO32 module, MPU6050 GY-521 fallback | 2026-12-06 | IMU stock risk removed; user's proven part always fits. `imu_socket.json`. |
+| **JST-GH** for every crimped body cable (user buys the crimper); battery stays PH-2 | 2026-12-06 | GH-6 limb port, GH-2 FMG, GH-3 power switch port. |
+| **FMG on forearm / calf** (was bicep / quad); hub FMG port top edge, limb port bottom edge | 2026-12-06 | No cable across elbow or knee. |
+| Power switch on the **enclosure wall**, wired to a GH-3 port (VSYS / LDO_EN / GND, 100k pull-down) | 2026-12-06 | Off when unplugged; SPDT or SPST both work. |
+| Insole pull-downs **200k** (470k alternative), 0805 hand-swappable | 2026-12-06 | User-tested values. |
 
 ## Modularity tiers
 
@@ -36,21 +46,22 @@ Rules:
 - **The block's status picks its tier:** `unproven` → C or B, `validated` → inline with A. That's how "modular while unproven, monolithic once validated" gets enforced.
 
 ## Boards in this order
+Revised 2026-12-06. Every board is 2-layer except the carrier and hub module.
 
-| # | Board | Kind | Layers | Contents | Boundary pins |
+| # | Board | Kind | Qty to assemble | Contents | Interfaces |
 |---|---|---|---|---|---|
-| 1 | Carrier backplane | Host | 4 | USB-A ×6 (PTC + ESD), barrel jacks, host USB-C, 12 V protection, TPS565208 buck + COTS bypass pads, 3V3 LDO, ESP32-S3-MINI-1, hub header | — |
-| 2 | Hub module | Daughterboard | 4 | 2× USB2514B cascaded, crystals, straps, decoupling | Upstream D±, 7 downstream D± (6 ports + ESP), VBUS_DET, RESET_N, +3V3, GND ×n (~22–26) |
-| 3 | Unit host (Rev A) | Host | 2 | ESP32-S3-MINI-1, USB-C + ESD, power switch, battery PH-2, dorsal GH-6, FMG GH-2 + pull-down, battery divider, IR driver (DNP), LEDs, test pads, two module headers | — |
-| 4 | Unit power module | Daughterboard | 2 | MCP73831 charger, power path, LDO | VBUS, +BATT, VSYS, +3V3, GND, EN |
-| 5 | Unit front-end module | Daughterboard | 2 | 20-pin distal FPC, CD74HC4067, switched pull-down (R_A–R_C), unity buffer, `3V3_SNS` load switch, ID pull-up (DNP) | S0–S3, SNS_EN, PD_A–PD_C, DISTAL_ADC, ID_ADC, +3V3, GND |
-| 6 | Loopback adapter | Bench fixture | 2 | Known resistors on all 16 channels (spread across the pull-down settings) + one fixed divider standing in for a pot | — |
-| 7 | Dorsal pod | Cable peripheral | 2 | LSM6DSO32 on GH-6, IR LED footprint (DNP) | — |
+| 1 | Carrier backplane | Host | 2 | USB-A ×6 (PTC + ESD), barrel jacks, host USB-C, 12 V protection, TPS565208 buck + COTS bypass pads, 3V3 LDO, hub socket. **No ESP32** | `hub_module.json` (ESP port left unconnected) |
+| 2 | Hub module | Daughterboard | 2 | 2× USB2514B cascaded (unchanged) | `hub_module.json` |
+| 3 | Unit hub | Wearable host | 5 | ESP32-S3-MINI-1, USB-C + ESD, MCP73831 + power path + AP2112K (tier-A jumpers, tier-B charger pads), GH-3 switch port, PH-2, FMG GH-2 (top), limb GH-6 (bottom), I2C pull-ups + ESD, LEDs, M2 corners | `limb_port.json` host |
+| 4 | Limb pod | Wearable peripheral | 5 | 2× TLA2528, 16× 1k + 1 nF, IMU socket, GH-6 (top), 2x12 low-profile socket, asymmetric M2 holes | `limb_port.json` module, `distal_port.json` host, `imu_socket.json` host |
+| 5 | IMU module | Plug-in | 5 (stock permitting) | LSM6DSO32 + decoupling in the GY-521 1x8 pinout | `imu_socket.json` module |
+| 6 | Foot adapter R | Adapter | 2 | FPC-20 bottom edge, 16× 200k, ID 33k (0x12) | `distal_port.json` module |
+| 7 | Foot adapter L | Adapter | 2 | Mirror-wired copy of #6, ID 11k (0x11) | `distal_port.json` module |
+| 8 | Surrogate adapter | Adapter / test fixture | 2 | 16 header pins, 32 resistor footprints (known values fitted on one), ID 100k (0x13) | `distal_port.json` module |
 
-- **Daughterboards** mount on 2.54 mm headers with sockets on the host, so a failed one is pulled and replaced. They're separate because they're unproven; Rev B merges them into the host.
-- **Cable peripherals and fixtures** are separate because of where they sit or what they're for; they persist into Rev B.
-- The front-end module **owns the distal connector**, so the 16 analog lines never cross a header.
-- The insole plugs straight into the front-end module. The **glove breakout** (wires → the same 20-pin pinout, no resistors) comes later, once the flexion transducer is chosen.
+- JLC minimum is 5 PCBs per design; "qty to assemble" is the PCBA quantity to price (4 units + 1 spare for the wearables).
+- Hand-solder or JLC-assemble per part as `parts.csv` `assembly` says; adapters and pods are JLC-assembled.
+- Bought separately: LILYGO T-Dongle-S3 ×2, GY-521 spares, GH crimper + housings + contacts, panel switches ×4, LiPo cells ×4 (820 mAh class, PCM, PH-2 lead), FMG FSRs + straps, velcro straps.
 
 ## Phase 0: decisions and inputs (blocks Phase 1)
 
@@ -100,16 +111,19 @@ The MCU swap and hub split change most of the board, so **regenerate and re-rout
 - [x] Layout, first pass (2026-12-05): `hwlib/pcbgen.py` places both boards; backplane outline, holes and rear row unchanged (`carrier_mount.json` regenerated, plus the hub module footprint). Hub module 60 × 38 mm, header on B.Cu, mating verified pad by pad. **Still yours in KiCad:** tighten hub decoupling/crystal and the buck loop to the reference layouts (`carrier/REMAINING.md`).
 - [ ] Route, post-route, DRC: **done** (Freerouting headless, 0 errors, 0 unconnected on both boards, 2026-12-05). **Length matching is yours**: 16 of 17 pair segments are over 1.25 mm skew (`carrier/REMAINING.md` item 1).
 - [ ] Mechanical: re-run the chassis fit (`build_lower.py`, after fixing its `legacy/` import), check the hub stack height (D6), USB-A test fit. Blocked on the Battle Console `.venv` (`build123d` missing). Hub stack ≈ 12 mm over the backplane (8.5 mm socket + 1.6 mm board + parts).
+- [ ] **Remove the ESP32 (2026-12-06):** drop `esp32_s3_mini1_core`, SW1-SW3, J11 expansion, LED_A/LED_B and the ESP_3V3 jumper from `gen_carrier.py`; leave the hub module's ESP_DP/DN header pins unconnected on the backplane (hub module unchanged: an empty downstream port). Regenerate, re-place, re-route; carrier `REMAINING.md` items for the ESP (antenna, BOOT placement) go away.
 
 ## Phase 3: Unit Sensor Rev A
+Rewritten 2026-12-06 (v1 Phase 3 boards superseded). Spec: `Unit_Sensor/unit_board_plan.md` v2. Run plan: `rev_a_run_plan.md`.
 
-- [x] `gen_unit.py`, structured like `gen_ss_v2.py` but built from `hwlib` blocks; `gen_unit_pcb.py` places, routes and DRCs. All five boards in `boards.json`. Status and review list: `Unit_Sensor/KiCAD/REMAINING.md`.
-- [x] Pin assignment (`unit_board_plan.md` §4.1): distal, FMG, VBAT and ID on ADC1; PD_A–PD_C on plain GPIOs; nothing loaded on strapping pins 0/3/45/46; `checks.py` clean. (2026-12-05, Claude) DISTAL GPIO1, FMG GPIO2, VBAT GPIO4, ID GPIO5; IMU INT/SDA/SCL GPIO7/8/9; IR gate GPIO10; S0–S3 GPIO11–14; PD_A–C GPIO15–17; SNS_EN GPIO18; LEDs GPIO21/38. **IMU_INT gets a 10k pull-down on the host**: LSM6DSO32 INT1 high at power-up selects I3C-only.
-- [x] Schematics for host, power module and front-end module, from their contracts (`interfaces/unit_power.json` 1x8, `unit_frontend.json` 2x7). (Claude) `3V3_SNS` added to the front-end contract as a test/measure pin; header jumpers on rails only (tier A), signals get test pads.
-- [x] Distal FPC pinout from the insole (`unit_board_plan.md` §3.3): pins 7/15 `3V3_SNS`, 10 GND, 20 ID (reserved). Route zones for clean copper and record the channel map for firmware: `unit_frontend/channel_map.json`. 1:1 print waived (D1); FPC entry side and pin 1 are on the KiCad review list.
-- [x] Loopback adapter: resistor values chosen so each pull-down setting and the "off" (pot) case get exercised; record expected readings for the self-test: `loopback/loopback_expected.json` (1k … 1M spread, a 10k/10k divider as the pot, two channels left open).
-- [x] Dorsal pod (D2): 20 × 16 mm, LSM6DSO32 + GH-6 + DNP IR LED. Uses JLC's 0.127 mm clearance for the LGA-14 pads.
-- [x] Layout: the Rev A host (80 × 56 mm) is bench-sized but uses exactly the Rev B connector set and pinout. DRC to zero on every board (0 errors, 0 unconnected). (Claude) 2-layer boards route GND as tracks, then pour and stitch. KiCad review pass still needed (`REMAINING.md`).
+- [x] Contracts: `limb_port.json`, `distal_port.json`, `imu_socket.json` (2026-12-06).
+- [ ] Parts: TLA2528IRTET, 2x12 2.54 mm low-profile socket + header, 1x8 socket, GH-3, 0805 200k, 1 nF, 11k/33k/100k ID resistors, panel switch reference; LCSC numbers + stock in `parts.csv`.
+- [ ] Blocks: `tla2528_adc`, `adc_input_rc`, `imu_socket_gy521`, `imu_module_lsm6dso32`, `power_switch_port`, `limb_port_host`, `distal_adapter_template` + `test_blocks.py` cases.
+- [ ] `gen_unit_hub.py` + PCB: monolithic hub, ≈ 50 × 35 mm, edge placement per plan §3.
+- [ ] `gen_pod.py` + PCB: ≈ 36 × 28 mm; `gen_imu_module.py` + PCB.
+- [ ] `gen_adapter.py` + specs: foot R, foot L (mirror flag), surrogate (+ `surrogate_expected.json`).
+- [ ] `boards.json`: add the new boards, remove the v1 unit boards (archive their folders under `Unit_Sensor/KiCAD/archive_v1/`); `checks.py` clean on all; `pcb_status.xlsx` regenerated.
+- [ ] Unit `REMAINING.md` rewritten for the new boards.
 
 ## Phase 4: verification gate (every board, before ordering)
 
@@ -128,7 +142,7 @@ The MCU swap and hub split change most of the board, so **regenerate and re-rout
 
 ## Phase 5: order
 
-- [ ] Quote at JLC: 5 PCBs per design, 2 assembled (also price 5 assembled), partial turnkey.
+- [ ] Quote at JLC: 5 PCBs per design; PCBA quantities per the "Boards in this order" table (5 for hub / pod / IMU module, 2 for adapters, carrier, hub module), partial turnkey.
 - [ ] Estimate shipping and duties before paying (the ~$57 outside the ss_v2 quote was never explained).
 - [ ] One cart, one shipment. Panel the carrier with the hub module only if JLC's multi-design rule makes that cheaper.
 - [ ] Hand-solder parts in the same LCSC shipment: connectors, switches, headers, GH/PH cables, the COTS buck module. Batteries separately.
@@ -137,17 +151,17 @@ The MCU swap and hub split change most of the board, so **regenerate and re-rout
 ## Phase 6: firmware, while boards ship
 
 - [ ] Reinstall the ESP-IDF Python env and build once with the shared components.
-- [ ] `health` component plus bring-up self-test: rails, every mux channel × pull-down setting against the loopback adapter, IMU WHO_AM_I, battery ADC, radio (★ §9).
-- [ ] Unit Rev A bring-up firmware: NVS profile (write over USB, load + sanity-check at boot), mux scan with per-channel pull-down and settling delay, IMU FIFO, ESP-NOW.
-- [ ] Carrier bring-up firmware: ESP enumerates through the hub; per-port test.
+- [ ] `health` component plus bring-up self-test: rails, every pod channel against the surrogate adapter, IMU WHO_AM_I, battery ADC, radio (★ §9).
+- [ ] Unit Rev A bring-up firmware: NVS profile (write over USB, load + sanity-check at boot), ADC A/B auto-sequence burst reads, adapter-ID → profile lookup, IMU FIFO, ESP-NOW.
+- [ ] Carrier bring-up: every USB-A port enumerates a device through the hub (T-Dongle, webcam, keyboard).
 - [ ] Written bring-up procedure per board: all tier-A jumpers cut, current-limited bench supply, close one boundary at a time.
 
 ## Phase 7: bring-up, then Rev B
 
 - [ ] Bring up block by block per the procedure. Update `blocks.csv` statuses from the results.
 - [ ] Failed block: tier B (bypass) or tier C (reprint just that daughterboard).
-- [ ] Unit Sensor Rev B wearable: compact and monolithic, only `validated` blocks, tier-A jumpers kept at the old boundaries.
-- [ ] Glove breakout once the flexion transducer is chosen (bend vs draw-wire): wires → the 20-pin distal pinout, no resistors.
+- [ ] Unit Sensor Rev B: shrink the Rev A hub/pod once blocks are `validated`; drop jumpers that proved unnecessary.
+- [ ] Glove adapter once the glove exists (target topology in `unit_board_plan.md` §5.4): prototype on the surrogate adapter first.
 
 ## Off the critical path
 
