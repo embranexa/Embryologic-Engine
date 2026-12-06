@@ -1,0 +1,355 @@
+"""Build Hardware/shared/pcb_status.xlsx: production-readiness tracker for every PCB in boards.json.
+
+    python3 shared/pcb/hwlib/status_sheet.py          (needs openpyxl; calls status_collect.py under KiCad's python)
+
+Automated columns (grey headers) are refreshed from the live checks on every run. Manual columns (yellow headers)
+and the whole Items sheet are yours: their values are read back from the existing workbook and kept. Rows are only
+seeded the first time a board or the Items sheet appears.
+"""
+import json, os, subprocess, sys
+from openpyxl import Workbook, load_workbook
+from openpyxl.comments import Comment
+from openpyxl.formatting.rule import CellIsRule, FormulaRule
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.datavalidation import DataValidation
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HW = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+OUT = os.path.join(HW, 'shared', 'pcb_status.xlsx')
+KICAD_PY = '/usr/bin/python3'
+
+FONT = 'Arial'
+STATUSES = ['PASS', 'WARN', 'FAIL', 'TODO', 'RERUN', 'N/A']
+FILL = {'PASS': 'C6EFCE', 'WARN': 'FFEB9C', 'FAIL': 'FFC7CE', 'TODO': 'D9D9D9', 'RERUN': 'F8CBAD', 'N/A': 'FFFFFF'}
+AUTO_HDR, MAN_HDR, CALC_HDR = 'D9E1F2', 'FFF2CC', 'E2EFDA'
+
+# ---------------------------------------------------------------- board metadata (static)
+META = {
+    'carrier':       ('Battle Console', 'Host backplane', 'USB-A x6, barrels, buck, LDO, ESP32-S3, hub socket'),
+    'hub_module':    ('Battle Console', 'Daughterboard (tier C)', '2x USB2514B cascaded on a 2x13 header'),
+    'unit_host':     ('Unit Sensor A', 'Host (bench)', 'ESP32-S3, USB-C, battery, dorsal/FMG connectors, module sockets'),
+    'unit_power':    ('Unit Sensor A', 'Daughterboard (tier C)', 'MCP73831 charger, power path, AP2112K LDO'),
+    'unit_frontend': ('Unit Sensor A', 'Daughterboard (tier C)', 'Distal FPC, CD74HC4067 mux, switched pull-down, buffer'),
+    'loopback':      ('Unit Sensor A', 'Bench fixture', 'Known resistors on all 16 channels for the self-test'),
+    'dorsal_pod':    ('Unit Sensor A', 'Cable peripheral', 'LSM6DSO32 IMU on GH-6, IR LED (DNP)'),
+}
+
+# ---------------------------------------------------------------- columns
+AUTO = ['ERC', 'DRC', 'Connectivity', 'checks.py', 'Vias in pads', 'Vias < 0.15 mm', 'SMT overlay', 'BOM audit',
+        'JLC files fresh']
+MANUAL = ['JLC DFM (PCB)', 'JLC DFM (SMT)', 'JLC assembly preview', 'KiCad review pass', '1:1 paper print',
+          'Stock at order qty']
+HEAD = (['Board', 'Product', 'Kind', 'Contents', 'Layers', 'Size (mm)', 'Assembled placements', 'Hand-solder parts',
+         'JLC extended parts'] + AUTO + MANUAL +
+        ['Readiness', 'Open items', 'Open: your actions', 'Blocking open', 'Production ready?', 'Next action',
+         'Last PCB commit', 'Notes'])
+MANUAL_KEEP = MANUAL + ['Next action', 'Notes']
+
+SEED_MANUAL = {   # first-time values; afterwards the workbook is the source
+    'carrier':       ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: USB skew, hub/buck layout; then JLC DFM'],
+    'hub_module':    ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: decoupling + crystals near the QFNs, USB skew; then JLC DFM'],
+    'unit_host':     ['RERUN', 'RERUN', 'TODO', 'TODO', 'TODO', 'TODO', 'Re-export gerbers + jlc/ BOM/CPL, re-run JLC DFM (vias moved since the 20:21 run)'],
+    'unit_power':    ['RERUN', 'RERUN', 'TODO', 'TODO', 'TODO', 'TODO', 'Re-run JLC DFM on the regenerated board; check D1 polarity in the preview'],
+    'unit_frontend': ['RERUN', 'RERUN', 'TODO', 'TODO', 'TODO', 'TODO', 'Upload the 21:00 jlc/ CPL (U2 now 180 deg) and re-run SMT DFM; nudge the U1 vias'],
+    'loopback':      ['TODO', 'TODO', 'TODO', 'TODO', 'N/A', 'TODO', 'First JLC DFM run'],
+    'dorsal_pod':    ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'First JLC DFM run; check LSM6DSO32 stock (12 in Oct 2026)'],
+}
+SEED_NOTES = {
+    'unit_host':  'JLC DFM 2026-12-05 20:21: PCB flags all understood (USB-C pad overlap/slots, silk); SMT run used a stale CPL',
+    'unit_power': 'JLC DFM 2026-12-05 20:33 (old layout): SOT-23-5 quarter-turn and header spacing, both fixed since',
+    'unit_frontend': 'JLC DFM 20:56 (current layout): SMT U2 MCP6001 rotated wrong (JLC package is -BR) -> CPL fitted 270->180 at 21:00. PCB: pad spacing / mask-exposing-trace dangers = same-net vias 0.005-0.03 mm from U1 pins, walled in by tracks (hand nudge). J2 0.08 mm to edge and silk-to-hole are accepted.',
+    'loopback':   '1:1 print N/A: FPC print waived 2026-12-05; no other hand connector',
+}
+
+# Items: (board, item, category, owner, blocking, status, source)
+SEED_ITEMS = [
+    ('all', 'Re-export gerbers and upload jlc/<board>_bom_jlc.csv + _cpl_jlc.csv (not the plugin production/ files)', 'JLC', 'You', 'Y', 'Open', 'chat 2026-12-05'),
+    ('all', 'JLC assembly preview: rotation, polarity and pin 1 of every placed part', 'JLC', 'You', 'Y', 'Open', 'roadmap Phase 4'),
+    ('all', 'Live stock at the order quantity; accept the extended-part count', 'Sourcing', 'You', 'Y', 'Open', 'roadmap Phase 4'),
+    ('all', 'Fill the footprint cache for NOT CHECKED parts: smt_check.py <pcb> --fetch', 'Verification', 'You', 'N', 'Open', 'smt_check.py'),
+    ('all', 'SW_PCM12 still "replace": add an MSK12C02 footprint before switching (carrier SW1, host SW1)', 'Sourcing', 'Claude', 'N', 'Open', 'parts.csv'),
+    ('carrier', 'USB skew: Route > Tune Skew on each pair, worst first (8 pairs over 1.25 mm)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #1'),
+    ('carrier', 'HOST pair ~80 mm: shorten if anything is re-placed', 'Layout', 'You', 'N', 'Open', 'carrier/REMAINING.md #2'),
+    ('carrier', 'Buck: tighten input cap / IC / inductor loop (TPS565208 datasheet section 10.2)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #4'),
+    ('carrier', 'ESP antenna: no copper under it on any layer', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #5'),
+    ('carrier', 'Hole-to-hole warnings and silkscreen tidy', 'Layout', 'You', 'N', 'Open', 'carrier/REMAINING.md #6-7'),
+    ('carrier', 'Confirm 90 ohm USB geometry (0.19/0.13 mm) in JLC impedance calculator', 'JLC', 'You', 'Y', 'Open', 'carrier/REMAINING.md'),
+    ('carrier', 'Chassis fit: build123d needs the Battle Console .venv recreated', 'Mechanical', 'You', 'N', 'Open', 'roadmap off-path'),
+    ('carrier', 'Vias < 0.15 mm from pads: nudge by hand (see VV Detail)', 'Layout', 'You', 'N', 'Open', 'post_route'),
+    ('hub_module', 'Move 100 nF decoupling to the VDD pins, crystals within ~5 mm of XTALIN/XTALOUT, re-route', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #3'),
+    ('hub_module', 'RN strap arrays next to the PRTPWR pins (routing walled in once; re-routed)', 'Layout', 'You', 'N', 'Open', 'chat 2026-12-05'),
+    ('hub_module', 'USB skew tuning (8 of 9 pairs over 1.25 mm)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #1'),
+    ('hub_module', 'Crystal CL 12 pF unverified: get the Yangxing X322524MSB4SI datasheet', 'Design', 'Claude', 'Y', 'Open', 'datasheet_audit.md'),
+    ('hub_module', 'Parts under the module stay below 8 mm (socket 8.5 mm)', 'Mechanical', 'You', 'N', 'Open', 'carrier/REMAINING.md #8'),
+    ('unit_host', 'Antenna keep-out: no pour under U1 antenna on either layer', 'Layout', 'You', 'Y', 'Open', 'Unit REMAINING.md #4'),
+    ('unit_host', 'Silkscreen: power-switch ON side, battery + at PH pin 1, tidy refs', 'Layout', 'You', 'N', 'Open', 'Unit REMAINING.md #6'),
+    ('unit_host', 'Check your LiPo lead polarity against PH pin 1 = +BATT before plugging in', 'Bring-up', 'You', 'N', 'Open', 'verification_gate.md'),
+    ('unit_host', 'GH-6 cable to the pod must be 1:1 (many prebuilt GH cables are reversed)', 'Bring-up', 'You', 'N', 'Open', 'Unit REMAINING.md #3'),
+    ('unit_host', 'Vias < 0.15 mm from pads: nudge by hand (see VV Detail)', 'Layout', 'You', 'N', 'Open', 'post_route'),
+    ('unit_power', 'Assembly preview: D1 (red LED) polarity after the 180 deg fit', 'JLC', 'You', 'Y', 'Open', 'smt_check 2026-12-05'),
+    ('unit_frontend', 'Insole tail orientation: which way it enters J2 (double-sided contacts); self-test shows a reversed tail as a permutation', 'Design', 'You', 'N', 'Open', 'Unit REMAINING.md #1'),
+    ('unit_frontend', 'Assembly preview: J2 pin 1 on the right (footprint renumbered 2026-12-05)', 'JLC', 'You', 'Y', 'Open', 'chat 2026-12-05'),
+    ('unit_frontend', 'Keep the MUX_COM / pull-down / buffer node short', 'Layout', 'You', 'N', 'Open', 'Unit REMAINING.md #5'),
+    ('unit_frontend', 'Vias < 0.15 mm from pads around the mux: nudge by hand', 'Layout', 'You', 'N', 'Open', 'post_route'),
+    ('loopback', 'FFC must be straight pin n to pin n: meter pin 7 to pin 7 before powering', 'Bring-up', 'You', 'N', 'Open', 'Unit REMAINING.md #2'),
+    ('dorsal_pod', 'LSM6DSO32 stock (12 at JLC in Oct 2026); fallback Adafruit breakout on the GH-6', 'Sourcing', 'You', 'Y', 'Open', 'Unit REMAINING.md'),
+]
+
+
+# ---------------------------------------------------------------- automated status words
+def auto_status(r):
+    """{column: (status, detail)} from one board's collected record."""
+    s = {}
+    e = r['erc']
+    s['ERC'] = (('FAIL' if e.get('errors') else 'WARN' if e.get('warnings') else 'PASS'),
+                f"{e.get('errors')} errors, {e.get('warnings')} warnings {e.get('types') or ''}".strip())
+    d = r['drc']
+    hard_w = {k: v for k, v in d['warnings'].items() if not k.startswith(('silk', 'text'))}
+    s['DRC'] = (('FAIL' if d['errors'] else 'WARN' if hard_w else 'PASS'),
+                f"errors {d['errors'] or 0}; warnings {d['warnings'] or 'none'}")
+    s['Connectivity'] = ('FAIL' if d['unconnected'] or d['parity'] else 'PASS',
+                         f"unconnected {d['unconnected']}, schematic parity {d['parity']}")
+    c = r['checks']
+    s['checks.py'] = (('FAIL' if c['errors'] else 'WARN' if c['warnings'] else 'PASS'),
+                      f"{c['errors']} errors, {c['warnings']} warnings" + (f": {'; '.join(c['findings'])}" if c['findings'] else ''))
+    v = r['vias']
+    s['Vias in pads'] = ('FAIL' if v['in_pad'] else 'PASS', ', '.join(v['in_pad']) or 'none')
+    s['Vias < 0.15 mm'] = ('WARN' if v['close'] else 'PASS', ', '.join(v['close']) or 'none')
+    m = r['smt']
+    if 'error' in m:
+        s['SMT overlay'] = ('FAIL', m['error'])
+    else:
+        s['SMT overlay'] = (('FAIL' if m['errors'] else 'WARN' if m['not_checked'] else 'PASS'),
+                            f"{m['ok']} of {m['total']} OK" + (f"; errors {', '.join(m['errors'])}" if m['errors'] else '') +
+                            (f"; not cached {', '.join(m['not_checked'])}" if m['not_checked'] else ''))
+    bm = r['bom']
+    s['BOM audit'] = ('PASS' if bm['clean'] else 'WARN', 'clean' if bm['clean'] else ' | '.join(bm['findings']))
+    j = r['jlc']
+    s['JLC files fresh'] = ('PASS' if j.get('fresh') else 'FAIL',
+                            f"exported {j.get('exported')}, {j.get('placements')} placements" if j.get('present') else 'missing')
+    return s
+
+
+# ---------------------------------------------------------------- workbook
+def keep_manual():
+    """{board: {column: value}} and the Items rows from an existing workbook."""
+    if not os.path.exists(OUT):
+        return {}, None
+    wb = load_workbook(OUT)
+    man = {}
+    if 'Boards' in wb.sheetnames:
+        ws = wb['Boards']
+        hdr = {ws.cell(1, c).value: c for c in range(1, ws.max_column + 1)}
+        for row in range(2, ws.max_row + 1):
+            name = ws.cell(row, hdr.get('Board', 1)).value
+            if name:
+                man[name] = {k: ws.cell(row, hdr[k]).value for k in MANUAL_KEEP if k in hdr}
+    items = None
+    if 'Items' in wb.sheetnames:
+        ws = wb['Items']
+        items = [tuple(ws.cell(r, c).value for c in range(1, 8)) for r in range(2, ws.max_row + 1)
+                 if any(ws.cell(r, c).value for c in range(1, 8))]
+    return man, items
+
+
+def style_header(ws, row, cols, fills):
+    thin = Side(style='thin', color='999999')
+    for c, f in zip(range(1, cols + 1), fills):
+        cell = ws.cell(row, c)
+        cell.font = Font(name=FONT, bold=True, size=10)
+        cell.fill = PatternFill('solid', fgColor=f)
+        cell.alignment = Alignment(wrap_text=True, vertical='center', horizontal='center')
+        cell.border = Border(bottom=thin, top=thin, left=thin, right=thin)
+
+
+def status_rules(ws, rng):
+    for st, col in FILL.items():
+        ws.conditional_formatting.add(rng, CellIsRule(operator='equal', formula=[f'"{st}"'],
+                                                      fill=PatternFill('solid', fgColor=col)))
+
+
+def build(data, man, items):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = 'Boards'
+    names = [n for n in META if n in data['boards']] + [n for n in data['boards'] if n not in META]
+    n_items = 300                                   # Items rows referenced by the formulas
+    col = {h: i + 1 for i, h in enumerate(HEAD)}
+    L = lambda h: get_column_letter(col[h])
+    first_vv, last_vv = L(AUTO[0]), L(MANUAL[-1])
+
+    fills = ([CALC_HDR] * 9 + [AUTO_HDR] * len(AUTO) + [MAN_HDR] * len(MANUAL) +
+             [CALC_HDR] * 5 + [MAN_HDR, CALC_HDR, MAN_HDR])
+    for h, c in col.items():
+        ws.cell(1, c, h)
+    style_header(ws, 1, len(HEAD), fills)
+
+    for i, n in enumerate(names):
+        r, rec = i + 2, data['boards'][n]
+        meta = META.get(n, ('', '', ''))
+        a = auto_status(rec)
+        seed = SEED_MANUAL.get(n, ['TODO'] * len(MANUAL) + [''])
+        prev = man.get(n, {})
+        vals = {'Board': n, 'Product': meta[0], 'Kind': meta[1], 'Contents': meta[2], 'Layers': rec['layers'],
+                'Size (mm)': f"{rec['w']:g} x {rec['h']:g}", 'Assembled placements': rec['jlc'].get('placements'),
+                'Hand-solder parts': len(rec['checks']['hand']), 'JLC extended parts': rec['checks']['extended'],
+                'Last PCB commit': rec['commit']['last'] + (' (uncommitted edits)' if rec['commit']['dirty'] else '')}
+        for k, (st, det) in a.items():
+            vals[k] = st
+            cm = Comment(det[:1500], 'status_collect')
+            cm.width, cm.height = 420, 160
+            ws.cell(r, col[k]).comment = cm
+        for k, v in zip(MANUAL + ['Next action'], seed):
+            vals[k] = prev.get(k) if prev.get(k) not in (None, '') else v
+        vals['Notes'] = prev.get('Notes') if prev.get('Notes') else SEED_NOTES.get(n, '')
+        for k, v in vals.items():
+            ws.cell(r, col[k], v)
+        rng = f'{first_vv}{r}:{last_vv}{r}'
+        ws.cell(r, col['Readiness'],
+                f'=(COUNTIF({rng},"PASS")+0.5*COUNTIF({rng},"WARN"))/MAX(1,COLUMNS({rng})-COUNTIF({rng},"N/A"))')
+        ws.cell(r, col['Readiness']).number_format = '0%'
+        board = f'$A{r}'
+        it = f'Items!$A$2:$A${n_items}'
+        st_ = f'Items!$F$2:$F${n_items}'
+        ws.cell(r, col['Open items'], f'=COUNTIFS({it},{board},{st_},"Open")+COUNTIFS({it},"all",{st_},"Open")')
+        ws.cell(r, col['Open: your actions'],
+                f'=COUNTIFS({it},{board},{st_},"Open",Items!$D$2:$D${n_items},"You")'
+                f'+COUNTIFS({it},"all",{st_},"Open",Items!$D$2:$D${n_items},"You")')
+        ws.cell(r, col['Blocking open'],
+                f'=COUNTIFS({it},{board},{st_},"Open",Items!$E$2:$E${n_items},"Y")'
+                f'+COUNTIFS({it},"all",{st_},"Open",Items!$E$2:$E${n_items},"Y")')
+        ws.cell(r, col['Production ready?'],
+                f'=IF(AND(COUNTIF({rng},"FAIL")=0,COUNTIF({rng},"TODO")=0,COUNTIF({rng},"RERUN")=0,'
+                f'{L("Blocking open")}{r}=0),"READY","NOT READY")')
+
+    last = len(names) + 1
+    status_rules(ws, f'{first_vv}2:{last_vv}{last}')
+    pr = f'{L("Production ready?")}2:{L("Production ready?")}{last}'
+    ws.conditional_formatting.add(pr, CellIsRule(operator='equal', formula=['"READY"'], fill=PatternFill('solid', fgColor=FILL['PASS'])))
+    ws.conditional_formatting.add(pr, CellIsRule(operator='equal', formula=['"NOT READY"'], fill=PatternFill('solid', fgColor=FILL['FAIL'])))
+    dv = DataValidation(type='list', formula1='"' + ','.join(STATUSES) + '"', allow_blank=True)
+    ws.add_data_validation(dv)
+    dv.add(f'{L(MANUAL[0])}2:{L(MANUAL[-1])}{last}')
+
+    widths = {'Board': 15, 'Product': 14, 'Kind': 20, 'Contents': 38, 'Layers': 7, 'Size (mm)': 11,
+              'Next action': 48, 'Notes': 48, 'Last PCB commit': 20, 'Production ready?': 13}
+    for h, c in col.items():
+        ws.column_dimensions[get_column_letter(c)].width = widths.get(h, 11)
+    ws.row_dimensions[1].height = 45
+    for row in ws.iter_rows(min_row=2, max_row=last):
+        for cell in row:
+            cell.font = Font(name=FONT, size=10)
+            cell.alignment = Alignment(vertical='top', wrap_text=cell.column in (col['Contents'], col['Next action'], col['Notes']),
+                                       horizontal='center' if col[AUTO[0]] <= cell.column <= col['Production ready?'] else 'left')
+    ws.freeze_panes = 'B2'
+    ws.cell(last + 2, 1, f"Automated columns refreshed {data['generated']} by status_sheet.py. Hover an automated "
+                         f"cell for its detail; full numbers on the VV Detail sheet.").font = Font(name=FONT, italic=True, size=9)
+
+    # ---------------- Items
+    wi = wb.create_sheet('Items')
+    ih = ['Board', 'Item', 'Category', 'Owner', 'Blocking', 'Status', 'Source']
+    for c, h in enumerate(ih, 1):
+        wi.cell(1, c, h)
+    style_header(wi, 1, len(ih), [MAN_HDR] * len(ih))
+    rows = items if items else SEED_ITEMS
+    for r, row in enumerate(rows, 2):
+        for c, v in enumerate(row, 1):
+            cell = wi.cell(r, c, v)
+            cell.font = Font(name=FONT, size=10)
+            cell.alignment = Alignment(vertical='top', wrap_text=(c == 2))
+    for c, w in zip(range(1, 8), (14, 80, 13, 9, 9, 9, 26)):
+        wi.column_dimensions[get_column_letter(c)].width = w
+    for formula1, colL in (('"' + ','.join(['all'] + names) + '"', 'A'), ('"You,Claude"', 'D'), ('"Y,N"', 'E'),
+                           ('"Open,Done"', 'F'), ('"Layout,JLC,Sourcing,Design,Verification,Mechanical,Bring-up"', 'C')):
+        v = DataValidation(type='list', formula1=formula1, allow_blank=True)
+        wi.add_data_validation(v)
+        v.add(f'{colL}2:{colL}{n_items}')
+    wi.auto_filter.ref = f'A1:G{max(len(rows) + 1, 2)}'
+    wi.freeze_panes = 'A2'
+    wi.conditional_formatting.add(f'A2:G{n_items}', FormulaRule(formula=['$F2="Done"'], font=Font(name=FONT, color='999999', strike=True)))
+    wi.conditional_formatting.add(f'A2:G{n_items}', FormulaRule(formula=['AND($F2="Open",$E2="Y")'], fill=PatternFill('solid', fgColor='FCE4D6')))
+
+    # ---------------- VV Detail (automated)
+    wd = wb.create_sheet('VV Detail')
+    dh = ['Board', 'ERC', 'DRC errors', 'DRC warnings', 'Unconnected', 'Schematic parity', 'checks.py',
+          'Vias in pads', 'Vias < 0.15 mm from pad', 'SMT overlay', 'SMT not cached', 'BOM audit', 'JLC export',
+          'USB pairs (worst skew mm; > 1.25 listed)', 'Footprints', 'Hand-solder parts']
+    for c, h in enumerate(dh, 1):
+        wd.cell(1, c, h)
+    style_header(wd, 1, len(dh), [AUTO_HDR] * len(dh))
+    for i, n in enumerate(names):
+        rec, a = data['boards'][n], auto_status(data['boards'][n])
+        u = rec['usb']
+        row = [n, a['ERC'][1], json.dumps(rec['drc']['errors']) if rec['drc']['errors'] else '0',
+               ', '.join(f'{k} {v}' for k, v in rec['drc']['warnings'].items()) or 'none', rec['drc']['unconnected'],
+               rec['drc']['parity'], a['checks.py'][1], a['Vias in pads'][1], a['Vias < 0.15 mm'][1],
+               f"{rec['smt'].get('ok')} of {rec['smt'].get('total')} OK" + (f"; ERRORS {', '.join(rec['smt']['errors'])}" if rec['smt'].get('errors') else ''),
+               ', '.join(rec['smt'].get('not_checked', [])) or 'none', a['BOM audit'][1], a['JLC files fresh'][1],
+               (f"{u['pairs']} pairs, worst {u['worst']:.1f}; over: {', '.join(u['over_1p25']) or 'none'}" if u['pairs'] else 'no USB pairs'),
+               rec['footprints'], ', '.join(rec['checks']['hand']) or 'none']
+        for c, v in enumerate(row, 1):
+            cell = wd.cell(i + 2, c, v)
+            cell.font = Font(name=FONT, size=10)
+            cell.alignment = Alignment(vertical='top', wrap_text=True)
+    for c, w in zip(range(1, len(dh) + 1), (15, 22, 10, 30, 10, 9, 30, 14, 34, 22, 30, 40, 24, 30, 10, 40)):
+        wd.column_dimensions[get_column_letter(c)].width = w
+    wd.freeze_panes = 'B2'
+    wd.cell(len(names) + 3, 1, f"Collected {data['generated']}. Unit-board USB is full speed: skew is informational there.").font = Font(name=FONT, italic=True, size=9)
+
+    # ---------------- Legend
+    wl = wb.create_sheet('Legend')
+    lines = [
+        ('How to use', ''),
+        ('Regenerate', 'python3 shared/pcb/hwlib/status_sheet.py   (from Hardware/; needs KiCad installed). Close the file first.'),
+        ('Grey-blue headers', 'Automated: overwritten on every run from the live checks. Hover a cell for its detail.'),
+        ('Yellow headers', 'Yours: Boards manual columns, Next action, Notes, and the whole Items sheet are kept on regenerate.'),
+        ('Green headers', 'Formulas: Readiness, open/blocking item counts, Production ready?'),
+        ('Status values', 'PASS / WARN (passes with known, accepted findings) / FAIL / TODO (not run) / RERUN (ran on an older layout) / N/A'),
+        ('Readiness', '(PASS + 0.5 x WARN) / applicable checks, over every VV column (automated + manual).'),
+        ('Production ready?', 'READY only when no VV column is FAIL, TODO or RERUN and the board has no open blocking item (board rows + "all" rows).'),
+        ('', ''),
+        ('Automated checks', ''),
+        ('ERC', 'kicad-cli schematic electrical rules.'),
+        ('DRC', 'kicad-cli design rules. WARN = non-cosmetic warnings (e.g. hole-to-hole); silkscreen-only warnings count as PASS.'),
+        ('Connectivity', 'DRC unconnected items + schematic/PCB parity. Must be 0.'),
+        ('checks.py', 'hwlib/checks.py: ESP32 pin rules, interface contracts, tier-A jumpers, JLC LCSC presence.'),
+        ('Vias in pads', 'Unlocked vias touching an SMD pad (solder wicking; JLC DFM "via in pad"). Locked thermal grids allowed.'),
+        ('Vias < 0.15 mm', 'Vias closer than 0.15 mm to an SMD pad, same net included (JLC DFM "pad spacing", "mask opening exposing trace").'),
+        ('SMT overlay', 'hwlib/smt_check.py: JLC\'s own footprints (EasyEDA by LCSC, cached) placed per the CPL and checked pin by pin. WARN = parts not cached yet.'),
+        ('BOM audit', 'hwlib/bom.py --audit: no generic parts, status of every part in parts.csv. WARN = a part marked replace.'),
+        ('JLC files fresh', 'jlc/<board>_bom_jlc.csv and _cpl_jlc.csv exist and are newer than the .kicad_pcb.'),
+        ('', ''),
+        ('Manual checks', ''),
+        ('JLC DFM (PCB/SMT)', 'Upload gerbers + jlc/ BOM and CPL at JLC; record the outcome. PASS = only understood flags left.'),
+        ('JLC assembly preview', 'Rotation, polarity and pin 1 of every placed part in JLC\'s preview.'),
+        ('KiCad review pass', 'The review list in carrier/REMAINING.md or Unit_Sensor/KiCAD/REMAINING.md.'),
+        ('1:1 paper print', 'Connectors and modules against real parts (FPC waived 2026-12-05).'),
+        ('Stock at order qty', 'Live JLC/LCSC stock for every part at the order quantity.'),
+    ]
+    for r, (k, v) in enumerate(lines, 1):
+        a_, b_ = wl.cell(r, 1, k), wl.cell(r, 2, v)
+        a_.font = Font(name=FONT, size=10, bold=(v == '' and k != ''))
+        b_.font = Font(name=FONT, size=10)
+        b_.alignment = Alignment(wrap_text=True, vertical='top')
+    for i, (st, f) in enumerate(FILL.items()):
+        c = wl.cell(len(lines) + 2 + i, 1, st)
+        c.fill = PatternFill('solid', fgColor=f)
+        c.font = Font(name=FONT, size=10)
+    wl.column_dimensions['A'].width = 22
+    wl.column_dimensions['B'].width = 110
+    wb.save(OUT)
+
+
+def main():
+    p = subprocess.run([KICAD_PY, os.path.join(HERE, 'status_collect.py')], cwd=HW, capture_output=True, text=True)
+    if p.returncode:
+        sys.exit(p.stderr[-3000:])
+    data = json.loads(p.stdout)
+    man, items = keep_manual()
+    build(data, man, items)
+    print(f'wrote {OUT}: {len(data["boards"])} boards')
+
+
+if __name__ == '__main__':
+    main()
