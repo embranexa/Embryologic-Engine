@@ -16,3 +16,11 @@ _(written at the end of the run)_
 - v1 unit boards + generators + REMAINING.md moved with `git mv` to `Unit_Sensor/KiCAD/archive_v1/`. Your untracked files inside them (production/, DFM reports, HQDMF/, fabrication-toolkit-options.json) moved along, still untracked.
 - `unit_power.json`, `unit_frontend.json` moved to `interfaces/archive/`. `boards.json` now: carrier, hub_module.
 - `checks.py` 0/0 on carrier, hub_module.
+
+### M1. Parts pass (done)
+- New `parts.csv` rows: `U_TLA2528` (TLA2528**IRTER**, C2866175, JLC listing showed 4370 on 2026-12-06), `J_SKT_2x12_2.54` (HCTL PM254-2-12-Z-8.5, C2897413), `J_HDR_2x12_2.54` (XFCN PZ254V-12-24P, C492429), `J_GH-3_SMD` (JST SM03B-GHS-TB, C514175), `R_200k_0805` (C17539, basic), `C_1nF_0603` (C1588, basic), `R_11k_0603` (C25950, class unverified → treated as extended), `R_33k_0603` (C4216, basic). Reused: R_1k_0603, R_100k_0603 (ID 0x13), 1x8 socket/header, GH-2/GH-6, PH-2.
+- **Deviation: TLA2528 order code.** You reported IRTET 30 / IRTER 0; the JLC part page for IRTER (C2866175) showed 4370 in stock. Same die, different reel. parts.csv uses C2866175: **re-check stock at the quote.**
+- **Default applied: 8.5 mm distal socket.** No stocked 2x12 low-profile (≈ 5 mm) socket found. Pod-adapter stack ≈ 1.6 + 8.5 + 1.6 mm plus parts. Later option: two 2x6 5.0 mm sockets (Hong Cheng C42163126) end to end.
+- **Headers are through-hole, `assembly = hand`** (like the existing module headers): stronger for a stack that gets stomped on. JLC THT assembly is an option at the quote.
+- New KiCad symbol library `shared/pcb/symbols/hwlib.kicad_sym` (TLA2528, from TI SBAS961A §6; EP = pad 17 → GND); `sexp.load_lib('hwlib')` reads it. Footprint: KiCad `QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm` (LCSC package WQFN-16 EP1.7).
+- EasyEDA footprints for the new LCSC numbers cached (used by `smt_check.py`).

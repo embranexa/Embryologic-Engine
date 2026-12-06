@@ -43,10 +43,12 @@ def find1(node, key):
 
 _libcache = {}
 LIBDIR = '/usr/share/kicad/symbols'
+HWLIB_SYMDIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'symbols'))
 
 def load_lib(lib):
     if lib not in _libcache:
-        _libcache[lib] = parse(open(os.path.join(LIBDIR, lib + '.kicad_sym')).read())
+        d = HWLIB_SYMDIR if lib == 'hwlib' else LIBDIR      # project symbols: Hardware/shared/pcb/symbols/hwlib.kicad_sym
+        _libcache[lib] = parse(open(os.path.join(d, lib + '.kicad_sym')).read())
     return _libcache[lib]
 
 def get_symbol(lib, name):
