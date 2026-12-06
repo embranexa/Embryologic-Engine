@@ -18,6 +18,14 @@ from sexp import Q, parse, dump, get_symbol, pins, prop, find, find1
 G = 2.54
 
 
+def write_fp_lib_table(project_dir):
+    """Register Hardware/shared/pcb/footprints/hwlib.pretty as library 'hwlib' for this project."""
+    lib = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'footprints', 'hwlib.pretty'))
+    open(os.path.join(project_dir, 'fp-lib-table'), 'w').write(
+        '(fp_lib_table\n  (version 7)\n  (lib (name "hwlib")(type "KiCad")(uri "${KIPRJMOD}/'
+        + os.path.relpath(lib, project_dir) + '")(options "")(descr "Hardware/shared/pcb/footprints"))\n)\n')
+
+
 def _snap(v):
     return round(v / 1.27) * 1.27
 

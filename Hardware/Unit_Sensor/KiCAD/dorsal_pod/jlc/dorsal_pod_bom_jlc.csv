@@ -1,0 +1,4 @@
+Comment,Designator,Footprint,LCSC
+100nF,"C1,C2",C_0603_1608Metric,C14663
+GH-6,J1,JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal,C133065
+LSM6DSO32,U1,LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y,C1864162

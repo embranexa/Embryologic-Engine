@@ -59,11 +59,7 @@ def write_project(pro_path, classes):
     json.dump(pro, open(pro_path, 'w'), indent=2)
 
 
-def write_fp_lib_table(project_dir):
-    rel = os.path.relpath(os.path.join(HWLIB_FP, 'hwlib.pretty'), project_dir)
-    open(os.path.join(project_dir, 'fp-lib-table'), 'w').write(
-        '(fp_lib_table\n  (version 7)\n  (lib (name "hwlib")(type "KiCad")(uri "${KIPRJMOD}/' + rel +
-        '")(options "")(descr "Hardware/shared/pcb/footprints"))\n)\n')
+from schematic import write_fp_lib_table    # noqa: E402,F401  (re-export)
 
 
 def netlist(sch):
@@ -315,6 +311,75 @@ class Board:
                 v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLocked(True)
                 self.b.Add(v)
 
+    def mouth_rot(self, ref):
+        """Rotation that points a connector's mouth at -y: mouth = the courtyard side away from its signal pads."""
+        fp = self.load_fp(ref)
+        sig = [p.GetPosition() for p in fp.Pads()
+               if re.match(r'^[A-B]?\d+$', p.GetNumber()) and p.GetNumber() not in ('S1',)]
+        cy = fp.GetCourtyard(pcbnew.F_CrtYd).BBox()
+        sx = sum(p.x for p in sig) / len(sig); sy = sum(p.y for p in sig) / len(sig)
+        dx, dy = cy.Centre().x - sx, cy.Centre().y - sy
+        if abs(dy) >= abs(dx):
+            return 180 if dy > 0 else 0
+        return 270 if dx > 0 else 90
+
+    def edge(self, ref, side, along, overhang=0.4):
+        """Connector against a board edge, mouth outward, centred at `along` (x for top/bottom, y for left/right).
+        overhang: how far the courtyard passes the edge."""
+        rot = (self.mouth_rot(ref) + {'top': 0, 'bottom': 180, 'right': 270, 'left': 90}[side]) % 360
+        fp = self.add(ref, 0, 0, rot)
+        x0, y0, x1, y1 = self.bx(fp)
+        o = fp.GetPosition()
+        ox, oy = MM(o.x) - ORIGIN[0], MM(o.y) - ORIGIN[1]
+        if side == 'top':
+            nx, ny = along - (x0 + x1) / 2, -overhang - y0
+        elif side == 'bottom':
+            nx, ny = along - (x0 + x1) / 2, self.l + overhang - y1
+        elif side == 'left':
+            nx, ny = -overhang - x0, along - (y0 + y1) / 2
+        else:
+            nx, ny = self.w + overhang - x1, along - (y0 + y1) / 2
+        fp.SetPosition(self.P(ox + nx, oy + ny))
+        # keep every copper pad >= 0.35 mm inside the edge (copper-to-edge 0.3 + margin)
+        pb = [p.GetBoundingBox() for p in fp.Pads() if p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH]
+        if pb:
+            px0 = min(MM(q.GetLeft()) for q in pb) - ORIGIN[0]; px1 = max(MM(q.GetRight()) for q in pb) - ORIGIN[0]
+            py0 = min(MM(q.GetTop()) for q in pb) - ORIGIN[1]; py1 = max(MM(q.GetBottom()) for q in pb) - ORIGIN[1]
+            sx = sy = 0.0
+            if side == 'top' and py0 < 0.35: sy = 0.35 - py0
+            if side == 'bottom' and py1 > self.l - 0.35: sy = self.l - 0.35 - py1
+            if side == 'left' and px0 < 0.35: sx = 0.35 - px0
+            if side == 'right' and px1 > self.w - 0.35: sx = self.w - 0.35 - px1
+            if sx or sy:
+                fp.SetPosition(self.P(ox + nx + sx, oy + ny + sy))
+        self.overhang_ok.add(ref)
+        return self.bx(fp)
+
+    def header_rot(self, ref, back):
+        """Rotation that runs a header's pins 1 -> 3 along +x (pin 3 = next column of a 2-row header, or two
+        pins along a 1-row header)."""
+        for rot in (0, 90, 180, 270):
+            fp = self.load_fp(ref)
+            self.b.Add(fp)                      # Flip needs the board's layer stack
+            if back:
+                fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+            fp.SetOrientationDegrees(rot)
+            pads = {p.GetNumber(): p.GetPosition() for p in fp.Pads()}
+            self.b.Remove(fp)
+            dx, dy = MM(pads['3'].x - pads['1'].x), MM(pads['3'].y - pads['1'].y)
+            if dx > 2.0 and abs(dy) < 0.01:
+                return rot
+        raise SystemExit(f'{ref}: no rotation runs the pins along +x')
+
+    def place_header(self, ref, x, y, back=False):
+        """Header / socket with pin 1 at (x, y) and pins running +x. Module headers go on the back (back=True):
+        same KiCad numbering as the host socket, so pin n lands on pin n."""
+        fp = self.add(ref, 0, 0, self.header_rot(ref, back), back=back)
+        p1 = next(p for p in fp.Pads() if p.GetNumber() == '1').GetPosition()
+        o = fp.GetPosition()
+        fp.SetPosition(self.P(x + MM(o.x - p1.x), y + MM(o.y - p1.y)))
+        return fp
+
     def tie(self, ref, pin, to_pin, width=0.25):
         """Locked stub from a pad to the nearest point of another pad of the same part and net, laid before
         autorouting (e.g. QFN TEST/GND pin -> exposed pad), so the router can't wall it in."""
@@ -375,6 +440,29 @@ def route(pcb, passes=40, timeout=1800):
     for f in (dsn, ses):
         os.remove(f)
     return '\n'.join(l for l in (r.stdout + r.stderr).splitlines() if 'pass' in l.lower() or 'unrouted' in l.lower())[-1500:]
+
+
+def add_gnd_pours(pcb, net='GND'):
+    """GND pours on every copper layer of a saved (routed) board. 2-layer boards are routed without pours, so
+    Freerouting routes GND as tracks and connectivity never depends on pour fragments; the pours go on after."""
+    b = pcbnew.LoadBoard(pcb)
+    bb = b.GetBoardEdgesBoundingBox()
+    layers = [l for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu) if b.IsLayerEnabled(l)]
+    for l in layers:
+        z = pcbnew.ZONE(b)
+        z.SetLayer(l)
+        o = z.Outline(); o.NewOutline()
+        for x, y in ((bb.GetLeft(), bb.GetTop()), (bb.GetRight(), bb.GetTop()), (bb.GetRight(), bb.GetBottom()),
+                     (bb.GetLeft(), bb.GetBottom())):
+            o.Append(x, y)
+        z.SetNet(b.FindNet(net))
+        z.SetLocalClearance(mm(0.25)); z.SetMinThickness(mm(0.2))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        z.SetZoneName(f'GND_{pcbnew.LayerName(l).replace(".", "")}')
+        b.Add(z)
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    pcbnew.SaveBoard(pcb, b)
 
 
 # ---------------------------------------------------------------- post-route
@@ -497,43 +585,59 @@ def post_route(pcb, check_only=False, pitch=4.0):
                         return True
         return False
 
+    def gnd_components():
+        return _gnd_components(b, gnd)
+
     def islands():
-        """Every outer-layer GND pour fragment gets a via into the planes, if none of its copper reaches one."""
+        """Join every GND pour fragment group to the main group: a via where a stray fragment overlaps main-group
+        copper on another layer; failing that, fan out the fragment's SMD pads."""
         fill()
-        vias = [t.GetPosition() for t in b.GetTracks() if t.GetClass() == 'PCB_VIA' and t.GetNetCode() == gnd.GetNetCode()]
-        vias += [p.GetPosition() for fp in b.GetFootprints() for p in fp.Pads()
-                 if p.GetNetCode() == gnd.GetNetCode() and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
         added = 0
-        for z in b.Zones():
-            if z.GetIsRuleArea() or z.GetNetCode() != gnd.GetNetCode() or z.GetLayer() not in (pcbnew.F_Cu, pcbnew.B_Cu):
-                continue
-            polys = z.GetFilledPolysList(z.GetLayer())
-            for i in range(polys.OutlineCount()):
-                if any(polys.Contains(v, i) for v in vias):
-                    continue
-                bb = polys.Outline(i).BBox()
-                done = False
-                for step in (0.5, 0.25):
+        for _ in range(8):
+            frags, root = gnd_components()
+            if not frags:
+                return added
+            sizes = {}
+            for k, r_ in enumerate(root):
+                l, P, i = frags[k]
+                sizes[r_] = sizes.get(r_, 0) + P.Outline(i).Area()
+            main = max(sizes, key=sizes.get)
+            groups = {}
+            for k in range(len(frags)):
+                if root[k] != main:
+                    groups.setdefault(root[k], []).append(k)
+            if not groups:
+                return added
+            for r_, ks in groups.items():
+                ks.sort(key=lambda k: -frags[k][1].Outline(frags[k][2]).Area())
+                ok = False
+                for k in ks:
+                    l, P, i = frags[k]
+                    bb = P.Outline(i).BBox()
+                    step = mm(0.25)
                     y = bb.GetTop()
-                    while y < bb.GetBottom() and not done:
+                    while y <= bb.GetBottom() and not ok:
                         x = bb.GetLeft()
-                        while x < bb.GetRight() and not done:
+                        while x <= bb.GetRight() and not ok:
                             pt = pcbnew.VECTOR2I(x, y)
-                            v = pcbnew.PCB_VIA(b)
-                            v.SetPosition(pt); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3)); v.SetNet(gnd)
-                            v.SetViaType(pcbnew.VIATYPE_THROUGH)
-                            # the via pad must sit inside this fragment, and clear every non-GND item on any layer
-                            ring = [pcbnew.VECTOR2I(x + dx, y + dy) for dx in (-mm(0.3), 0, mm(0.3))
-                                    for dy in (-mm(0.3), 0, mm(0.3))]
-                            if all(polys.Contains(q, i) for q in ring) and not hits(pt):
-                                b.Add(v); vias.append(pt); added += 1; done = True
-                            x += mm(step)
-                        y += mm(step)
-                    if done:
+                            ring = [pcbnew.VECTOR2I(x + dx, y + dy) for dx in (-mm(0.3), 0, mm(0.3)) for dy in (-mm(0.3), 0, mm(0.3))]
+                            if all(P.Contains(q, i) for q in ring):
+                                # any GND copper of another group on another layer: each via merges two groups
+                                other = [m for m in range(len(frags)) if root[m] != r_ and frags[m][0] != l
+                                         and all(frags[m][1].Contains(q, frags[m][2]) for q in ring)]
+                                if other and not hits(pt):
+                                    v = pcbnew.PCB_VIA(b)
+                                    v.SetPosition(pt); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3)); v.SetNet(gnd)
+                                    v.SetViaType(pcbnew.VIATYPE_THROUGH)
+                                    b.Add(v); added += 1; ok = True
+                            x += step
+                        y += step
+                    if ok:
                         break
-                if not done:
-                    added += fanout(polys, i, z.GetLayer(), vias)
-        fill()
+                if not ok:
+                    for k in ks:
+                        added += fanout(frags[k][1], frags[k][2], frags[k][0], [])
+            fill()
         return added
 
     def fanout(polys, i, layer, vias):
@@ -590,7 +694,16 @@ def post_route(pcb, check_only=False, pitch=4.0):
                     break
         return n
 
+    def min_width():
+        """Freerouting necks tracks below the board minimum to squeeze past fine-pitch pads: restore the minimum."""
+        wmin, n = b.GetDesignSettings().m_TrackMinWidth, 0
+        for t in b.GetTracks():
+            if t.GetClass() != 'PCB_VIA' and t.GetWidth() < wmin:
+                t.SetWidth(wmin); n += 1
+        return n
+
     if not check_only:
+        out.append(f'necked tracks restored to minimum width: {min_width()}')
         out.append(f'thin power segments widened: {widen()}')
         out.append(f'stitching vias added: {stitch()}')
         out.append(f'island vias added: {islands()}')
@@ -633,3 +746,70 @@ def drc(pcb, parity=True):
 def drc_summary(res):
     return (f"DRC errors {dict(res['errors'])} | warnings {dict(res['warnings'])} | unconnected {res['unconnected']}"
             f" | parity {res['parity']}")
+
+
+def mating(host_pcb, host_ref, mod_pcb, mod_ref, mod_origin):
+    """[] if every module header pad sits on the host socket pad with the same number, the module board's
+    top-left corner being at mod_origin (mm, host frame); else the problems."""
+    hb, mb = pcbnew.LoadBoard(host_pcb), pcbnew.LoadBoard(mod_pcb)
+    s = {p.GetNumber(): p.GetPosition() for p in hb.FindFootprintByReference(host_ref).Pads()}
+    mf = mb.FindFootprintByReference(mod_ref)
+    m = {p.GetNumber(): p.GetPosition() for p in mf.Pads()}
+    ox, oy = mm(mod_origin[0]), mm(mod_origin[1])
+    bad = [n for n in s if n not in m or abs(m[n].x + ox - s[n].x) > mm(0.01) or abs(m[n].y + oy - s[n].y) > mm(0.01)]
+    if not mf.IsFlipped():
+        bad.append(f'{mod_ref} not on the back')
+    if hb.FindFootprintByReference(host_ref).IsFlipped():
+        bad.append(f'{host_ref} not on the front')
+    return bad
+
+
+def _gnd_components(b, gnd):
+    """Union-find over GND copper: pour fragments on every layer, joined by through vias, PTH pads and GND
+    tracks (and SMD pads touching a fragment). Returns (fragments, root_of) with fragments = [(zone, layer, i)]."""
+    frags = []
+    for z in b.Zones():
+        if z.GetIsRuleArea() or z.GetNetCode() != gnd.GetNetCode():
+            continue
+        polys = z.GetFilledPolysList(z.GetLayer())
+        for i in range(polys.OutlineCount()):
+            frags.append((z.GetLayer(), polys, i))
+    parent = list(range(len(frags)))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]; a = parent[a]
+        return a
+
+    def union(ids):
+        ids = [find(a) for a in ids]
+        for a in ids[1:]:
+            parent[a] = ids[0]
+
+    def at(pt, layers):
+        return [k for k, (l, P, i) in enumerate(frags) if l in layers and P.Contains(pt, i)]
+    copper = [l for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu) if b.IsLayerEnabled(l)]
+    for t in b.GetTracks():
+        if t.GetNetCode() != gnd.GetNetCode():
+            continue
+        if t.GetClass() == 'PCB_VIA':
+            union(at(t.GetPosition(), copper))
+        else:
+            union(at(t.GetStart(), [t.GetLayer()]) + at(t.GetEnd(), [t.GetLayer()]))
+    for fp in b.GetFootprints():
+        for p in fp.Pads():
+            if p.GetNetCode() != gnd.GetNetCode():
+                continue
+            if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                union(at(p.GetPosition(), copper))
+    # GND tracks joined end to end (a track run between two fragments)
+    segs = [t for t in b.GetTracks() if t.GetNetCode() == gnd.GetNetCode() and t.GetClass() != 'PCB_VIA']
+    for _ in range(3):
+        for t in segs:
+            ends = []
+            for u in segs:
+                if u.GetLayer() == t.GetLayer() and (u.GetStart() in (t.GetStart(), t.GetEnd()) or u.GetEnd() in (t.GetStart(), t.GetEnd())):
+                    ends += at(u.GetStart(), [u.GetLayer()]) + at(u.GetEnd(), [u.GetLayer()])
+            union(ends)
+    return frags, [find(k) for k in range(len(frags))]
+
