@@ -117,6 +117,29 @@ SEED_ITEMS = [
 
 
 # ---------------------------------------------------------------- automated status words
+# Reviewed findings that are not defects: a WARN whose detail is exactly this reads PASS ("ACCEPTED: ...").
+# Anything new or different on the same board stays WARN. (board, column): (exact detail, reason, date)
+ACCEPTED = {
+    ('dorsal_pod', 'ERC'): ("0 errors, 2 warnings ['pin_to_pin']",
+                            'SA0 and SDx tied to GND on purpose; KiCad flags any bidirectional pin sharing a net with '
+                            'the GND PWR_FLAG', '2026-12-05'),
+    ('carrier', 'BOM audit'): ('SW_PCM12', 'SW_PCM12 marked replace for cost only (hand-soldered, not JLC-assembled); '
+                               'switch to MSK12C02 at the next revision', '2026-12-05'),
+    ('unit_host', 'BOM audit'): ('SW_PCM12', 'SW_PCM12 marked replace for cost only (hand-soldered, not JLC-assembled); '
+                                 'switch to MSK12C02 at the next revision', '2026-12-05'),
+}
+
+
+def accept(board, s):
+    for (b, col), (match, why, when) in ACCEPTED.items():
+        if b == board and col in s and s[col][0] == 'WARN':
+            det = s[col][1]
+            ok = (det == match) if col == 'ERC' else (match in det and det.upper().count('REPLACE') == 1 and det.count(' | ') == 0)
+            if ok:
+                s[col] = ('PASS', f'ACCEPTED {when}: {why}. Raw: {det}')
+    return s
+
+
 def auto_status(r):
     """{column: (status, detail)} from one board's collected record."""
     s = {}
@@ -341,7 +364,7 @@ def build(data, man, items, gate_prev=None):
     for i, n in enumerate(names):
         r, rec = i + 2, data['boards'][n]
         meta = META.get(n, ('', '', ''))
-        a = auto_status(rec)
+        a = accept(n, auto_status(rec))
         seed = SEED_MANUAL.get(n, ['TODO'] * len(MANUAL) + [''])
         prev = man.get(n, {})
         vals = {'Board': n, 'Product': meta[0], 'Kind': meta[1], 'Contents': meta[2], 'Layers': rec['layers'],
@@ -432,7 +455,7 @@ def build(data, man, items, gate_prev=None):
         wd.cell(1, c, h)
     style_header(wd, 1, len(dh), [AUTO_HDR] * len(dh))
     for i, n in enumerate(names):
-        rec, a = data['boards'][n], auto_status(data['boards'][n])
+        rec, a = data["boards"][n], accept(n, auto_status(data["boards"][n]))
         u = rec['usb']
         row = [n, a['ERC'][1], json.dumps(rec['drc']['errors']) if rec['drc']['errors'] else '0',
                ', '.join(f'{k} {v}' for k, v in rec['drc']['warnings'].items()) or 'none', rec['drc']['unconnected'],
@@ -459,6 +482,7 @@ def build(data, man, items, gate_prev=None):
         ('Yellow headers', 'Yours: Boards manual columns, Next action, Notes, and the whole Items sheet are kept on regenerate.'),
         ('Green headers', 'Formulas: Readiness, open/blocking item counts, Production ready?'),
         ('Status values', '🟢 PASS / 🟡 WARN (passes with known, accepted findings) / 🔴 FAIL / ⚪ TODO (not run yet) / 🟠 RERUN (ran on an older layout) / ➖ N/A. Pick from the cell dropdown; typing the bare word also works.'),
+        ('Accepted findings', 'A reviewed WARN that is not a defect reads PASS, hover text "ACCEPTED <date>: reason" (ACCEPTED in status_sheet.py). Only that exact finding: anything new on the board shows WARN again.'),
         ('Readiness', '(PASS + 0.5 x WARN) / applicable checks, over every VV column (automated + manual).'),
         ('Verification Gate', 'Checklist rows x boards. Grey rows are live formulas from the Boards sheet; yellow cells are yours. Bottom row: 🟢 PASSED when no cell is FAIL, TODO or RERUN.'),
         ('Production ready?', 'READY only when no VV column is FAIL, TODO or RERUN and the board has no open blocking item (board rows + "all" rows).'),
