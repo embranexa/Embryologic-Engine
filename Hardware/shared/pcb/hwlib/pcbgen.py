@@ -545,6 +545,10 @@ def route(pcb, passes=40, timeout=1800):
     # trace"), so every SMD pad gets a via keep-out of its box + VIA_PAD_GAP
     if 'via_keepout' not in txt:
         txt = txt.replace('    (via "', _via_keepouts(b) + '    (via "', 1)
+    # Freerouting spaces vias by copper clearance only (0.15 mm -> drills 0.45 mm apart); ask for a via-to-via
+    # copper gap that gives HOLE_GAP between 0.3 mm drills on 0.6 mm vias
+    if os.environ.get('HW_VIA_VIA', '1') == '1' and '(type via_via)' not in txt:
+        txt = txt.replace('(type smd_smd))', f'(type smd_smd))\n      (clearance {(HOLE_GAP - 0.3) * 1000:.0f} (type via_via))', 1)
     open(dsn, 'w').write(txt)
     # analytics off for every run (overrides only, the user's freerouting.json is left alone); optimizer off:
     # it spends minutes for ~1 % and the USB pairs get hand-tuned in KiCad anyway
@@ -591,6 +595,7 @@ def add_gnd_pours(pcb, net='GND'):
 
 # ---------------------------------------------------------------- post-route
 VIA_PAD_GAP = 0.15                 # mm, via edge to any SMD pad, same net included
+HOLE_GAP = 0.5                    # drill-to-drill minimum (KiCad hole_to_hole default, JLC via spacing)
 
 
 def post_route(pcb, check_only=False, pitch=4.0):
@@ -828,20 +833,34 @@ def post_route(pcb, check_only=False, pitch=4.0):
         """Freerouting parks vias 0.01-0.03 mm from their own SMD pad (legal in KiCad, JLC DFM "pad spacing" and
         "mask opening exposing trace"). Push each such via straight away from the pad until the gap is VIA_PAD_GAP,
         dragging its track ends along; keep the move only if the via and the dragged tracks clear every other-net
-        item by the board clearance and every SMD pad by VIA_PAD_GAP."""
+        item by the board clearance and every SMD pad by VIA_PAD_GAP. Freerouting also packs vias by copper
+        clearance only, which can leave drills < 0.5 mm apart (KiCad hole_to_hole, JLC minimum): those are pushed
+        straight away from the nearest such via the same way."""
         import math
         clr = b.GetDesignSettings().m_MinClearance
         gap = mm(VIA_PAD_GAP)
         smd = [p for f in b.GetFootprints() for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
         allpads = [p for f in b.GetFootprints() for p in f.Pads()]
         moved, stuck = 0, []
-        for v in [t for t in b.GetTracks() if t.GetClass() == 'PCB_VIA' and not t.IsLocked()]:
+
+        def hole_gap(a, pos, o):
+            return (o.GetPosition() - pos).EuclideanNorm() - (a.GetDrillValue() + o.GetDrillValue()) / 2
+
+        vias = [t for t in b.GetTracks() if t.GetClass() == 'PCB_VIA']
+        for v in [t for t in vias if not t.IsLocked()]:
             vs = v.GetEffectiveShape(pcbnew.F_Cu)
             near = [p for p in smd if p.GetEffectiveShape(pcbnew.F_Cu if p.IsOnLayer(pcbnew.F_Cu) else pcbnew.B_Cu)
                     .Collide(vs, gap - 1)]
-            if not near:
+            close = [o for o in vias if o is not v and o.m_Uuid.AsString() != v.m_Uuid.AsString()
+                     and hole_gap(v, v.GetPosition(), o) < mm(HOLE_GAP)]
+            if not near and not close:
                 continue
-            p0 = min(near, key=lambda p: (p.GetPosition() - v.GetPosition()).EuclideanNorm())
+            if near:
+                p0 = min(near, key=lambda p: (p.GetPosition() - v.GetPosition()).EuclideanNorm())
+                label = f'{p0.GetParentFootprint().GetReference()}.{p0.GetNumber()}'
+            else:
+                p0 = min(close, key=lambda o: (o.GetPosition() - v.GetPosition()).EuclideanNorm())
+                label = f'via {p0.GetNetname()}/{v.GetNetname()}'
             old = v.GetPosition()
             d = old - p0.GetPosition()
             n = math.hypot(d.x, d.y) or 1.0
@@ -849,7 +868,8 @@ def post_route(pcb, check_only=False, pitch=4.0):
                     if t.GetClass() != 'PCB_VIA' and t.GetNetCode() == v.GetNetCode() and old in (t.GetStart(), t.GetEnd())]
             ok = False
             ux, uy = d.x / n, d.y / n
-            cands = [(step, ang) for step in (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6) for ang in (0, 45, -45, 90, -90)]
+            angs = (0, 45, -45, 90, -90) if near else (0, 45, -45, 90, -90, 135, -135, 180)
+            cands = [(step, ang) for step in (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8) for ang in angs]
             for step, ang in cands:
                 ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
                 dx, dy = ux * ca - uy * sa, ux * sa + uy * ca
@@ -870,8 +890,8 @@ def post_route(pcb, check_only=False, pitch=4.0):
                                    ms, max(clr, m.GetOwnClearance(l), o.GetOwnClearance(l)) - 1)
                                for o in list(b.GetTracks()) + allpads):
                             bad = True; break
-                        if any(o.GetClass() == 'PCB_VIA' and o.m_Uuid.AsString() != v.m_Uuid.AsString() and m is v and
-                               (o.GetPosition() - new).EuclideanNorm() < mm(0.6 + 0.25) for o in b.GetTracks()):
+                        if m is v and any(o.m_Uuid.AsString() != v.m_Uuid.AsString() and
+                                          hole_gap(v, new, o) < mm(HOLE_GAP + 0.05) for o in vias):
                             bad = True; break     # hole-to-hole
                 if not bad:
                     ok = True; break
@@ -881,7 +901,7 @@ def post_route(pcb, check_only=False, pitch=4.0):
                 v.SetPosition(old)
                 for t, st in ends:
                     t.SetStart(old) if st else t.SetEnd(old)
-                stuck.append(f'{p0.GetParentFootprint().GetReference()}.{p0.GetNumber()}')
+                stuck.append(label)
         return moved, stuck
 
     def min_width():
@@ -925,9 +945,18 @@ def post_route(pcb, check_only=False, pitch=4.0):
         out.append(f'thin power segments widened: {widen()}')
         out.append(f'stitching vias added: {stitch()}')
         out.append(f'island vias added: {islands()}')
+        vs_ = [t for t in b.GetTracks() if t.GetClass() == 'PCB_VIA']
+        close0 = sum(1 for i, x in enumerate(vs_) for y in vs_[i + 1:] if (x.GetPosition() - y.GetPosition()).EuclideanNorm()
+                     - (x.GetDrillValue() + y.GetDrillValue()) / 2 < mm(HOLE_GAP))
+        out.append(f'via pairs with drills < {HOLE_GAP} mm apart, as routed: {close0}')
         moved, stuck = via_gap()
+        for _ in range(3):                 # a moved via can unblock its neighbours: retry the stuck ones
+            if not stuck:
+                break
+            m2, stuck = via_gap()
+            moved += m2
         fill()                             # pours around the moved vias
-        out.append(f'vias nudged off SMD pads (< {VIA_PAD_GAP} mm): {moved}' + (f', still close: {stuck}' if stuck else ''))
+        out.append(f'vias nudged off SMD pads (< {VIA_PAD_GAP} mm) / apart (drills < {HOLE_GAP} mm): {moved}' + (f', still close: {stuck}' if stuck else ''))
         pcbnew.SaveBoard(pcb, b)
     bad = pad_vias(b)
     out.append(f'vias in SMD pads: {len(bad)}' + (f'  {bad}' if bad else ''))

@@ -26,6 +26,14 @@ def write_fp_lib_table(project_dir):
         + os.path.relpath(lib, project_dir) + '")(options "")(descr "Hardware/shared/pcb/footprints"))\n)\n')
 
 
+def write_sym_lib_table(project_dir):
+    """Register Hardware/shared/pcb/symbols/hwlib.kicad_sym as library 'hwlib' for this project."""
+    lib = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'symbols', 'hwlib.kicad_sym'))
+    open(os.path.join(project_dir, 'sym-lib-table'), 'w').write(
+        '(sym_lib_table\n  (version 7)\n  (lib (name "hwlib")(type "KiCad")(uri "${KIPRJMOD}/'
+        + os.path.relpath(lib, project_dir) + '")(options "")(descr "Hardware/shared/pcb/symbols"))\n)\n')
+
+
 def _snap(v):
     return round(v / 1.27) * 1.27
 
@@ -248,5 +256,7 @@ def write(out, project, title, P, sections, power_nets=('GND', '+3V3'), flags=()
            ['lib_symbols'] + list(libsyms.values())] + items + [
            ['sheet_instances', ['path', Q('/'), ['page', Q('1')]]], ['embedded_fonts', 'no']]
     open(out, 'w').write(dump(sch) + '\n')
+    if any(p['lib'] == 'hwlib' for p in P):
+        write_sym_lib_table(os.path.dirname(os.path.abspath(out)))
     json.dump({f'{r}.{p}': n for (r, p), n in expected.items()}, open(out + '.expected.json', 'w'), indent=0)
     return expected

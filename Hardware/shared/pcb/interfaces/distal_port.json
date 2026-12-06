@@ -225,5 +225,42 @@
    "i_ma": 0,
    "note": "TLA2528 ADC B ADDR pin. Adapter fits ONE resistor ADDR_B -> GND (open/11k/33k/100k, 5 %); sampled at ADC power-up; abs max 2.1 V, never tie to +3V3"
   }
- ]
+ ],
+ "geometry": {
+  "frame": "pod top view, mm from the pod top-left corner, x right, y down. Adapters use the same frame: their outline spans x 0..pod_w from adapter_top downward; header J (adapter, B.Cu) pin n sits on socket pin n.",
+  "pod_w": 40.0,
+  "pod_l": 30.5,
+  "socket_pin1": [
+   6.03,
+   25.2
+  ],
+  "socket_pin2": [
+   6.03,
+   27.74
+  ],
+  "socket_pin3": [
+   8.57,
+   25.2
+  ],
+  "holes": [
+   [
+    1.69,
+    25.2
+   ],
+   [
+    38.28,
+    25.2
+   ]
+  ],
+  "hole_d": 2.2,
+  "keying": "both holes on the pin-1 row: rotated 180 deg they land 2.54 mm off",
+  "adapter_top": 23.3,
+  "imu_module_outline": [
+   9.5,
+   6.8,
+   21.0,
+   16.0
+  ],
+  "stack": "pod 1.6 + socket 8.5 + header plastic 2.5 + adapter 1.6 (~14.2 mm + parts)"
+ }
 }
