@@ -3,19 +3,21 @@
     "schematic": "Battle_Console/KiCAD/carrier/carrier.kicad_sch",
     "netlist": "Battle_Console/KiCAD/carrier/carrier.kicad_sch.expected.json",
     "pcb": "Battle_Console/KiCAD/carrier/carrier.kicad_pcb",
-    "modules": {
-      "U1": "ESP32-S3-MINI-1"
-    },
-    "variant_quad_psram": false,
+    "modules": {},
     "analog_nets": [],
     "single_pin_ok": [],
     "interfaces": [
       {
         "contract": "hub_module",
         "side": "host",
-        "ref": "J12"
+        "ref": "J12",
+        "unconnected": [
+          "3",
+          "4"
+        ]
       }
-    ]
+    ],
+    "note": "Rev 0.3: no ESP. hub_module pins 3/4 (ESP_DP/DN) open on the backplane."
   },
   "hub_module": {
     "schematic": "Battle_Console/KiCAD/hub_module/hub_module.kicad_sch",

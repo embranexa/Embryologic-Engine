@@ -6,10 +6,11 @@ both, post-route and DRC. Run with KiCad's python, from Battle_Console/KiCAD/car
 
 Backplane frame: mm from the board's rear-left corner; x -> right, y -> FORWARD (toward the keyboard well).
 In the chassis the board sits in the rear bay with its rear edge 1 mm off the rear wall:
-    rear edge   ESP EN switch, 6x USB-A, host USB-C, DC IN (rear-wall cut-outs); must end left of the eDP slot
+    rear edge   6x USB-A, host USB-C, DC IN (rear-wall cut-outs); must end left of the eDP slot
     right edge  2x 12 V OUT barrel jacks, facing the eDP driver board
-    left edge   ESP32-S3-MINI-1 antenna, pointing into the open space beside the corner block
-Outline, holes and rear-row order are unchanged from rev 0.1 so carrier_mount.json and the chassis still fit.
+Outline, holes and every connector x position are unchanged from rev 0.1/0.2 so carrier_mount.json and the
+chassis still fit. Rev 0.3 (2026-12-06) removed the ESP32-S3-MINI-1 and its EN switch (SW1 was the first rear
+cut-out); the USB-A row keeps its old x positions, so the chassis only loses the switch slot.
 
 The hub module sits on a 2x13 socket (J12) in the middle of the backplane, header on its back side. Its outline
 is drawn on the backplane's User.Drawings layer; parts under it must stay below the 8.5 mm socket height.
@@ -28,6 +29,7 @@ import gen_carrier
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HUB_DIR = os.path.join(os.path.dirname(HERE), 'hub_module')
 W, L = 150.0, 62.0
+REAR_X0 = 11.39          # USB1 (J5) left edge, as in rev 0.2 (the ESP EN switch used to sit at x 2.0-10.9)
 SLOT_X = 134.0           # rear-edge connectors end before here (eDP slot starts at board x ~137)
 CHASSIS_X0 = -157.0
 REAR_GAP = 1.0
@@ -39,7 +41,7 @@ HUB_AT = (29.0, 22.0)            # hub module top-left corner over the backplane
 CLASSES = [
     DEFAULT_CLASSES[0], DEFAULT_CLASSES[1],
     ('Power', 0.8, 0.2, 0.8, 0.4, 0.2, 0.2, ['+12V', '+5V', 'VIN_RAW', 'VIN_F', 'BUCK_SW', 'BUCK_VIN', 'BUCK_VOUT']),
-    ('Rail', 0.4, 0.2, 0.6, 0.3, 0.2, 0.2, ['+3V3', 'HUB_3V3', 'ESP_3V3', 'P?_VBUS']),   # 0.4: fits MINI-1 pads
+    ('Rail', 0.4, 0.2, 0.6, 0.3, 0.2, 0.2, ['+3V3', 'HUB_3V3', 'P?_VBUS']),
 ]
 # hub module: +3V3 starts at 0.25 mm (USB2514B QFN pads are 0.25 wide at 0.5 pitch); post_route widens it
 HUB_CLASSES = [('Default', 0.2, 0.2, 0.6, 0.3, 0.2, 0.2, []), DEFAULT_CLASSES[1],
@@ -145,8 +147,8 @@ def backplane():
     b.mounting_holes(HOLES)
 
     # rear row, left -> right (rev 0.1 order: chassis cut-outs)
-    x = 2.0
-    row = ['SW1'] + [f'J{4 + i}' for i in range(1, 7)] + ['J4', 'J1']
+    x = REAR_X0
+    row = [f'J{4 + i}' for i in range(1, 7)] + ['J4', 'J1']
     EXTRA = {'J4': 1.6, 'J1': 1.4}
     for ref in row:
         x += EXTRA.get(ref, 0.0)
@@ -166,14 +168,6 @@ def backplane():
         b.add(f, cx - 4.8, jy1 + 2.4, 90, center=True)
         b.add(c, cx + 4.6, jy1 + 2.4, 90, center=True)
 
-    # ESP32-S3-MINI-1: antenna (footprint -y) to the left edge; module body flush with the edge, its keep-out
-    # rule area hangs off the board (no copper under the antenna on any layer)
-    fp = b.add('U1', 0, 0, 90)
-    body_left = 9.8                       # footprint: module top edge at y = -9.8 mm
-    fp.SetPosition(b.P(body_left + 0.3, 40.0))
-    b.overhang_ok.add('U1')
-    b.body['U1'] = (0.0, 40.0 - 8.0, body_left + 0.3 + 10.6, 40.0 + 8.0)   # module body, not its keep-out
-
     # hub socket: pin 1 at SOCKET_PIN1, pins along +x
     rot, _ = socket_rot(b, 'J12', back=False)
     fp = b.add('J12', 0, 0, rot)
@@ -184,14 +178,15 @@ def backplane():
     # host USB-C ESD + CC right behind J4
     hx0, _, hx1, hy1 = b.bx(b.FP['J4'])
     b.pack([r for r in G['host'] if r != 'J4'], hx0 - 1.5, hy1 + 0.6, hx1 + 1.5, hy1 + 7.0)
+    # ESD array: GND (pin 2) faces +x, the open side; at rot 0 it faced the CC resistors and got no fan-out via,
+    # leaving its pour fragment unconnected (rev 0.3 first route)
+    esd_host = next(r for r in G['host'] if r.startswith('U'))
+    b.FP[esd_host].SetOrientationDegrees(180)
 
     j1 = b.bx(b.FP['J1'])
     b.pack([r for r in G['p12'] if r not in ('J1', 'J2', 'J3')], 104.0, j1[3] + 1.0, 135.5, 28.0)
     buck(b)
     b.pack([r for r in G['reg'] if r not in BUCK], 107.8, 29.0, 135.5, L - 0.8)
-    # x > 5: the antenna keep-out (no tracks) covers the left 4.5 mm strip beside the module.
-    # x1 < HUB_AT[0]: BOOT and the rest stay reachable with the hub module fitted
-    b.pack([r for r in G['mcu'] if r not in ('U1', 'SW1')], 5.2, 17.5, HUB_AT[0] - 0.2, L - 0.8)
     # hub test pads + jumper beside the regulators, not under the module (outline x 29-89, y 22-60)
     b.pack([r for r in G['hub'] if r != 'J12'] + G['test'], HUB_AT[0] + HUB_W + 0.3, 45.0, 135.5, L - 0.8)
     # nothing you have to reach (button, test pad, jumper, connector) under the module
@@ -208,20 +203,22 @@ def backplane():
     b.text('HUB MODULE ABOVE (parts here < 8 mm tall)', hx + HUB_W / 2, hy + HUB_L - 1.5, pcbnew.Dwgs_User, 1.0)
     b.line(-5, -REAR_GAP, W + 10, -REAR_GAP, pcbnew.Dwgs_User)
     b.text('REAR WALL (inner face)', 40, -REAR_GAP - 1.2, pcbnew.Dwgs_User)
-    names = {'SW1': 'ESP EN', 'J1': '12V IN', 'J4': 'HOST', 'J2': '12V OUT', 'J3': '12V AUX'}
+    names = {'J1': '12V IN', 'J4': 'HOST', 'J2': '12V OUT', 'J3': '12V AUX'}
     for i in range(1, 7):
         names[f'J{4 + i}'] = f'USB{i}'
     for ref, s in names.items():
         x0, y0, x1, y1 = b.bx(b.FP[ref])
         if ref in ('J2', 'J3'):
             b.text(s, x0 - 2.0, (y0 + y1) / 2, pcbnew.F_SilkS, 0.9, rot=90)
-    b.text('BATTLE CONSOLE CARRIER rev0.2', 75, 52, pcbnew.B_SilkS, 1.5)
+    b.text('BATTLE CONSOLE CARRIER rev0.3', 75, 52, pcbnew.B_SilkS, 1.5)
     b.text('REAR EDGE ^', 75, 55, pcbnew.B_SilkS, 1.0)
 
     # GND pad of every passive and ESD array gets its own via before routing (port 1's ESD GND pin, between its
     # D+/D- pins, got boxed into a via-less pour fragment otherwise); the buck has its own
     esd = [r for r in G['ports'] + G['host'] if r.startswith('U')]
-    skipped = b.gnd_fanout([r for r in b.FP if (re.match(r'^(R|C|D|Y)\d', r) or r in esd) and r not in BUCK])
+    # USB-A GND pins too: rev 0.3's first route left USB1's pin 4 on a via-less F.Cu fragment
+    usb_a = [f'J{4 + n}' for n in range(1, 7)]
+    skipped = b.gnd_fanout([r for r in b.FP if (re.match(r'^(R|C|D|Y)\d', r) or r in esd + usb_a) and r not in BUCK])
     if skipped:
         print('GND fan-out: no clear spot for', ' '.join(skipped))
     b.outline()
@@ -230,7 +227,7 @@ def backplane():
     b.save()
 
     def mouth_x(ref):
-        keep = {'SW1': ('1', '2', '3'), 'J1': ('1', '2'), 'J4': ('A6', 'A7', 'B6', 'B7')}.get(ref, ('1', '2', '3', '4'))
+        keep = {'J1': ('1', '2'), 'J4': ('A6', 'A7', 'B6', 'B7')}.get(ref, ('1', '2', '3', '4'))
         xs = [MM(p.GetPosition().x) - ORIGIN[0] for p in b.FP[ref].Pads() if p.GetNumber() in keep]
         return sum(xs) / len(xs)
     mount = {'board_w': W, 'board_l': L, 'chassis_x0': CHASSIS_X0, 'rear_gap': REAR_GAP, 'holes': HOLES, 'hole_d': 3.2,

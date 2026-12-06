@@ -42,6 +42,13 @@ class Emitter:
                 self._n[prefix] = n
                 return f'{prefix}{n}'
 
+    def retire(self, *refs):
+        """Never auto-allocate these refs again (parts removed from a board): the refs after them keep their
+        numbers, so the PCB, REMAINING.md and pre-routed clusters stay valid."""
+        for r in refs:
+            pre = r.rstrip('0123456789')
+            self._n[pre] = max(self._n.get(pre, 0), int(r[len(pre):]))
+
     def part(self, ref, key, nets, purpose, section, value=None, dnp=False):
         if not ref:
             pre = ''.join(c for c in key.split('_')[0] if c.isalpha())

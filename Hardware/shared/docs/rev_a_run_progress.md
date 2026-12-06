@@ -34,3 +34,14 @@ _(written at the end of the run)_
 - `test_blocks.py`: new `rev_a()` case: render + pin coverage of every new block, contract pinouts on pod/hub/IMU-module test boards, the bus rules clean on good boards and firing on 6 broken copies (ADDR to +3V3, ADDR resistor to +3V3, CH straight to AIN, missing cap, two IMU_INT pull-downs, pull-up on the pod). Fixed `new_blocks()`, which still referenced the contracts archived in M0.
 - Results: `test_blocks.py` 5/5 MATCH; `checks.py` 0 errors / 0 warnings on carrier and hub_module.
 - Note for the GY-521 fallback: its onboard 4.7k I2C pull-ups sit in parallel with the hub's 2.2k (≈ 1.5k total, ≈ 2.2 mA sink): within I2C fast-mode's 3 mA.
+
+### M3. Console carrier without ESP (done)
+- **Pre-check:** the uncommitted `carrier.kicad_pcb` was generator output from the paused layout batch (written the same second as `carrier_mount.json`; its 39 segments were the buck pre-route), not hand work. Backed up to the session scratchpad, then regenerated. Your `solder_mask_to_copper_clearance: 0.005` in `carrier.kicad_pro` is kept (the generator only replaces net classes). `hub_module.kicad_pro` untouched.
+- `gen_carrier.py` rev 0.3: ESP32-S3-MINI-1, SW1 (EN gate), SW2/SW3, J11 expansion, 3 ESP LEDs, `ESP_3V3` jumper + TPs and the `mcu` section removed. Hub socket J12 pins 3/4 (ESP_DP/DN) open (`nc`, and `"unconnected"` in boards.json). New `Emitter.retire()` keeps every remaining ref unchanged (the buck pre-route and REMAINING.md name parts by ref).
+- `gen_carrier_pcb.py`: no MINI-1 placement or antenna overhang; the USB-A row starts at the old J5 x (11.39), so **every remaining cut-out sits at the same x as rev 0.2** and `carrier_mount.json` only loses SW1. Buck pre-route and hub keep-clear rule unchanged.
+- Two routing fixes on the way: host ESD U4 rotated 180° (its GND pin faced the CC resistors and got no fan-out via → loose pour fragment); USB-A GND pins added to the pre-route GND fan-out (USB1 pin 4 was on a via-less F.Cu fragment).
+- Result: ERC 0; DRC 0 errors, 0 unconnected, parity 0, 26 silkscreen warnings; `checks.py` 0/0; header mating OK (26 pads). Parts 95 → 76. Extended parts 9 → 8 (MINI-1 gone).
+- **USB skew is worse than rev 0.2** (each re-route differs): HOST 23.6 mm, P2 11.4 mm, others 4.5-9.2 mm. Tuning stays a KiCad item for you (REMAINING.md item 1).
+- Hub module not regenerated (unchanged by design: hub B port 4 just has nothing attached).
+- **User item:** rebuild `chassis/build_lower.py` to drop the switch cut-out (it reads `carrier_mount.json`). Not run here: your `measurements.md` has uncommitted edits and the chassis is outside this run.
+- `carrier/jlc/` exports still show rev 0.2: refreshed in M7. Schematic PDF re-exported.
