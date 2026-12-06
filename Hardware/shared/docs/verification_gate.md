@@ -31,7 +31,7 @@ python3 shared/pcb/hwlib/bom.py <board>.kicad_sch --audit
 
 `ss_v2` has 1 warning (GPIO1 is XTAL_32K_N), but it's never printed.
 
-**VERIFY tags:** one is left, the hub crystal CL (12 pF assumed; Yangxing X322524MSB4SI datasheet still missing).
+**VERIFY tags:** none left. The hub crystal CL turned out to be 20 pF, not the assumed 12 pF; the load caps are now 33 pF (2026-12-05).
 
 ## Review checklist
 

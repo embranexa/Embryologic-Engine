@@ -100,6 +100,44 @@ def socket_rot(b, ref, back):
 
 
 # ---------------------------------------------------------------- backplane
+BUCK = ['U2', 'L1', 'C5', 'C6', 'C7', 'C8', 'R8', 'R9', 'R10', 'R11', 'C9', 'C10', 'C11', 'C12']
+
+
+def buck(b, x=102.0, y=35.0):
+    """TPS565208 buck placed and its power loop pre-routed (datasheet section 10.2): input caps on VIN/GND, SW pad
+    0.8 mm from the inductor, BST cap straight across, FB/EN dividers on pins 4/5, output caps on the inductor's
+    VOUT end. SOT-23-6 rot 0: pins 1 GND, 2 SW, 3 VIN on the left, 4 FB, 5 EN, 6 BST on the right.
+    The locked tracks keep the router from stretching the loop; it only joins them to the rest."""
+    b.add('U2', x, y, 0, center=True)
+    b.add('L1', x - 6.8, y, 180, center=True)          # pad 1 (SW) faces pin 2
+    b.add('C7', x - 0.4, y + 2.7, 0, center=True)      # 100 nF right under VIN
+    b.add('C5', x - 0.1, y + 4.9, 0, center=True)      # 10 uF bulk
+    b.add('C6', x - 0.1, y + 7.6, 0, center=True)
+    b.add('C8', x + 0.6, y - 3.2, 180, center=True)    # BST: pad 1 by pin 6, pad 2 to SW
+    b.add('R11', x + 4.0, y - 2.4, 0, center=True)     # EN -> GND
+    b.add('R10', x + 4.0, y - 0.7, 180, center=True)   # VIN -> EN, EN end by pin 5
+    b.add('R8', x + 4.0, y + 1.0, 180, center=True)    # VOUT -> FB, FB end by pin 4
+    b.add('R9', x + 4.0, y + 2.7, 0, center=True)      # FB -> GND
+    for ref, dx in (('C9', -13.6), ('C10', -10.9), ('C11', -7.75), ('C12', -4.15)):
+        b.add(ref, x + dx, y + 6.15, 270, center=True)  # VOUT pad up, toward L1 pad 2
+    b.wire([('U2', '2'), ('L1', '1')], 0.8)                                       # SW
+    b.wire([('U2', '3'), ('C7', '1'), ('C5', '1'), ('C6', '1')], 0.6)             # VIN spine
+    b.wire([('U2', '6'), ('C8', '1')], 0.4)                                       # BST
+    c8 = b.pad_pt('C8', '2'); l1 = b.pad_pt('L1', '1')
+    b.wire([('C8', '2'), (l1[0] + 1.1, c8[1]), (l1[0] + 1.1, l1[1] - 1.4)], 0.4)  # BST cap -> SW
+    g = b.pad_pt('U2', '1')
+    b.via(g[0] - 0.25, g[1] - 1.1)
+    b.wire([('U2', '1'), (g[0] - 0.25, g[1] - 1.1)], 0.4)                         # GND pin straight to the planes
+    for ref in ('C7', 'C5', 'C6'):
+        px, py = b.pad_pt(ref, '2')
+        b.via(px + 1.1, py)
+        b.wire([(ref, '2'), (px + 1.1, py)], 0.6)
+    vo = [b.pad_pt(r, '1') for r in ('C9', 'C10', 'C11', 'C12')]
+    lx, _ = b.pad_pt('L1', '2')
+    b.wire([('L1', '2'), (lx, vo[0][1])], 0.8)
+    b.wire([('C9', '1'), ('C12', '1')], 0.8)                                      # VOUT bus through all four
+
+
 def backplane():
     sch, pcb = os.path.join(HERE, 'carrier.kicad_sch'), os.path.join(HERE, 'carrier.kicad_pcb')
     G = groups(gen_carrier.backplane(write=False))
@@ -149,10 +187,17 @@ def backplane():
 
     j1 = b.bx(b.FP['J1'])
     b.pack([r for r in G['p12'] if r not in ('J1', 'J2', 'J3')], 104.0, j1[3] + 1.0, 135.5, 28.0)
-    b.pack(G['reg'], 88.5, 29.0, 135.5, L - 0.8)
-    # x > 5: the antenna keep-out (no tracks) covers the left 4.5 mm strip beside the module
-    b.pack([r for r in G['mcu'] if r not in ('U1', 'SW1')], 5.2, 17.5, 30.5, L - 0.8)
-    b.pack([r for r in G['hub'] if r != 'J12'] + G['test'], 31.0, 33.0, 87.0, L - 0.8)
+    buck(b)
+    b.pack([r for r in G['reg'] if r not in BUCK], 107.8, 29.0, 135.5, L - 0.8)
+    # x > 5: the antenna keep-out (no tracks) covers the left 4.5 mm strip beside the module.
+    # x1 < HUB_AT[0]: BOOT and the rest stay reachable with the hub module fitted
+    b.pack([r for r in G['mcu'] if r not in ('U1', 'SW1')], 5.2, 17.5, HUB_AT[0] - 0.2, L - 0.8)
+    # hub test pads + jumper beside the regulators, not under the module (outline x 29-89, y 22-60)
+    b.pack([r for r in G['hub'] if r != 'J12'] + G['test'], HUB_AT[0] + HUB_W + 0.3, 45.0, 135.5, L - 0.8)
+    # nothing you have to reach (button, test pad, jumper, connector) under the module
+    under = [r for r, fp in b.FP.items() if re.match(r'^(SW|TP|JP|J)\d', r) and r != 'J12' and
+             (lambda x0, y0, x1, y1: x0 < HUB_AT[0] + HUB_W and x1 > HUB_AT[0] and y0 < HUB_AT[1] + HUB_L and y1 > HUB_AT[1])(*b.bx(fp))]
+    assert not under, f'under the hub module: {under}'
     b.check_placed()
 
     # hub module outline (reference only) + labels
@@ -173,6 +218,12 @@ def backplane():
     b.text('BATTLE CONSOLE CARRIER rev0.2', 75, 52, pcbnew.B_SilkS, 1.5)
     b.text('REAR EDGE ^', 75, 55, pcbnew.B_SilkS, 1.0)
 
+    # GND pad of every passive and ESD array gets its own via before routing (port 1's ESD GND pin, between its
+    # D+/D- pins, got boxed into a via-less pour fragment otherwise); the buck has its own
+    esd = [r for r in G['ports'] + G['host'] if r.startswith('U')]
+    skipped = b.gnd_fanout([r for r in b.FP if (re.match(r'^(R|C|D|Y)\d', r) or r in esd) and r not in BUCK])
+    if skipped:
+        print('GND fan-out: no clear spot for', ' '.join(skipped))
     b.outline()
     b.gnd_pours()
     b.zone([(16, 15.5), (rear_end - 18, 15.5), (rear_end - 18, 24.5), (16, 24.5)], pcbnew.In2_Cu, '+5V', 'P5V_PORTS', 1)
@@ -210,16 +261,18 @@ def hub():
     fp.SetPosition(b.P(tx + (MM(fp.GetPosition().x) - ORIGIN[0] - px), ty + (MM(fp.GetPosition().y) - ORIGIN[1] - py)))
     # hub B (P1-P3 + ESP) over the pin-1 end, hub A (HOST, P4-P6) over the far end; parts on the top side
     # rot 270: downstream pins (QFN side 1) face the header; upstream + crystal pins (side 4) face +x
-    b.add('U2', 15.0, 19.0, 270, center=True)
-    b.add('U1', 44.0, 19.0, 270, center=True)
-    b.add('Y2', 24.5, 22.0, 0, center=True)
-    b.add('Y1', 53.5, 22.0, 0, center=True)
+    placed = hub_cluster(b, G['hubB'], 'B', 'U2', 'Y2', 15.0, 19.0) + hub_cluster(b, G['hubA'], 'A', 'U1', 'Y1', 44.0, 19.0)
     b.pack([r for r in G['hdr'] if r != 'J1'], 41.0, 0.8, HUB_W - 0.8, 10.0, gap=1.0)
-    b.pack([r for r in G['hubB'] if r not in ('U2', 'Y2')], 0.8, 25.5, 29.0, HUB_L - 0.8, gap=1.0)
-    b.pack([r for r in G['hubA'] if r not in ('U1', 'Y1')], 30.0, 25.5, HUB_W - 0.8, HUB_L - 0.8, gap=1.0)
+    b.pack([r for r in G['hubB'] if r not in placed], 0.8, 25.5, 29.0, HUB_L - 0.8, gap=1.0)
+    b.pack([r for r in G['hubA'] if r not in placed], 30.0, 25.5, HUB_W - 0.8, HUB_L - 0.8, gap=1.0)
     for ref in ('U1', 'U2'):
         b.via_grid(ref, '37')
         b.tie(ref, '11', '37')           # TEST -> exposed pad (GND)
+    # every passive / crystal GND pad gets its own via before routing: the strap rows got boxed into via-less
+    # pour fragments otherwise
+    skipped = b.gnd_fanout([r for r in b.FP if re.match(r'^(R|C|Y)\d', r)])
+    if skipped:
+        print('GND fan-out: no clear spot for', ' '.join(skipped))
     b.text('HUB MODULE rev0.2', HUB_W / 2, HUB_L - 1.2, pcbnew.F_SilkS, 1.0)
     b.text('HEADER ON THIS SIDE', HUB_W / 2, HUB_L - 1.2, pcbnew.B_SilkS, 1.0)
     b.outline()
@@ -227,6 +280,36 @@ def hub():
     b.save()
     # mating proof: every module header pad sits on the matching backplane socket pad (top view, backplane frame)
     return pcb, d_mod
+
+
+def hub_cluster(b, refs, k, u, y, cx, cy):
+    """USB2514B (QFN-36 rot 270) with its crystal, filter caps and decoupling placed around it; returns the refs
+    placed. Pin sides at rot 270: 1-9 top (downstream USB, to the header), 10-18 left, 19-27 bottom, 28-36 right
+    (HOST/HUBB pair, XO 32, XI 33, PLLF 34, RBIAS 35). VDD33 pins 5, 10, 15, 23, 29, 36 (27 too on hub B):
+    the four 100 nF go on the corners: pin 36, pin 29, pins 15 + 23, pin 10; pin 5 (between the downstream pairs)
+    shares the top ones.
+    Crystal at rot 270 puts XI (pad 1) and XO (pad 3) within 5 mm of pins 33/32, above the upstream pair's
+    escape at y + 0.5..1.0."""
+    def on(tail, pre):
+        return [r for r in refs if r.startswith(pre) and any(b.pinnet.get((r, p), '').endswith(tail) for p in ('1', '2'))]
+    vdd = sorted((r for r in on('+3V3', 'C') if b.comps[r]['value'] == '100nF'), key=lambda r: int(r[1:]))
+    bulk = [r for r in on('+3V3', 'C') if b.comps[r]['value'] != '100nF']
+    assert len(vdd) == 4 and len(bulk) == 1, (u, vdd, bulk)
+    spots = [(y, 7.0, -1.65, 270),
+             (on('XI_' + k, 'C')[0], 10.5, -3.0, 0),
+             (on('XO_' + k, 'C')[0], 10.5, -0.4, 0),
+             (on('PLLF_' + k, 'C')[0], 9.0, -5.4, 180),
+             (on('RBIAS_' + k, 'R')[0], 9.0, -7.1, 180),
+             (on('CRF_' + k, 'C')[0], -5.4, 0.0, 180),
+             (vdd[0], 5.15, -4.6, 0),        # pin 36, top-right corner
+             (vdd[1], 5.15, 3.6, 0),         # pin 29, bottom-right corner
+             (vdd[2], -5.15, 3.6, 180),      # pins 15 + 23, bottom-left corner (straight below walls in pins 22/24/25)
+             (vdd[3], -5.15, -3.4, 180),     # pin 10, top-left corner
+             (bulk[0], -8.6, -3.4, 180)]
+    b.add(u, cx, cy, 270, center=True)
+    for ref, dx, dy, rot in spots:
+        b.add(ref, cx + dx, cy + dy, rot, center=True)
+    return [u] + [s[0] for s in spots]
 
 
 def mating_check(d_mod):
@@ -242,15 +325,20 @@ def mating_check(d_mod):
 
 
 if __name__ == '__main__':
-    pcb_b, rear_end = backplane()
-    print(f'backplane placed, rear row ends at x={rear_end:.1f} (limit {SLOT_X})')
-    pcb_h, d = hub()
-    bad = mating_check(d)
+    # optional board names (backplane, hub) regenerate just those; default both
+    want = [a for a in sys.argv[1:] if not a.startswith('--')] or ['backplane', 'hub']
+    pcb_b, pcb_h = os.path.join(HERE, 'carrier.kicad_pcb'), os.path.join(HUB_DIR, 'hub_module.kicad_pcb')
+    if 'backplane' in want:
+        pcb_b, rear_end = backplane()
+        print(f'backplane placed, rear row ends at x={rear_end:.1f} (limit {SLOT_X})')
+    if 'hub' in want:
+        pcb_h, _ = hub()
+    bad = mating_check(None)
     print('hub module placed; header mating:', 'OK, 26 pads aligned' if not bad else f'MISALIGNED {bad}')
     if bad:
         sys.exit(1)
     if '--no-route' not in sys.argv:
-        for p in (pcb_h, pcb_b):
+        for p in [x for x, n in ((pcb_h, 'hub'), (pcb_b, 'backplane')) if n in want]:
             print(os.path.basename(p), 'routing...')
             print(route(p, passes=int(os.environ.get('PASSES', '40'))))
             print(post_route(p))

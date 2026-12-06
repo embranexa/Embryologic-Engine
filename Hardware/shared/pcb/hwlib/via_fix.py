@@ -10,7 +10,8 @@ would throw the work away. New generator runs don't need it: route() keeps vias 
 3. post_route() as for a generated board.
 4. Duplicate segments from the SES re-import are removed (a segment lying on a same-net, same-layer, at least as
    wide segment); they read as dangling tracks and inflate USB lengths.
-5. A GND via is added to any F.Cu GND pour fragment left without one.
+5. A GND via is added to any F.Cu GND pour fragment left without one; an SMD GND pad whose fragment has no room
+   for one gets a via just outside it and a short track (fanout_pads).
 New hole-to-hole warnings from router GND vias are not fixed here: check the DRC summary it prints.
 Close the board in KiCad first.
 """
@@ -130,6 +131,74 @@ def stitch_fragments(pcb):
     return added
 
 
+def fanout_pads(pcb, reach=2.5, width=0.25):
+    """SMD GND pads whose pour fragment has no via (boxed in by tracks, too small for one inside): a via at the
+    nearest clear spot within reach mm, joined by a straight or L-shaped track that clears every other net."""
+    b = pcbnew.LoadBoard(pcb)
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    gnd = b.FindNet('GND')
+    g = gnd.GetNetCode()
+    clr = b.GetDesignSettings().m_MinClearance
+    pads = [p for f in b.GetFootprints() for p in f.Pads()]
+    layers = [l for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu) if b.IsLayerEnabled(l)]
+    tht = [p.GetPosition() for p in pads if p.GetNetCode() == g and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
+    orphans = []
+    for z in b.Zones():
+        if z.GetNetCode() != g or not z.IsOnLayer(pcbnew.F_Cu):
+            continue
+        fp = z.GetFilledPolysList(pcbnew.F_Cu)
+        vias = [t.GetPosition() for t in b.GetTracks() if t.GetClass() == 'PCB_VIA' and t.GetNetCode() == g]
+        for i in range(fp.OutlineCount()):
+            o = fp.Outline(i)
+            if not any(o.PointInside(v) for v in vias + tht):
+                orphans += [p for p in pads if p.GetNetCode() == g and p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD
+                            and p.IsOnLayer(pcbnew.F_Cu) and o.PointInside(p.GetPosition())]
+    done, failed = [], []
+    for pad in orphans:
+        c = pad.GetPosition()
+        cands = sorted(((dx, dy) for dx in range(-int(reach * 10), int(reach * 10) + 1)
+                        for dy in range(-int(reach * 10), int(reach * 10) + 1)
+                        if 0.5 <= (dx * dx + dy * dy) ** 0.5 / 10 <= reach), key=lambda d: d[0] ** 2 + d[1] ** 2)
+        ok = False
+        for dx, dy in cands:
+            pt = pcbnew.VECTOR2I(c.x + mm(dx / 10), c.y + mm(dy / 10))
+            v = pcbnew.PCB_VIA(b)
+            v.SetPosition(pt); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3)); v.SetNet(gnd)
+            if _blocked(b, v, pt, layers, pads, gnd, clr):
+                continue
+            for path in ([c, pt], [c, pcbnew.VECTOR2I(pt.x, c.y), pt], [c, pcbnew.VECTOR2I(c.x, pt.y), pt]):
+                segs = []
+                for p0, p1 in zip(path, path[1:]):
+                    if p0 == p1:
+                        continue
+                    t = pcbnew.PCB_TRACK(b)
+                    t.SetStart(p0); t.SetEnd(p1); t.SetWidth(mm(width)); t.SetLayer(pcbnew.F_Cu); t.SetNet(gnd)
+                    segs.append(t)
+                if not any(_track_hits(b, t, pads, g, clr) for t in segs):
+                    b.Add(v)
+                    for t in segs:
+                        b.Add(t)
+                    ok = True
+                    break
+            if ok:
+                break
+        (done if ok else failed).append(f'{pad.GetParentFootprint().GetReference()}.{pad.GetNumber()}')
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    pcbnew.SaveBoard(pcb, b)
+    return done, failed
+
+
+def _track_hits(b, t, pads, g, clr):
+    ts = t.GetEffectiveShape(pcbnew.F_Cu)
+    for o in list(b.GetTracks()) + pads:
+        if o.GetNetCode() == g or not o.IsOnLayer(pcbnew.F_Cu):
+            continue
+        need = max(clr, o.GetOwnClearance(pcbnew.F_Cu), t.GetOwnClearance(pcbnew.F_Cu)) + mm(0.01)
+        if o.GetEffectiveShape(pcbnew.F_Cu).Collide(ts, need):
+            return True
+    return False
+
+
 def _blocked(b, v, pt, layers, pads, gnd, clr):
     for l in layers:
         vs = v.GetEffectiveShape(l)
@@ -137,10 +206,11 @@ def _blocked(b, v, pt, layers, pads, gnd, clr):
             if not o.IsOnLayer(l):
                 continue
             same = o.GetNetCode() == gnd.GetNetCode()
+            need = max(clr, o.GetOwnClearance(l), v.GetOwnClearance(l)) + mm(0.01)
             if o.GetClass() == 'PAD' and o.GetAttribute() == pcbnew.PAD_ATTRIB_SMD:
-                if o.GetEffectiveShape(l).Collide(vs, mm(pcbgen.VIA_PAD_GAP) if same else max(clr, o.GetOwnClearance(l))):
+                if o.GetEffectiveShape(l).Collide(vs, mm(pcbgen.VIA_PAD_GAP) if same else need):
                     return True
-            elif not same and o.GetEffectiveShape(l).Collide(vs, max(clr, o.GetOwnClearance(l))):
+            elif not same and o.GetEffectiveShape(l).Collide(vs, need):
                 return True
             elif o.GetClass() == 'PCB_VIA' and (o.GetPosition() - pt).EuclideanNorm() < mm(0.85):
                 return True
@@ -158,6 +228,7 @@ def main(pcb):
     print(pcbgen.post_route(pcb))
     print('duplicate segments removed:', dedupe(pcb))
     print('GND vias added to orphan pour fragments:', stitch_fragments(pcb))
+    print('GND pads fanned out (joined, no room):', *fanout_pads(pcb))
     b = pcbnew.LoadBoard(pcb)
     print('vias still too close:', len(close_vias(b)))
     print(pcbgen.drc_summary(pcbgen.drc(pcb)))

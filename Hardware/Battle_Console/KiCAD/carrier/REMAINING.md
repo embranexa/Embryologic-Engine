@@ -49,7 +49,7 @@ Close KiCad before re-running any generator. Don't re-run `tools/gen_carrier_pcb
 
 ## Still open (not layout)
 
-- Crystal CL = 12 pF unverified (Yangxing X322524MSB4SI datasheet).
+- ~~Crystal CL unverified~~: it is 20 pF (LCSC C15643), so the load caps went from 18 pF to 33 pF (2026-12-05).
 - `SW_PCM12` still has `replace` status (MSK12C02 has no footprint yet).
 - JLC rotations: `hwlib/jlc.py` flags PowerDI3333-8, ESP32-S2-MINI-1, SRP7028A, XKB U231, HRO USB-C and the 3225 crystal as unchecked. Check them in JLC's assembly preview.
 - Chassis fit (`chassis/build_lower.py`) needs `build123d`. The Battle Console `.venv` is broken (roadmap, off the critical path). `carrier_mount.json` now also records the hub module footprint and stack height.

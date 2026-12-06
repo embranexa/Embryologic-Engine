@@ -31,7 +31,7 @@ from build123d import Box, Color, Compound, Cylinder, Pos, Rot, export_step, exp
 HERE = Path(__file__).parent
 OUT = HERE / "out"
 MOUNT_JSON = HERE.parent / "KiCAD" / "carrier" / "carrier_mount.json"   # written by gen_carrier_pcb.py
-sys.path.insert(0, str(HERE.parent / "level1"))
+sys.path.insert(0, str(HERE.parent / "legacy" / "level1"))
 from preview import render_views  # noqa: E402
 
 
@@ -39,10 +39,10 @@ from preview import render_views  # noqa: E402
 @dataclass
 class P:
     # polycarbonate
-    T: float = 2.5                       # sheet thickness (3/32")
+    T: float = 2.36                      # sheet thickness (measured 2.36 mm stock)
     W: float = 360.0                     # outer width (X)
     D: float = 230.0                     # outer depth (Y)
-    H_IN: float = 20.0                   # inside height above the base plate (manual: 15-20 mm)
+    H_IN: float = 25.0                   # inside height above the base plate (raised 2026-12-05: hub stack 18.7 mm)
     # fasteners
     CLEAR_M3: float = 3.4                # drill in the PC for M3 (manual: 3.2-3.5)
     INSERT_D: float = 4.0                # heat-set pocket diameter (manual: 4.0 mm)
@@ -365,7 +365,7 @@ def report(p: P):
     else:
         row(None, "rear-wall cut-outs", "carrier_mount.json not found - run gen_carrier_pcb.py")
     # wall height vs parts
-    row(p.BLOCK <= p.H_IN + 1e-6, "corner block height", f"{p.BLOCK:.0f} mm block in a {p.H_IN:.0f} mm wall (flush top)")
+    row(p.BLOCK <= p.H_IN + 1e-6, "corner block height", f"{p.BLOCK:.0f} mm block in a {p.H_IN:.0f} mm wall (" + ("flush top" if abs(p.BLOCK - p.H_IN) < 0.1 else f"top {p.H_IN - p.BLOCK:.0f} mm below the rim") + ")")
     row(p.KB[2] <= p.H_IN, "keyboard below the rim", f"keys {p.KB[2]:.0f} mm vs walls {p.H_IN:.0f} mm (placeholder keyboard)")
     # bay split
     rear_bay = p.IN_D - p.FRONT_BAY

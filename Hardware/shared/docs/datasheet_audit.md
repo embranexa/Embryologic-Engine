@@ -45,8 +45,8 @@ Checked against USB251xB/xBi DS00001692E.
 | Item | Value | Verdict | Basis |
 |---|---|---|---|
 | Crystal bias | none | **CHANGED** (was 1M) | Internal 1M (§7.1) |
-| Crystal load caps | 18 pF | OK | C = 2·CL − Cs (Fig. 7-2), Note 7-2 |
-| Crystal CL | 12 pF assumed | **OPEN** | Yangxing X322524MSB4SI datasheet still missing |
+| Crystal load caps | 33 pF | **CHANGED** 2026-12-05 (was 18 pF for an assumed 12 pF CL) | C = 2·CL − Cs = 2·20 − ~6 pF (Fig. 7-2), Note 7-2 |
+| Crystal CL | 20 pF | OK (2026-12-05) | LCSC C15643 listing: 24 MHz, 20 pF, ±10 ppm, ±20 ppm; the whole YXC "MSB4SI" family is 20 pF (MOB4SI = 12 pF, MMB4SI = 10 pF). PDF behind LCSC's download gate |
 | CRFILT, PLLFILT | 100 nF | **CHANGED** (was 1 µF) | "up to 0.1 µF low-ESR" (Table 3-2) |
 | RBIAS | 12.0k 1 % | OK | Table 3-2 |
 | CFG_SEL0/1, NON_REM0/1 | 4 × 47k to GND, discrete | **CHANGED** (was 10k array) | 47–100k on LED-shared strap pins (Table 3-3). Discrete basic parts instead of the extended 47k array |
@@ -116,6 +116,6 @@ ESP32-S3-MINI-1 datasheet v1.7 Table 3-1 + ESP32-S3 Hardware Design Guidelines: 
 
 ## Still OPEN
 
-- Crystal CL (Yangxing X322524MSB4SI datasheet).
+- ~~Crystal CL~~: 20 pF, load caps changed to 33 pF (2026-12-05).
 - FPC footprint orientation check in KiCad (section A-A).
 - Rotation offsets in `jlc.py`: community values, verify every part in JLC's assembly preview.

@@ -105,9 +105,29 @@ def place_frontend(b, G):
     b.edge('J2', 'right', FE_L / 2)     # insole tail enters from the module's right edge
     u = next(r for r in G['fe'] if r.startswith('U') and b.comps[r]['value'] == 'CD74HC4067')
     b.add(u, 25.0, 19.5, 90, center=True)  # >= 2 mm from the hand-soldered header pins
+    # MUX_COM is the high-impedance analog node (mux common, switched pull-downs, buffer input, test pad): all of it
+    # beside U1 pin 1 (bottom-left at rot 90) and pre-wired, ~12 mm instead of wherever packing put it
+    on = lambda r, pin: b.pinnet.get((r, pin), '').endswith('MUX_COM')
+    pds = sorted((r for r in G['fe'] if r.startswith('R') and on(r, '1')), key=lambda r: int(r[1:]))
+    buf = next(r for r in G['fe'] if b.comps[r]['value'] == 'MCP6001')
+    tp = next(r for g in G.values() for r in g if r.startswith('TP') and on(r, '1'))
+    assert len(pds) == 3 and on(buf, '3'), (pds, buf)
+    b.add(buf, 18.0, 23.5, 180, center=True)   # pin 3 (+IN) top-right, toward U1 pin 1
+    for i, r in enumerate(pds):
+        b.add(r, 9.9 + 2.3 * i, 19.99, 90, center=True)   # MUX_COM pad at the bottom, PD_x pad up toward the header
+    b.add(tp, 17.9, 19.6, center=True)
+    dec = sorted((r for r in G['fe'] if r.startswith('C') and b.comps[r]['value'] == '100nF' and
+                  b.pinnet.get((r, '1')) == '+3V3'), key=lambda r: int(r[1:]))
+    assert len(dec) == 2, dec
+    b.add(dec[0], 18.9, 15.6, 180, center=True)    # U1 VCC (pin 24, top-left)
+    b.add(dec[1], 14.2, 24.6, 180, center=True)    # U2 VDD (pin 5, bottom-left at rot 180)
+    bus = b.pad_pt(pds[0], '1')[1]
+    p3, p1 = b.pad_pt(buf, '3'), b.pad_pt(u, '1')
+    b.wire([(pds[0], '1'), (pds[-1], '1'), (p3[0], bus), (buf, '3'), (p1[0], p3[1]), (u, '1')], 0.25)
+    b.wire([(tp, '1'), (b.pad_pt(tp, '1')[0], bus)], 0.25)
     b.text('FRONT END rev A', 10, 1.2, pcbnew.F_SilkS, 0.8)
     b.text('INSOLE CONTACTS: CHECK SIDE', FE_W - 14, 1.2, pcbnew.F_SilkS, 0.7)
-    b.pack([r for r in G['fe'] if r not in ('J2', u)] + [r for r in G['hdr'] if r != 'J1'], 0.8, 2.2, 27.0, FE_L - 0.8)
+    b.pack([r for r in G['fe'] + G['hdr'] if r not in b.FP], 0.8, 2.2, 27.0, FE_L - 0.8)
 
 
 def loopback():

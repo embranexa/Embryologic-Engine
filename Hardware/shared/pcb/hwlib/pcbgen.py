@@ -317,6 +317,95 @@ class Board:
                 v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLocked(True)
                 self.b.Add(v)
 
+    def pad_pt(self, ref, num):
+        """Board-frame (x, y) mm of a pad's centre."""
+        p = next(p for p in self.FP[ref].Pads() if p.GetNumber() == num)
+        return MM(p.GetPosition().x) - ORIGIN[0], MM(p.GetPosition().y) - ORIGIN[1]
+
+    def wire(self, pts, width, layer=pcbnew.F_Cu):
+        """Locked track through pts, laid before autorouting so the router can't stretch a loop that must stay
+        tight (switching-regulator power loop). A point is (x, y) mm or (ref, pad); the net is the first pad's."""
+        xy = [self.pad_pt(*p) if isinstance(p[0], str) else p for p in pts]
+        net = next(next(q for q in self.FP[p[0]].Pads() if q.GetNumber() == p[1]).GetNet()
+                   for p in pts if isinstance(p[0], str))
+        for (x1, y1), (x2, y2) in zip(xy, xy[1:]):
+            t = pcbnew.PCB_TRACK(self.b)
+            t.SetStart(self.P(x1, y1)); t.SetEnd(self.P(x2, y2)); t.SetWidth(mm(width))
+            t.SetNet(net); t.SetLayer(layer); t.SetLocked(True)
+            self.b.Add(t)
+
+    def via(self, x, y, net='GND'):
+        """Locked through via at (x, y) mm."""
+        v = pcbnew.PCB_VIA(self.b)
+        v.SetPosition(self.P(x, y)); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3)); v.SetNet(self.nets[net])
+        v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLocked(True)
+        self.b.Add(v)
+
+    def gnd_fanout(self, refs, net='GND', width=0.3):
+        """Before routing: a locked via + stub beside the GND pad of each small SMD part in refs, so the router
+        can't box the pad into a pour fragment with no way to the planes (dense strap/decoupling rows).
+        Tries outward along the part's axis first, then sideways; skips a pad with no clear spot."""
+        pads = [p for f in self.FP.values() for p in f.Pads()]
+        vias = [t.GetPosition() for t in self.b.GetTracks() if t.GetClass() == 'PCB_VIA']
+        skipped = []
+        for ref in refs:
+            fp = self.FP[ref]
+            if fp.IsFlipped():
+                continue
+            for pad in fp.Pads():
+                if pad.GetNetname() != net or pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+                    continue
+                c, fc = pad.GetPosition(), fp.GetPosition()
+                ax = c - fc
+                n = ax.EuclideanNorm() or 1
+                ux, uy = ax.x / n, ax.y / n
+                half = max(pad.GetSize().x, pad.GetSize().y) / 2
+                done = False
+                for d in (half + mm(0.75), half + mm(1.0), half + mm(1.3)):
+                    for vx, vy in ((ux, uy), (-uy, ux), (uy, -ux)):
+                        pt = pcbnew.VECTOR2I(int(c.x + vx * d), int(c.y + vy * d))
+                        t = pcbnew.PCB_TRACK(self.b)
+                        t.SetStart(c); t.SetEnd(pt); t.SetWidth(mm(width)); t.SetNet(self.nets[net])
+                        t.SetLayer(pcbnew.F_Cu); t.SetLocked(True)
+                        ts = t.GetEffectiveShape(pcbnew.F_Cu)
+                        if self._via_ok(pt, pads, vias, pad) and not any(
+                                p.GetNetCode() != pad.GetNetCode() and p.IsOnLayer(pcbnew.F_Cu)
+                                and p.GetEffectiveShape(pcbnew.F_Cu).Collide(ts, mm(0.2)) for p in pads):
+                            self.b.Add(self._mkvia(pt, net))
+                            self.b.Add(t)
+                            vias.append(pt)
+                            done = True
+                            break
+                    if done:
+                        break
+                if not done:
+                    skipped.append(f'{ref}.{pad.GetNumber()}')
+        return skipped
+
+    def _mkvia(self, pt, net):
+        v = pcbnew.PCB_VIA(self.b)
+        v.SetPosition(pt); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3)); v.SetNet(self.nets[net])
+        v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLocked(True)
+        return v
+
+    def _via_ok(self, pt, pads, vias, own):
+        x, y = MM(pt.x) - ORIGIN[0], MM(pt.y) - ORIGIN[1]
+        if not (0.8 < x < self.w - 0.8 and 0.8 < y < self.l - 0.8):
+            return False
+        v = self._mkvia(pt, 'GND')
+        vs = v.GetEffectiveShape(pcbnew.F_Cu)
+        for p in pads:
+            same = p.GetNetCode() == own.GetNetCode()
+            if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                if (p.GetPosition() - pt).EuclideanNorm() < p.GetDrillSizeX() / 2 + mm(0.15 + 0.25 + 0.3):
+                    return False
+                continue
+            gap = VIA_PAD_GAP if same else 0.25
+            for l in (pcbnew.F_Cu, pcbnew.B_Cu):
+                if p.IsOnLayer(l) and p.GetEffectiveShape(l).Collide(vs, mm(gap)):
+                    return False
+        return all((q - pt).EuclideanNorm() >= mm(0.85) for q in vias)
+
     def mouth_rot(self, ref):
         """Rotation that points a connector's mouth at -y: mouth = the courtyard side away from its signal pads."""
         fp = self.load_fp(ref)

@@ -323,9 +323,9 @@ def usb_hub_usb2514b(e, sec, tag, up, dn, vbus_det, reset='HUB_RESET_N', reset_r
     e.part(None, 'U_USB2514B', nets, f'USB hub {s} (Multi-TT, 4 downstream). Copy the Microchip EVB layout: '
                                      'decoupling at each VDD pin, crystal within 5 mm', sec)
     e.part(None, 'Y_24MHz_3225', {'1': f'XI_{s}', '3': f'XO_{s}', '2': 'GND', '4': 'GND'},
-           'Hub clock: 24 MHz, 12 pF load (VERIFY CL against the Yangxing datasheet)', sec)
-    e.C(None, '18pF', f'XI_{s}', 'GND', 'Crystal load: C = 2 x CL - Cstray ~ 16-18 pF (Fig. 7-2, Note 7-2)', sec)
-    e.C(None, '18pF', f'XO_{s}', 'GND', 'Crystal load', sec)
+           'Hub clock: 24 MHz, CL 20 pF (X322524MSB4SI, LCSC C15643 listing; checked 2026-12-05)', sec)
+    e.C(None, '33pF', f'XI_{s}', 'GND', 'Crystal load: C = 2 x CL - Cstray = 2 x 20 - ~6 pF ~ 33 pF (Fig. 7-2, Note 7-2)', sec)
+    e.C(None, '33pF', f'XO_{s}', 'GND', 'Crystal load', sec)
     e.R(None, '12k 1%', f'RBIAS_{s}', 'GND', 'USB PHY bias reference: 12.0k 1% (Table 3-2)', sec)
     e.C(None, '100nF', f'CRF_{s}', 'GND', 'Core regulator filter, <= 0.1 uF low ESR (Table 3-2)', sec)
     e.C(None, '100nF', f'PLLF_{s}', 'GND', 'PLL regulator filter, <= 0.1 uF low ESR (Table 3-2)', sec)

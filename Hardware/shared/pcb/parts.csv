@@ -15,7 +15,8 @@ R_12k_1pct_0603,R,Device:R,12k 1%,Resistor_SMD:R_0603_1608Metric,0603WAF1202T5E,
 R_56k_1pct_0603,R,Device:R,56k 1%,Resistor_SMD:R_0603_1608Metric,0603WAF5602T5E,UNI-ROYAL,C23206,basic,875856 @2026-10-15,approved,,carrier,,"Same 1% part family as the plain values: generator can drop the "" 1%"" suffix and share one feeder",smt
 RN_10k_4x0603,RN,Device:R_Pack04,10k,Resistor_SMD:R_Array_Convex_4x0603,4D03WGJ0103T5E,UNI-ROYAL,C29718,basic,1981991 @2026-10-15,approved,,carrier,,,smt
 RN_47k_4x0603,RN,Device:R_Pack04,47k,Resistor_SMD:R_Array_Convex_4x0603,4D03WGJ0473T5E,UNI-ROYAL,C12027,extended,30678 @2026-10-15,candidate,,hub,RN_10k_4x0603,Superseded 2026-12-05: hub straps use four discrete R_47k_0603 (JLC basic) to avoid the extended fee,smt
-C_18pF_0603,C,Device:C,18pF,Capacitor_SMD:C_0603_1608Metric,CL10C180JB8NNNC,Samsung,C1647,basic,359438 @2026-10-15,approved,,carrier,,C0G crystal load,smt
+C_18pF_0603,C,Device:C,18pF,Capacitor_SMD:C_0603_1608Metric,CL10C180JB8NNNC,Samsung,C1647,basic,359438 @2026-10-15,replaced,,carrier,,C0G crystal load (was for a 12 pF CL; crystal is 20 pF),smt
+C_33pF_0603,C,Device:C,33pF,Capacitor_SMD:C_0603_1608Metric,CL10C330JB8NNNC,Samsung,C1663,basic,,approved,,carrier,C_18pF_0603,C0G crystal load for the 20 pF X322524MSB4SI,smt
 C_100nF_0603,C,Device:C,100nF,Capacitor_SMD:C_0603_1608Metric,CC0603KRX7R9BB104,YAGEO,C14663,basic,50349394 @2026-10-15,approved,0.048 PCBWay q2 2026-12,ss_v2 carrier,,"Switched 2026-12-05 from Samsung CL10B104KB8NNNC (C1591, extended) to the JLC basic YAGEO part",smt
 C_1uF_0603,C,Device:C,1uF,Capacitor_SMD:C_0603_1608Metric,CL10A105KB8NNNC,Samsung,C15849,basic,9868521 @2026-10-15,approved,0.144 PCBWay q2 2026-12,ss_v2 carrier,,,smt
 C_4.7uF_0603,C,Device:C,4.7uF,Capacitor_SMD:C_0603_1608Metric,CL10A475KO8NNNC,Samsung,C19666,basic,2948420 @2026-10-15,approved,0.153 PCBWay q2 2026-12,ss_v2,,"Consolidation candidate: MCP73831 in/out caps can be 10uF (C_10uF_0603), saving one feeder",smt

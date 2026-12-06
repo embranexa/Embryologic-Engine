@@ -7,11 +7,11 @@ PRINT (PETG, 4 walls, 40% gyroid, 0.2 mm layers)
   kb_clip        x2    22.0 x  14.4 x  10.4 mm   stl/kb_clip.stl
   STLs are already in print orientation: kb_clip lip-down, front_clip on its wall face (no lip overhang).
 
-CUT (2.5 mm polycarbonate)
+CUT (2.36 mm polycarbonate)
   base_plate   x1   360.0 x 230.0
-  wall_front   x1   360.0 x 20.0
-  wall_rear    x1   360.0 x 20.0   + 40 x 15 eDP slot, centred, + 9 connector cut-outs (below)
-  wall_side    x2   225.0 x 20.0   (fit between front and rear walls)
+  wall_front   x1   360.0 x 25.0
+  wall_rear    x1   360.0 x 25.0   + 40 x 15 eDP slot, centred, + 9 connector cut-outs (below)
+  wall_side    x2   225.3 x 25.0   (fit between front and rear walls)
 
 HARDWARE
   M3 heat-set inserts  x22  (4.0 mm pocket, 5.7 mm long)
@@ -21,40 +21,40 @@ HARDWARE
 DRILL  3.4 mm through every mark below (drill/*.svg are 1:1 drawings of the same).
 
 base_plate  (360.0 x 230.0 mm)  - viewed from outside, origin lower-left
-    x    12.5   y   12.5    corner_FR
-    x    12.5   y   69.5    lbrace_R
-    x    12.5   y  217.5    corner_RR
-    x   105.0   y  146.3    kbclip_1
-    x   113.0   y   12.5    frontclip_1
-    x   191.5   y  168.5    carrier_H4
-    x   191.5   y  210.5    carrier_H3
-    x   255.0   y  146.3    kbclip_0
-    x   263.0   y   12.5    frontclip_0
-    x   327.0   y  169.5    carrier_H2
-    x   327.0   y  205.5    carrier_H1
-    x   347.5   y   12.5    corner_FL
-    x   347.5   y   85.5    lbrace_L
-    x   347.5   y  217.5    corner_RL
+    x    12.4   y   12.4    corner_FR
+    x    12.4   y   69.4    lbrace_R
+    x    12.4   y  217.6    corner_RR
+    x   105.0   y  146.2    kbclip_1
+    x   113.0   y   12.4    frontclip_1
+    x   191.5   y  168.6    carrier_H4
+    x   191.5   y  210.6    carrier_H3
+    x   255.0   y  146.2    kbclip_0
+    x   263.0   y   12.4    frontclip_0
+    x   327.0   y  169.6    carrier_H2
+    x   327.0   y  205.6    carrier_H1
+    x   347.6   y   12.4    corner_FL
+    x   347.6   y   85.4    lbrace_L
+    x   347.6   y  217.6    corner_RL
 
-wall_front  (360.0 x 20.0 mm)  - viewed from outside, origin lower-left
-    x    12.5   y   10.0    corner_FL
+wall_front  (360.0 x 25.0 mm)  - viewed from outside, origin lower-left
+    x    12.4   y   10.0    corner_FL
     x   113.0   y   10.0    frontclip_0
     x   263.0   y   10.0    frontclip_1
-    x   347.5   y   10.0    corner_FR
+    x   347.6   y   10.0    corner_FR
 
-wall_rear  (360.0 x 20.0 mm)  - viewed from outside, origin lower-left
-    x    12.5   y   10.0    corner_RR
-    x   347.5   y   10.0    corner_RL
+wall_rear  (360.0 x 25.0 mm)  - viewed from outside, origin lower-left
+    x    12.4   y   10.0    corner_RR
+    x   347.6   y   10.0    corner_RL
 
-wall_left  (225.0 x 20.0 mm)  - viewed from outside, origin lower-left
+wall_left  (225.3 x 25.0 mm)  - viewed from outside, origin lower-left
     x    10.0   y   10.0    corner_RL
-    x   158.0   y   10.0    lbrace_L
-    x   215.0   y   10.0    corner_FL
+    x   158.3   y   10.0    lbrace_L
+    x   215.3   y   10.0    corner_FL
 
-wall_right  (225.0 x 20.0 mm)  - viewed from outside, origin lower-left
+wall_right  (225.3 x 25.0 mm)  - viewed from outside, origin lower-left
     x    10.0   y   10.0    corner_FR
     x    83.0   y   10.0    lbrace_R
-    x   215.0   y   10.0    corner_RR
+    x   215.3   y   10.0    corner_RR
 
 REAR-WALL CONNECTOR CUT-OUTS  (viewed from the rear, origin lower-left; x0..x1, y0..y1)
   sized so plugs reach the carrier PCB's receptacles 3 mm behind the outer face - test-fit one USB-A first
