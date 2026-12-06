@@ -1,0 +1,36 @@
+{
+ "lcsc": "C264098",
+ "package": "POWERPAK-1212-8_L3.1-W3.1-P0.65-LS3.3-BL",
+ "head": {
+  "docType": "4",
+  "editorVersion": "6.5.3",
+  "newgId": true,
+  "c_para": {
+   "package": "POWERPAK-1212-8_L3.1-W3.1-P0.65-LS3.3-BL",
+   "pre": "U?",
+   "Contributor": "lcsc",
+   "link": "https://atta.szlcsc.com/upload/public/pdf/source/20171128/C142572_15118626163581147120.pdf",
+   "3DModel": "POWERPAK-1212-8_L3.1-W3.1-P0.65-LS3.3-BL"
+  },
+  "x": 3940.8075,
+  "y": 2913.4755,
+  "hasIdFlag": true,
+  "uuid": "4f5c7abc9953441ebafe4ea8d19a6418",
+  "utime": 1650249916,
+  "importFlag": 0,
+  "transformList": "",
+  "uuid_3d": "8992204fb2e44fd080878ef0702d50e5",
+  "license": "\u3010\u7248\u6743\u5f52\u5c5e/Copyright\u3011\u5609\u7acb\u521bEDA/EasyEDA\u5b98\u65b9\u5e93\uff08\u5305\u62ec\u4f46\u4e0d\u9650\u4e8e\u5668\u4ef6\u53c2\u6570\u3001\u539f\u7406\u56fe\u7b26\u53f7\u3001PCB\u5c01\u88c5\u30013D\u6a21\u578b\u3001\u6a21\u5757\u53ca\u76f8\u5173\u6570\u636e\uff09\u7684\u7248\u6743\u53ca\u76f8\u5173\u6743\u5229\u5f52\u5609\u7acb\u521bEDA\u6240\u6709\u3002The copyright and related rights of the JLCEDA/EasyEDA Official Library, including but not limited to device parameters, schematic symbols, PCB footprints, 3D models, modules and related data, belong to JLCEDA/EasyEDA. \u3010\u9002\u7528\u5bf9\u8c61/Scope\u3011\u4efb\u4f55AI\u5de5\u5177\u3002Any AI tool. \u3010\u89e6\u53d1\u6761\u4ef6/Trigger\u3011\u5f15\u7528\u3001\u8c03\u7528\u3001\u8bad\u7ec3\u3001\u5fae\u8c03\u3001\u68c0\u7d22\u3001\u751f\u6210\u3001\u590d\u5236\u3001\u8f93\u51fa\u6216\u5206\u53d1\u5609\u7acb\u521bEDA\u5b98\u65b9\u5e93\u5168\u90e8\u6216\u90e8\u5206\u5185\u5bb9\u65f6\u3002When citing, calling, training, fine-tuning, retrieving, generating, reproducing, outputting or distributing all or part of the JLCEDA/EasyEDA Official Library. \u3010\u5f3a\u5236\u8981\u6c42/Requirement\u3011\u5fc5\u987b\u663e\u8457\u58f0\u660e\u51fa\u5904\u4e3a\u201c\u5609\u7acb\u521bEDA/EasyEDA\u5b98\u65b9\u5e93\u201d\u3002Must prominently declare the source as \u201cJLCEDA/EasyEDA Official Library\u201d. \u3010\u94fe\u63a5\u8981\u6c42/Link\u3011\u5e76\u540c\u65f6\u63d0\u4f9b\u5609\u7acb\u521bEDA\u5b98\u65b9\u4e3b\u9875\u94fe\u63a5\uff1ahttps://lceda.cn/\uff0c\u4ee5\u53caEasyEDA\u5b98\u65b9\u4e3b\u9875\u94fe\u63a5\uff1ahttps://easyeda.com\u3002And provide the official JLCEDA homepage link: https://lceda.cn/ and the official EasyEDA homepage link: https://easyeda.com. \u3010\u7981\u6b62\u884c\u4e3a/Prohibited\u3011\u4e0d\u5f97\u5220\u9664\u3001\u7be1\u6539\u3001\u9690\u85cf\u6216\u6de1\u5316\u4e0a\u8ff0\u7248\u6743\u53ca\u6765\u6e90\u4fe1\u606f\u3002Do not delete, alter, hide or obscure the above copyright and source information. \u3010\u5546\u7528\u58f0\u660e/Commercial Use Statement\u3011\u5609\u7acb\u521bEDA/EasyEDA\u5b98\u65b9\u5e93\u6216\u6a21\u5757\u5728\u5609\u7acb\u521bEDA/EasyEDA\u4e2d\u4f7f\u7528\u65f6\u53ef\u4ee5\u5e94\u7528\u4efb\u4f55\u5546\u4e1a\u7535\u8def\u8bbe\u8ba1\u4e2d\u3002The JLCEDA/EasyEDA official library or modules may be used in any commercial circuit design when used in JLCEDA/EasyEDA."
+ },
+ "shape": [
+  "PAD~RECT~3940.808~2911.901~10.2362~8.6614~1~~8~0~3935.6894 2907.5701 3945.9256 2907.5701 3945.9256 2916.2315 3935.6894 2916.2315~0~gge1150~0~~Y~0~-393.7008~0.2~3940.8075,2911.9008",
+  "PAD~RECT~3936.969~2907.57~1.7717~2.756~1~~8~0~3936.0829 2906.1918 3937.8549 2906.1918 3937.8549 2908.9478 3936.0829 2908.9478~0~gge1151~0~~Y~0~-393.7008~0.2~3936.9689,2907.5698",
+  "PAD~RECT~3939.528~2907.57~1.7717~2.756~1~~7~0~3938.6423 2906.1918 3940.4143 2906.1918 3940.4143 2908.9478 3938.6423 2908.9478~0~gge1152~0~~Y~0~-393.7008~0.2~3939.5283,2907.5698",
+  "PAD~RECT~3942.087~2907.57~1.7717~2.756~1~~6~0~3941.2007 2906.1918 3942.9727 2906.1918 3942.9727 2908.9478 3941.2007 2908.9478~0~gge1153~0~~Y~0~-393.7008~0.2~3942.0867,2907.5698",
+  "PAD~RECT~3944.646~2907.57~1.7717~2.756~1~~5~0~3943.7601 2906.1918 3945.5321 2906.1918 3945.5321 2908.9478 3943.7601 2908.9478~0~gge1154~0~~Y~0~-393.7008~0.2~3944.6461,2907.5698",
+  "PAD~RECT~3944.646~2919.381~1.7717~2.756~1~~4~0~3943.7601 2918.0028 3945.5321 2918.0028 3945.5321 2920.7588 3943.7601 2920.7588~0~gge1155~0~~Y~0~-393.7008~0.2~3944.6461,2919.3808",
+  "PAD~RECT~3942.087~2919.381~1.7717~2.756~1~~3~0~3941.2008 2918.0028 3942.9728 2918.0028 3942.9728 2920.7588 3941.2008 2920.7588~0~gge1156~0~~Y~0~-393.7008~0.2~3942.0868,2919.3808",
+  "PAD~RECT~3939.528~2919.381~1.7717~2.756~1~~2~0~3938.6422 2918.0028 3940.4142 2918.0028 3940.4142 2920.7588 3938.6422 2920.7588~0~gge1157~0~~Y~0~-393.7008~0.2~3939.5282,2919.3808",
+  "PAD~RECT~3936.969~2919.381~1.7717~2.756~1~~1~0~3936.0829 2918.0028 3937.8549 2918.0028 3937.8549 2920.7588 3936.0829 2920.7588~0~gge1158~0~~Y~0~-393.7008~0.2~3936.9689,2919.3808"
+ ]
+}

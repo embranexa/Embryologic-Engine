@@ -30,7 +30,7 @@ POD_CLASSES = [('Default', 0.127, 0.127, 0.6, 0.3, 0.2, 0.2, []), ('Rail', 0.25,
 
 HOST_W, HOST_L = 80.0, 56.0
 PWR_SOCKET = (28.0, 44.0)                       # host J3 pin 1
-PWR_AT, PWR_W, PWR_L = (22.0, 34.0), 28.0, 20.0  # power module outline over the host
+PWR_AT, PWR_W, PWR_L = (22.0, 34.0), 28.0, 22.0  # power module outline over the host (ends at the host's bottom edge)
 FE_SOCKET = (40.0, 12.0)                        # host J4 pin 1
 FE_AT, FE_W, FE_L = (36.0, 3.0), 40.0, 27.0     # front-end module outline over the host
 
@@ -86,6 +86,7 @@ def module(name, at, w, l, socket, place):
     sch, pcb = path(name)
     G = groups({'unit_power': gen_unit.power, 'unit_frontend': lambda write: gen_unit.frontend(write)[0]}[name](write=False))
     b = Board(sch, pcb, w, l, layers=2, classes=CLASSES)
+    b.tht_clear = 1.0               # header pins are hand-soldered from the front: keep SMD parts >= ~2 mm away
     write_fp_lib_table(os.path.dirname(pcb))
     b.place_header('J1', socket[0] - at[0], socket[1] - at[1], back=True)
     place(b, G)
@@ -103,7 +104,7 @@ def place_power(b, G):
 def place_frontend(b, G):
     b.edge('J2', 'right', FE_L / 2)     # insole tail enters from the module's right edge
     u = next(r for r in G['fe'] if r.startswith('U') and b.comps[r]['value'] == 'CD74HC4067')
-    b.add(u, 22.0, 18.0, 90, center=True)
+    b.add(u, 25.0, 19.5, 90, center=True)  # >= 2 mm from the hand-soldered header pins
     b.text('FRONT END rev A', 10, 1.2, pcbnew.F_SilkS, 0.8)
     b.text('INSOLE CONTACTS: CHECK SIDE', FE_W - 14, 1.2, pcbnew.F_SilkS, 0.7)
     b.pack([r for r in G['fe'] if r not in ('J2', u)] + [r for r in G['hdr'] if r != 'J1'], 0.8, 2.2, 27.0, FE_L - 0.8)

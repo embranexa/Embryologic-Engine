@@ -115,6 +115,8 @@ class Board:
         self.FP, self.holes = {}, []
         self.overhang_ok = set()       # refs allowed past the outline (e.g. a module's off-board antenna keep-out)
         self.body = {}                 # ref -> (x0, y0, x1, y1): packing obstacle instead of the courtyard
+        self.tht_clear = 0.0           # extra keep-clear (mm) around through-hole parts when packing: iron access
+                                       # for hand-soldered headers (JLC DFM "THT to SMD")
         self.sheetfile = os.path.basename(sch)
 
     # ------------------------------------------------------------ geometry
@@ -205,6 +207,9 @@ class Board:
             if ref == skip or (fp.IsFlipped() != back and not self._tht(fp)):
                 continue
             a = self.body.get(ref) or self.bx(fp)
+            if self.tht_clear and self._tht(fp):
+                m = self.tht_clear
+                a = (a[0] - m, a[1] - m, a[2] + m, a[3] + m)
             if a[0] < x1 and x0 < a[2] and a[1] < y1 and y0 < a[3]:
                 return a[2]
         return None
@@ -251,7 +256,8 @@ class Board:
     def text(self, s, x, y, layer=pcbnew.F_SilkS, size=1.0, rot=0):
         t = pcbnew.PCB_TEXT(self.b)
         t.SetText(s); t.SetPosition(self.P(x, y)); t.SetLayer(layer)
-        t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size))); t.SetTextThickness(mm(size * 0.15))
+        size = max(size, 0.8)          # JLC: text >= 0.8 mm high, stroke >= 0.15 mm
+        t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size))); t.SetTextThickness(mm(max(0.15, size * 0.15)))
         t.SetTextAngleDegrees(rot)
         if layer in (pcbnew.B_SilkS, pcbnew.B_Fab):
             t.SetMirrored(True)
@@ -474,6 +480,9 @@ def add_gnd_pours(pcb, net='GND'):
 
 
 # ---------------------------------------------------------------- post-route
+VIA_PAD_GAP = 0.15                 # mm, via edge to any SMD pad, same net included
+
+
 def post_route(pcb, check_only=False, pitch=4.0):
     """Widen necked-down Power/Rail tracks, stitch the GND pours, refill, save; then report.
     check_only: report without modifying the file."""
@@ -703,6 +712,66 @@ def post_route(pcb, check_only=False, pitch=4.0):
                     break
         return n
 
+    def via_gap():
+        """Freerouting parks vias 0.01-0.03 mm from their own SMD pad (legal in KiCad, JLC DFM "pad spacing" and
+        "mask opening exposing trace"). Push each such via straight away from the pad until the gap is VIA_PAD_GAP,
+        dragging its track ends along; keep the move only if the via and the dragged tracks clear every other-net
+        item by the board clearance and every SMD pad by VIA_PAD_GAP."""
+        import math
+        clr = b.GetDesignSettings().m_MinClearance
+        gap = mm(VIA_PAD_GAP)
+        smd = [p for f in b.GetFootprints() for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
+        allpads = [p for f in b.GetFootprints() for p in f.Pads()]
+        moved, stuck = 0, []
+        for v in [t for t in b.GetTracks() if t.GetClass() == 'PCB_VIA' and not t.IsLocked()]:
+            vs = v.GetEffectiveShape(pcbnew.F_Cu)
+            near = [p for p in smd if p.GetEffectiveShape(pcbnew.F_Cu if p.IsOnLayer(pcbnew.F_Cu) else pcbnew.B_Cu)
+                    .Collide(vs, gap - 1)]
+            if not near:
+                continue
+            p0 = min(near, key=lambda p: (p.GetPosition() - v.GetPosition()).EuclideanNorm())
+            old = v.GetPosition()
+            d = old - p0.GetPosition()
+            n = math.hypot(d.x, d.y) or 1.0
+            ends = [(t, t.GetStart() == old) for t in b.GetTracks()
+                    if t.GetClass() != 'PCB_VIA' and t.GetNetCode() == v.GetNetCode() and old in (t.GetStart(), t.GetEnd())]
+            ok = False
+            ux, uy = d.x / n, d.y / n
+            cands = [(step, ang) for step in (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6) for ang in (0, 45, -45, 90, -90)]
+            for step, ang in cands:
+                ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+                dx, dy = ux * ca - uy * sa, ux * sa + uy * ca
+                new = pcbnew.VECTOR2I(int(old.x + dx * mm(step)), int(old.y + dy * mm(step)))
+                v.SetPosition(new)
+                for t, st in ends:
+                    t.SetStart(new) if st else t.SetEnd(new)
+                vs = v.GetEffectiveShape(pcbnew.F_Cu)
+                bad = any(p.GetEffectiveShape(pcbnew.F_Cu if p.IsOnLayer(pcbnew.F_Cu) else pcbnew.B_Cu).Collide(vs, gap - 1)
+                          for p in smd)
+                movers = [v] + [t for t, _ in ends]
+                for m in movers:
+                    if bad:
+                        break
+                    for l in ((pcbnew.F_Cu, pcbnew.B_Cu) if m is v else (m.GetLayer(),)):
+                        ms = m.GetEffectiveShape(l)
+                        if any(o.GetNetCode() != m.GetNetCode() and o.IsOnLayer(l) and o.GetEffectiveShape(l).Collide(
+                                   ms, max(clr, m.GetOwnClearance(l), o.GetOwnClearance(l)) - 1)
+                               for o in list(b.GetTracks()) + allpads):
+                            bad = True; break
+                        if any(o.GetClass() == 'PCB_VIA' and o.m_Uuid.AsString() != v.m_Uuid.AsString() and m is v and
+                               (o.GetPosition() - new).EuclideanNorm() < mm(0.6 + 0.25) for o in b.GetTracks()):
+                            bad = True; break     # hole-to-hole
+                if not bad:
+                    ok = True; break
+            if ok:
+                moved += 1
+            else:
+                v.SetPosition(old)
+                for t, st in ends:
+                    t.SetStart(old) if st else t.SetEnd(old)
+                stuck.append(f'{p0.GetParentFootprint().GetReference()}.{p0.GetNumber()}')
+        return moved, stuck
+
     def min_width():
         """Freerouting necks tracks below the board minimum to squeeze past fine-pitch pads: restore the minimum."""
         wmin, n = b.GetDesignSettings().m_TrackMinWidth, 0
@@ -716,6 +785,9 @@ def post_route(pcb, check_only=False, pitch=4.0):
         out.append(f'thin power segments widened: {widen()}')
         out.append(f'stitching vias added: {stitch()}')
         out.append(f'island vias added: {islands()}')
+        moved, stuck = via_gap()
+        fill()                             # pours around the moved vias
+        out.append(f'vias nudged off SMD pads (< {VIA_PAD_GAP} mm): {moved}' + (f', still close: {stuck}' if stuck else ''))
         pcbnew.SaveBoard(pcb, b)
     bad = pad_vias(b)
     out.append(f'vias in SMD pads: {len(bad)}' + (f'  {bad}' if bad else ''))

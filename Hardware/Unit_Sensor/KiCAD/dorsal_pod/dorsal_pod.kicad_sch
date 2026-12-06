@@ -1248,7 +1248,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "b35bb869-8396-498c-89f8-1acc11047b3a")
+		(uuid "ee121045-b8d4-4422-bb67-1f2d94d8b42f")
 	)
 	(text "LSM6DSO32 + GH-6 + IR LED PADS"
 		(exclude_from_sim no)
@@ -1260,7 +1260,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "129d2295-b41e-43d3-b653-799fbfda4213")
+		(uuid "84728384-d00b-4f46-a92e-4f920444bb02")
 	)
 	(symbol
 		(lib_id "Sensor_Motion:LSM6DSL")
@@ -1360,46 +1360,46 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c5ac77f-29e4-4785-ac57-5986e2274102")
+			(uuid "1a2ec234-1251-4bc3-bbf6-66bc890b6c8f")
 		)
 		(pin "10"
-			(uuid "74ac1cc4-7498-437c-a52b-f16c54058eb5")
+			(uuid "857599bf-2b80-4322-9565-2607118beab5")
 		)
 		(pin "11"
-			(uuid "1bfeeeb9-47c0-4dd6-981c-228d59c93b64")
+			(uuid "0231b0ce-d5b0-45df-ace5-01ae0ed26efd")
 		)
 		(pin "12"
-			(uuid "7ffe2022-4838-4b09-8a4e-5a396d67b920")
+			(uuid "5fc65cdd-8518-462d-875b-1578731f742b")
 		)
 		(pin "13"
-			(uuid "e6468645-efee-4401-894f-e683ec7b68ae")
+			(uuid "2e20fd49-6c9a-42b1-ab46-001cdafb8b7b")
 		)
 		(pin "14"
-			(uuid "a46ee239-e81d-439f-9d65-426ce44a87c6")
+			(uuid "7b4571e8-bced-443b-b54a-a0bba43501fa")
 		)
 		(pin "2"
-			(uuid "c9e11704-092c-43ea-bd62-b81d64943eb7")
+			(uuid "907099ab-a95b-4b69-bc90-bf4dd0e2b494")
 		)
 		(pin "3"
-			(uuid "52f40e1e-904c-472e-b017-e0114f27df34")
+			(uuid "7a2fec76-04c8-4dcc-87c4-4714b474a6f5")
 		)
 		(pin "4"
-			(uuid "cf427e89-7043-4df9-86de-00c81ea060cb")
+			(uuid "ced5e9fb-65e8-4a42-8ef2-5f85c1e45007")
 		)
 		(pin "5"
-			(uuid "3abe4786-255e-4099-8311-71decab9f51d")
+			(uuid "c885be21-b2fc-4a30-a9a4-d1e963fd5a31")
 		)
 		(pin "6"
-			(uuid "c7532835-a0ec-4227-b465-0e0baf5c4b10")
+			(uuid "27797598-3c4a-4d5a-a32d-ace71d33e587")
 		)
 		(pin "7"
-			(uuid "97a2400d-0343-4f4b-a55a-4876fabfcb7c")
+			(uuid "f404a75e-47e0-421f-973e-b16dd40bc9ec")
 		)
 		(pin "8"
-			(uuid "16b5adcb-15b0-4c73-bda1-bb8a3af4b2da")
+			(uuid "2c150579-cf99-444f-b3cb-4e0f929a2556")
 		)
 		(pin "9"
-			(uuid "1b149d27-8f5d-4d61-848a-a6857d979f90")
+			(uuid "a162818b-33c0-458d-b7b0-de4f298371fd")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -1419,7 +1419,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "238155ba-be87-4bf2-933f-a286bcf4d8a7")
+		(uuid "a756d95b-28df-41d2-9686-baa259bcfe84")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -1475,7 +1475,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "aa431c6a-6bef-49af-9db2-c9d8c2235253")
+			(uuid "0720b66d-cbe1-4c6f-99ea-67ae0c940696")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -1495,7 +1495,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f15324af-2879-439f-b03e-1936b4f5336d")
+		(uuid "7b760c25-5659-489f-af49-ebce9716bd3a")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -1551,7 +1551,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "15e14d3b-0ade-4fb8-97ec-307e59c2082b")
+			(uuid "ec955f75-c16e-4b94-8ad8-26c68c1dfcfd")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -1571,7 +1571,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "fc85a2e3-438c-4008-8d7e-d484568a1255")
+		(uuid "4d28bd5b-7acd-44d8-a33e-a841023d709b")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -1627,7 +1627,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "c0b17bfe-8e7c-4856-a363-53499dc62030")
+			(uuid "e561ec0d-a507-4f59-8be3-32654bb433de")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -1647,7 +1647,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f94a79be-fde5-478a-b24f-89e232f31fa8")
+		(uuid "c6072b58-ba79-44c2-90a1-03599d7860b2")
 	)
 	(label "SDA"
 		(at 24.13 50.80 180)
@@ -1658,7 +1658,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "2ce32b80-7a21-4666-a90f-038da447ae6e")
+		(uuid "db540775-5cef-4381-bd66-cb297be28bc2")
 	)
 	(wire
 		(pts
@@ -1669,7 +1669,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "43e53306-ab75-43bb-b709-fc2af9a8f134")
+		(uuid "b5b44b47-ef5d-4d24-8804-fe0e9ff5f1b4")
 	)
 	(label "SCL"
 		(at 24.13 53.34 180)
@@ -1680,7 +1680,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "4dddcb56-c440-40c7-ac3b-337bafc7fa4e")
+		(uuid "2e0f28d5-2c02-44e7-9ff1-e1bdcfd2be0c")
 	)
 	(wire
 		(pts
@@ -1691,7 +1691,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7882b61c-ad37-46b6-a921-d2202acc71ab")
+		(uuid "2eb1d4e1-a406-46c3-834a-2b8965609731")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -1747,7 +1747,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "877bacba-1955-49d2-b47b-9797aa564d5d")
+			(uuid "bac4e293-396e-4a9b-9b48-5dd593adbbbe")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -1767,7 +1767,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "34cf8de6-b975-488b-be27-b6a2aa410a1b")
+		(uuid "39adf79a-6704-479e-a6be-53839a91248c")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -1823,7 +1823,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "69e11bfe-6b5c-47ab-bacb-88ee21084c3f")
+			(uuid "0e43fdda-e9ee-4634-9257-6281932df36f")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -1843,7 +1843,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "59abf643-1831-4c76-8622-5e9464915e11")
+		(uuid "e293cf92-77ca-40ee-957d-723d947084f8")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -1899,7 +1899,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "32b6425a-ddfa-4ded-8316-bdff00e524bf")
+			(uuid "4313df69-3300-4738-bbac-14fb91004635")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -1919,7 +1919,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "38fadbed-9b17-4574-8986-4c2d29e4968b")
+		(uuid "2dcdf65c-4bf2-4a60-9851-e35116d3d969")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -1975,7 +1975,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "37e94b1e-5f61-4b16-be6a-9fea2d267f36")
+			(uuid "779722ae-22f5-4694-bb1a-f1581b993bb0")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -1988,11 +1988,11 @@
 	)
 	(no_connect
 		(at 54.61 50.80)
-		(uuid "e41b4d1c-296d-4bb8-ad2a-340090da0094")
+		(uuid "92b9eb3c-c8db-48d8-9aa2-0eb16b9e2380")
 	)
 	(no_connect
 		(at 54.61 53.34)
-		(uuid "d2838314-5420-4004-b1a9-bc1065815fb7")
+		(uuid "f43de90d-ae4d-4fa6-8ddc-46bbc905e3b1")
 	)
 	(wire
 		(pts
@@ -2003,7 +2003,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "059df1d6-0623-4d75-a281-9113f6f03d9c")
+		(uuid "315251c3-1de4-47a0-b684-8d3ab9b0a80e")
 	)
 	(label "IMU_INT"
 		(at 59.69 40.64 0)
@@ -2014,11 +2014,11 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c107f4fe-c78c-4824-9322-accd2e02bd8a")
+		(uuid "fa6170a1-6d0f-4ef0-b853-6f8bc4b0d4cb")
 	)
 	(no_connect
 		(at 57.15 43.18)
-		(uuid "22b573e3-9357-4321-8e19-ac93542eedad")
+		(uuid "4cf823c9-aae8-4ee3-982a-eb0b550167d6")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -2120,10 +2120,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "6cdb860c-cf0e-4d44-bbe4-6de9d6a485cc")
+			(uuid "f31318b8-0245-421b-906f-b0aceeebef53")
 		)
 		(pin "2"
-			(uuid "e7412b1a-5931-4a1c-8162-d8e2c2a97b44")
+			(uuid "64e6c153-8647-4e03-9fc0-0811d1b856d5")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -2143,7 +2143,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b3e95666-92b5-491c-997a-eacf82cecfad")
+		(uuid "7dd640b6-3d0d-4639-b865-1adab9323c36")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -2199,7 +2199,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "a62db38a-fd0d-4015-9c1b-42156b1d899f")
+			(uuid "49867c5c-9522-41d5-82fa-d9f967bbcfd4")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -2219,7 +2219,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "be99d356-dfa0-4ca2-8a5b-94c501cbd786")
+		(uuid "4c59b0c4-9eb4-4562-ace1-e70c439298a3")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -2275,7 +2275,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "88ec4993-628d-47aa-9fc4-7fd235410432")
+			(uuid "f0d93e6a-286a-43fc-8cdb-89d195aa4d58")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -2386,10 +2386,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "27933c7b-5113-422e-bae8-39290bae970b")
+			(uuid "5ccbdb87-a3e5-491e-bdec-617dbca30237")
 		)
 		(pin "2"
-			(uuid "2f52954d-b164-45b6-9126-be77ebf302db")
+			(uuid "3aa1cd81-6650-4d22-be75-8d2401062956")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -2409,7 +2409,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "22a5fa82-b100-4569-bd27-725c086d3fd5")
+		(uuid "ee955ede-cdb3-483b-8bd4-cc43253cfb74")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -2465,7 +2465,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "07f1eb23-c68c-46e1-8829-178624e55816")
+			(uuid "c114cef1-fb65-4a10-9880-fd5632843cf5")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -2485,7 +2485,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8ecd4ca9-c9f7-44d0-b133-0b6748f43db5")
+		(uuid "622dd392-09c1-4a47-8a51-ec830b4e620b")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -2541,7 +2541,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "d9efa6a9-5921-4c06-8b25-79896af947cb")
+			(uuid "f499c552-ee8f-4379-b165-c71b5c3e41b0")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -2650,25 +2650,25 @@
 			)
 		)
 		(pin "1"
-			(uuid "db53c9a9-5fa8-43ac-8fa8-56d0afbfda26")
+			(uuid "3e06a9db-1070-4bce-b5ae-833b4dd76bb7")
 		)
 		(pin "2"
-			(uuid "4107e20a-f221-4f75-8ec1-2f0aef92e5a4")
+			(uuid "90b8b4d2-7f9e-42b1-9726-74014a2ba679")
 		)
 		(pin "3"
-			(uuid "52fc597d-1b25-4d22-8494-b614ec04749a")
+			(uuid "3d180fd3-0c82-4d70-8109-0a8efdf152bc")
 		)
 		(pin "4"
-			(uuid "332e5a23-0ad7-4c6e-b21a-391267b8e7ae")
+			(uuid "c168638b-aec3-4fc8-927b-a4a9d18c9cab")
 		)
 		(pin "5"
-			(uuid "5693ecd2-21d4-4e64-a0e1-fa6285df9ea4")
+			(uuid "e5f5e90f-38f3-48a6-8e9d-87bd5272486f")
 		)
 		(pin "6"
-			(uuid "7492a4b0-42ca-460d-8a66-b7a8990adf73")
+			(uuid "0e03ed20-2765-4308-86f1-babd31e909ef")
 		)
 		(pin "MP"
-			(uuid "bbb27501-6e23-4aba-8c46-c09eba42d3d0")
+			(uuid "6d0d13dc-ef79-45e1-9ec5-d08e81117d63")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -2688,7 +2688,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "47249b32-bf5e-4454-b0c7-46e0c2a41783")
+		(uuid "dac40acc-fc5e-4da5-8161-96b15dae9625")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -2744,7 +2744,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "8511d93b-949e-4645-b585-660779318493")
+			(uuid "3392d6b4-3be9-4fca-a3dd-08648ccd5474")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -2764,7 +2764,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f42ee2a8-0297-4bb8-9640-b2898c10a0dc")
+		(uuid "2a2b1f4d-24a1-4de6-bd8e-a47b4d49b0d3")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -2820,7 +2820,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "a4fd3552-743b-4a1f-857c-38f292fb72d6")
+			(uuid "a01f1902-60cc-4207-99dc-321c6f5a56f3")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -2840,7 +2840,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7f93da89-3115-458a-a3a3-c9d6080ea0a9")
+		(uuid "775609e5-4f24-4424-9506-8362b52f9632")
 	)
 	(label "SDA"
 		(at 115.57 31.75 180)
@@ -2851,7 +2851,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "f93c1ba5-be0a-43d0-821b-eb3a44b33257")
+		(uuid "fe901b70-9a51-4539-b22b-9ced884c492a")
 	)
 	(wire
 		(pts
@@ -2862,7 +2862,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "38c74f83-2698-4975-9100-5318576a30b3")
+		(uuid "1952f925-33a5-4912-801b-43e24e5c5ee1")
 	)
 	(label "SCL"
 		(at 115.57 34.29 180)
@@ -2873,7 +2873,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8bca714e-7313-41a0-a82e-c469a2886b54")
+		(uuid "152dad78-567e-4365-8acb-15cd6a7f0a3d")
 	)
 	(wire
 		(pts
@@ -2884,7 +2884,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "23330f87-077f-4fe8-8783-462547da8373")
+		(uuid "b33f8a34-5173-4f09-8d59-5ec031800c2e")
 	)
 	(label "IMU_INT"
 		(at 115.57 36.83 180)
@@ -2895,7 +2895,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "bf89f72e-1835-4366-8cb1-cff7a27ee1bf")
+		(uuid "bba4cd7c-204c-464f-8dc0-4fa710dd53f3")
 	)
 	(wire
 		(pts
@@ -2906,7 +2906,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dee07806-8e96-47c6-94c4-d11c57d86b7f")
+		(uuid "12046fbf-f695-4336-9d0d-8785a11736f6")
 	)
 	(label "LED_K"
 		(at 115.57 39.37 180)
@@ -2917,7 +2917,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "502f8bfe-53bf-4291-bbf4-c1cc517b77d7")
+		(uuid "6d712eb2-c68f-46c3-a64a-38e0e08bb9d0")
 	)
 	(wire
 		(pts
@@ -2928,7 +2928,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "520c602b-f054-4d5a-b68d-33e43e4d6d05")
+		(uuid "f092b607-6313-4315-9c38-eef4e0f7fbab")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -2984,7 +2984,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "cc5e01c3-8f11-438e-a302-e8d39db0f6bf")
+			(uuid "9554903f-1fa8-423f-a09c-a1041b9fa06d")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -3086,7 +3086,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "5149da4f-fd86-4ecd-b0c5-3f44fa83de56")
+			(uuid "14146c9b-6601-4b77-81de-993da08b5f26")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -3106,7 +3106,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7b2fd887-8f51-4aef-ae29-845252c32b3a")
+		(uuid "7711e028-4673-4fbd-8e84-b695b1fe9b3a")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -3162,7 +3162,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "3c4ce28c-401d-421f-b31a-f9d69c4ee2f4")
+			(uuid "28c263ac-d3b9-4183-af04-9d1c81adb831")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -3264,7 +3264,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "a9d6d9c5-664c-4805-abee-a378520573e9")
+			(uuid "c5b60413-2ea2-40e8-9190-6e9a693d1585")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -3284,7 +3284,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "83ae870b-c748-4ab1-ae92-fad252f34c04")
+		(uuid "e7955c52-2c6d-42bc-b73e-95573db1d6d3")
 	)
 	(label "LED_K"
 		(at 146.05 29.21 270)
@@ -3295,7 +3295,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "1e676511-f399-43d6-b0e3-9bdbb7444083")
+		(uuid "ea6f17e6-cfab-4d65-a258-59e768c41bdd")
 	)
 	(rectangle
 		(start 15.00 263.00)
@@ -3307,7 +3307,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "db5731fa-3ee4-4902-84f4-0b6605284fbb")
+		(uuid "b04cd924-bba4-4621-bafc-d984e676e48e")
 	)
 	(text "NOTES"
 		(exclude_from_sim no)
@@ -3319,7 +3319,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "8d72ea8d-78cb-406c-9b19-b63f042293f8")
+		(uuid "79d4fe96-1491-4264-a922-de6cfc76cb22")
 	)
 	(text "Unit Sensor dorsal pod - gen_unit.py. LSM6DSO32 I2C 0x6A; pull-ups on the host. 1:1 GH-6 cable to host J5."
 		(exclude_from_sim no)
@@ -3330,7 +3330,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "96413f81-1c64-44fd-8f1d-5b96ab5112d6")
+		(uuid "213af298-149b-496e-a28b-e90cd062b3c8")
 	)
 	(text "IR LED pads: anode = +3V3, cathode = LED_K (driver on the host, DNP). Reserved for the active marker."
 		(exclude_from_sim no)
@@ -3341,7 +3341,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "3bb65c6d-c55d-488e-b04f-291c7e5df0b1")
+		(uuid "92948eaf-c224-4e86-9102-091733782d5a")
 	)
 	(text "PWR_FLAGs (ERC only):"
 		(exclude_from_sim no)
@@ -3352,7 +3352,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "67d91283-4dfb-4511-b9c2-9b7a1c15fb1e")
+		(uuid "0005f0af-29f6-4d3a-acd4-14ed10d7ae7e")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -3409,7 +3409,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "ed7aefce-c87f-428b-8435-70fe8975010b")
+			(uuid "b90cc68c-ac0d-47ca-9b93-79b383c62aa0")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -3429,7 +3429,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "eb1cc61f-15f7-4e4f-b0e8-8cf7cd8339a1")
+		(uuid "98f1c365-9b49-4d9f-9408-dd40a95d8362")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3485,7 +3485,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "21d7c2c8-d6c8-432f-b107-afcd28eb18b0")
+			(uuid "401bbef0-f4ca-4e34-8743-9b967b1eedf0")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -3551,7 +3551,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "00980cc3-52b6-4121-8f15-e2e08b4cde75")
+			(uuid "89efd217-88de-455e-927d-6f5afb6284fc")
 		)
 		(instances
 			(project "dorsal_pod"
@@ -3571,7 +3571,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d1edc835-a1a2-433e-b705-c703d62a61c1")
+		(uuid "49a0232e-ee72-4d66-985c-8a192cf5a9d9")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -3627,7 +3627,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "ecbd1c2d-5b37-4590-a633-2723b54f93ee")
+			(uuid "ba04d4c5-1680-4840-bc56-b96eb63bed61")
 		)
 		(instances
 			(project "dorsal_pod"
