@@ -19,6 +19,9 @@ import parts as PARTS
 
 # footprint name regex -> degrees added to KiCad rotation (CCW). Community values: verify in the JLC preview.
 ROT_OFFSET = [
+    # SOT-23-6: unit_host SMT DFM 2026-12-05 at 180 put 2 pins on no pad and 4 half on (= 90 deg off). 270 matches
+    # EasyEDA's horizontal SOT-23-6 drawing; the 90/270 choice decides pin 1, so CHECK the pin-1 dot in the preview
+    (r'^SOT-23-6', 270),
     (r'^SOT-223', 180), (r'^SOT-23', 180), (r'^SOT-353', 180),
     (r'^QFN-', 270), (r'^SSOP-', 270), (r'^TSSOP-', 270), (r'^SOIC-', 270), (r'^MSOP-', 270),
     (r'^R_Array_Convex_4x0603', 90),
