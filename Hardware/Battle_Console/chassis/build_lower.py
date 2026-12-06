@@ -1,32 +1,37 @@
-"""Lapdock lower chassis (manual sections 2.1, 3, step 3 + step 6): PETG connectors + panel drill maps.
+"""Lapdock lower chassis: polycarbonate base plate + PRINTED PETG walls (rev 2026-12-06).
 
-    ~/miniconda3/envs/cad/bin/python build_lower.py            # checks, STL/STEP, drill maps, renders
+    ~/miniconda3/envs/cad/bin/python build_lower.py            # checks, STL/STEP, base drill map, renders
     ~/miniconda3/envs/cad/bin/python build_lower.py --no-render
 
-Construction (authoritative spec: DIY_Lapdock_Cyberdeck_Assembly_Manual.pdf):
-    base plate 360 x 230 x 2.5 PC; front + rear walls run the full 360 mm width and stand
-    on the base plate; side walls fit between them. Every joint is a PETG block screwed from
-    outside through the polycarbonate into M3 heat-set inserts.
+Why printed walls: the 25 mm wall strips are too narrow to score-and-snap from polycarbonate (no leverage), and
+a printed wall can carry its own features. The base plate stays the 360 x 230 x 2.36 polycarbonate panel, and
+its drill map is unchanged from the all-PC design (every base screw lands where it did), so a base that is
+already cut and drilled still fits.
 
-    corner_block      x4  trihedral node, one M3 insert per face (base, side wall, front/rear wall)
-    l_brace           x2  2-way bracket at mid-span of each side seam (kills panel flex)
-    front_clip        x2  l_brace + a lip: braces the front seam AND holds the keyboard's front edge
-    kb_clip           x2  step-lip clip holding the keyboard's rear edge, screwed from below
+    base plate      PC, 360 x 230, screws from below into M3 heat-set inserts in the walls / clips
+    wall_front      PETG, 2 pieces (dovetail at x = +45: 360 mm doesn't fit a 256 bed), integral keyboard lips
+    wall_rear       PETG, 2 pieces (same split), connector cut-outs + eDP slot printed in, outer-face recesses
+                    so the plugs reach the carrier's receptacles through the thicker wall
+    wall_left/right PETG, 1 piece each, integral corner columns (screwed from outside through the front / rear
+                    walls) and a mid-span base boss (where the old l_brace was)
+    kb_clip x2      PETG, unchanged: holds the keyboard's rear edge, screwed from below
 
-The rear seam gets no brace yet: the boards fill the rear bay, and the rear hinge blocks
-(bolted through the rear wall) will stiffen it. Hinge blocks, handle bracket and kickstand
-pivot wait for the hinge/handle choice.
+Walls are WALL_T thick. Their inner faces stay where the polycarbonate walls' inner faces were (so the carrier,
+keyboard and drill map don't move); the extra thickness goes OUTWARD: the walls stand on the base plate and
+overhang its edge by WALL_T - T (outer size 361.3 x 231.3 mm). Every wall prints lying on its outer face: cut-outs
+and recesses are vertical holes, bosses and lips grow straight up, the dovetail is in the bed plane.
+Hinges / handle / kickstand: not yet (hinge location undecided).
 
-World frame: X across (centred), Y front outer face (0) -> rear outer face, Z table (0) up.
+World frame: X across (centred), Y front edge of the base plate (0) -> rear edge, Z table (0) up.
 """
 import argparse
 import json
 import math
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
-from build123d import Box, Color, Compound, Cylinder, Pos, Rot, export_step, export_stl
+from build123d import Box, Color, Compound, Cylinder, Polygon, Pos, Rot, export_step, export_stl, extrude
 
 HERE = Path(__file__).parent
 OUT = HERE / "out"
@@ -38,49 +43,77 @@ from preview import render_views  # noqa: E402
 # ------------------------------------------------------------------ parameters
 @dataclass
 class P:
-    # polycarbonate
+    # polycarbonate base plate
     T: float = 2.36                      # sheet thickness (measured 2.36 mm stock)
-    W: float = 360.0                     # outer width (X)
-    D: float = 230.0                     # outer depth (Y)
-    H_IN: float = 25.0                   # inside height above the base plate (raised 2026-12-05: hub stack 18.7 mm)
+    W: float = 360.0                     # base plate width (X)
+    D: float = 230.0                     # base plate depth (Y)
+    H_IN: float = 25.0                   # wall height above the base plate (hub stack 18.7 mm)
+    # printed walls
+    WALL_T: float = 3.0                  # PETG wall thickness (inner face fixed, grows outward)
+    RIB: float = 3.0                     # top stiffening rib, square section, on the inner face
+    BED: float = 256.0                   # printer bed (square)
+    SPLIT_X: float = 45.0                # front/rear wall split (clear of the eDP slot and the rear cut-outs)
+    DT_NECK: float = 8.0                 # dovetail tab: neck width, head width, length
+    DT_HEAD: float = 12.0
+    DT_LEN: float = 6.0
+    DT_CLR: float = 0.15                 # dovetail socket clearance per side (glue joint)
+    COL: float = 14.0                    # corner column (inside the side walls), square
+    BOSS: float = 14.0                   # mid-span base boss, square
+    BOSS_H: float = 12.0
+    CORNER_Z: tuple = (7.0, 18.0)        # wall-to-wall screw heights above the base plate
+    COL_X: float = 7.0                   # wall-to-wall screw line, from the side wall's inner face
+    RECESS: float = 1.6                  # outer-face recess depth round each connector cut-out
+    RECESS_M: float = 2.0                # recess margin round the cut-out
     # fasteners
-    CLEAR_M3: float = 3.4                # drill in the PC for M3 (manual: 3.2-3.5)
-    INSERT_D: float = 4.0                # heat-set pocket diameter (manual: 4.0 mm)
-    INSERT_L: float = 5.7                # insert length (manual: 5-6 mm)
-    POCKET_EXTRA: float = 0.8            # room under the insert for the screw tip / displaced plastic
-    SCREW_L: float = 8.0                 # M3 button-head length
-    EDGE_HOLE: float = 10.0              # hole line distance from the joint (manual: edge distance rule)
-    # parts
-    BLOCK: float = 20.0                  # corner block cube
-    INNER_CHAMFER: float = 3.0
-    L_SEC: float = 18.0                  # l_brace square section
+    CLEAR_M3: float = 3.4                # through-hole for M3 (PC drill / printed hole)
+    CBORE_D: float = 6.5                 # counterbore for an M3 button head in the printed walls
+    CBORE_H: float = 1.2
+    INSERT_D: float = 4.0                # heat-set pocket diameter
+    INSERT_L: float = 5.7
+    POCKET_EXTRA: float = 0.8
+    SCREW_L: float = 8.0                 # M3 button-head length (base screws)
+    EDGE_HOLE: float = 10.0              # base hole line, from the old inner wall face (drill map unchanged)
+    # keyboard + clips (positions identical to the all-PC design)
+    L_SEC: float = 18.0                  # front lip block depth (was the l_brace section)
     L_LEN: float = 34.0
-    L_CHAMFER: float = 7.0
-    L_STAGGER: float = 8.0               # base pocket and wall pocket offset along the brace
-    FRONT_X: tuple = (-75.0, 75.0)       # front_clip centres (quarter points of the keyboard)
-    # keyboard + bays (placeholders until the keyboard is chosen)
-    KB: tuple = (285.0, 120.0, 20.0)     # keyboard w, d, top-of-keycaps h (measured 2026-12-05, measurements.md)
-    KB_FRAME_H: float = 8.0              # height of the keyboard case edge the clip grips
-    CLIP_LIP: float = 4.0                # clip reach over the keyboard frame
+    L_STAGGER: float = 8.0               # front lip block: base pocket offset along X (old front_clip)
+    FRONT_X: tuple = (-75.0, 75.0)
+    KB: tuple = (285.0, 120.0, 20.0)     # keyboard w, d, top-of-keycaps h (measurements.md)
+    KB_FRAME_H: float = 8.0
+    CLIP_LIP: float = 4.0
     CLIP_LIP_T: float = 2.0
     CLIP_LEN: float = 22.0
-    CLIP_BODY: float = 10.0              # clip body depth outside the keyboard
-    CLR: float = 0.4                     # keyboard-to-clip clearance
-    FRONT_BAY: float = 150.0             # manual: 140-150 (rear bay 75: manual 70-80)
-    CARRIER: tuple = (150.0, 62.0, 12.0) # fallback if carrier_mount.json is missing (w, d, tallest part)
-    STANDOFF: float = 5.0                # M3 brass standoffs under the carrier PCB
+    CLIP_BODY: float = 10.0
+    CLR: float = 0.4
+    FRONT_BAY: float = 150.0
+    SIDE_BOSS_Y: tuple = (85.36, 69.36)  # left / right mid-span boss pocket Y (old l_brace base holes)
+    # boards
+    CARRIER: tuple = (150.0, 62.0, 12.0)
+    STANDOFF: float = 5.0
     PCB_T: float = 1.6
-    DRIVER: tuple = (125.0, 60.0, 14.0)  # eDP driver board
-    EDP_SLOT: tuple = (40.0, 15.0)       # manual: 15 x 40 mm oval ribbon conduit, rear wall centre
-    QTY: dict = field(default_factory=lambda: {"corner_block": 4, "l_brace": 2, "front_clip": 2, "kb_clip": 2})
+    DRIVER: tuple = (125.0, 60.0, 14.0)
+    EDP_SLOT: tuple = (40.0, 15.0)       # oval ribbon conduit, rear wall centre
 
     @property
     def POCKET(self):
         return self.INSERT_L + self.POCKET_EXTRA
 
     @property
-    def KB_FRONT(self):                  # keyboard front edge, from the inner front wall
-        return self.L_SEC + self.CLR
+    def OUT_T(self):                     # how far the walls overhang the base plate edge
+        return self.WALL_T - self.T
+
+    # inner wall faces (unchanged from the PC walls)
+    @property
+    def XI(self):
+        return self.W / 2 - self.T
+
+    @property
+    def YI0(self):
+        return self.T
+
+    @property
+    def YI1(self):
+        return self.D - self.T
 
     @property
     def IN_W(self):
@@ -89,6 +122,14 @@ class P:
     @property
     def IN_D(self):
         return self.D - 2 * self.T
+
+    @property
+    def TOP(self):
+        return self.T + self.H_IN
+
+    @property
+    def KB_FRONT(self):                  # keyboard front edge, from the inner front wall
+        return self.L_SEC + self.CLR
 
 
 # ------------------------------------------------------------------ helpers
@@ -99,106 +140,188 @@ def box(x0, x1, y0, y1, z0, z1):
     return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
 
 
-def pocket(p: P, at, axis):
-    """Insert pocket opening on a face at `at` (on the face plane), drilled along +axis."""
-    d = p.POCKET + 0.01
+def cyl(axis, at, r, length):
+    """Cylinder of radius r starting at `at` and running `length` along +axis (negative length: -axis)."""
     x, y, z = at
+    h = abs(length)
+    s = 1 if length > 0 else -1
     if axis == "z":
-        return Pos(x, y, z + d / 2 - 0.01) * Cylinder(p.INSERT_D / 2, d)
+        return Pos(x, y, z + s * h / 2) * Cylinder(r, h)
     if axis == "x":
-        return Pos(x + d / 2 - 0.01, y, z) * Rot(0, 90, 0) * Cylinder(p.INSERT_D / 2, d)
-    return Pos(x, y + d / 2 - 0.01, z) * Rot(90, 0, 0) * Cylinder(p.INSERT_D / 2, d)
+        return Pos(x + s * h / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, h)
+    return Pos(x, y + s * h / 2, z) * Rot(90, 0, 0) * Cylinder(r, h)
 
 
-def chamfer_z(part, cx, cy, size, h):
-    """Cut a 45 deg chamfer of leg `size` off a vertical edge at (cx, cy) on the +x+y side of the part."""
-    cut = Pos(cx, cy, h / 2) * Rot(0, 0, 45) * Box(size * math.sqrt(2), size * math.sqrt(2), h + 2)
-    return part - cut
+def pocket(p: P, axis, at, sign=1):
+    return cyl(axis, at, p.INSERT_D / 2, sign * (p.POCKET + 0.01))
 
 
-def chamfer_x(part, cy, cz, size, length):
-    cut = Pos(0, cy, cz) * Rot(45, 0, 0) * Box(length + 2, size * math.sqrt(2), size * math.sqrt(2))
-    return part - cut
+def counterbored(p: P, axis, at, through, sign):
+    """M3 clearance hole of length `through` from the outer face `at` inward (sign), counterbore on the outer face."""
+    return cyl(axis, at, p.CLEAR_M3 / 2, sign * through) + cyl(axis, at, p.CBORE_D / 2, sign * p.CBORE_H)
 
 
-# ------------------------------------------------------------------ parts (local frames)
-# Each part's local frame: the faces that bear on polycarbonate are x=0 (wall A), y=0 (wall B), z=0 (base).
-def corner_block(p: P):
-    b, e = p.BLOCK, p.EDGE_HOLE
-    c = box(0, b, 0, b, 0, b)
-    c -= pocket(p, (e, e, 0), "z")          # base plate screw
-    c -= pocket(p, (0, e, e), "x")          # wall on the x=0 face
-    c -= pocket(p, (e, 0, e), "y")          # wall on the y=0 face
-    return chamfer_z(c, b, b, p.INNER_CHAMFER, b)
+def dovetail_xz(p: P, x0, zc, grow=0.0):
+    """Dovetail tab in the XZ plane (neck at x0, head at x0 + DT_LEN), through the whole wall thickness in Y."""
+    n, h, L = p.DT_NECK / 2 + grow, p.DT_HEAD / 2 + grow, p.DT_LEN + grow
+    face = Polygon((0, -n), (L, -h), (L, h), (0, n), align=None)
+    solid = Rot(90, 0, 0) * extrude(face, 1000)           # extrude Z -> world Y, through both walls
+    b = solid.bounding_box()
+    return Pos(x0, -(b.min.Y + b.max.Y) / 2, zc) * solid
 
 
-def l_brace(p: P):
-    """Runs along X; wall on the y=0 face, base on z=0."""
-    s, L, e = p.L_SEC, p.L_LEN, p.EDGE_HOLE
-    c = box(-L / 2, L / 2, 0, s, 0, s)
-    c -= pocket(p, (-p.L_STAGGER, e, 0), "z")
-    c -= pocket(p, (p.L_STAGGER, 0, e), "y")
-    return chamfer_x(c, s, s, p.L_CHAMFER, L)
+# ------------------------------------------------------------------ the walls (world frame)
+def wall_front_rear(p: P, rear):
+    """Full-width front or rear wall in world coordinates, with its features (not yet split)."""
+    t, X = p.T, p.W / 2 + p.OUT_T
+    if not rear:
+        y_out, y_in, s = -p.OUT_T, p.YI0, 1           # s: +y points inward
+    else:
+        y_out, y_in, s = p.D + p.OUT_T, p.YI1, -1
+    w = box(-X, X, y_out, y_in, t, p.TOP)
+    w += box(-p.XI + p.COL, p.XI - p.COL, y_in, y_in + s * p.RIB, p.TOP - p.RIB, p.TOP)   # top rib, between columns
+    # wall-to-wall screws into the side walls' corner columns: from outside, counterbored
+    for xs in (-1, 1):
+        x = xs * (p.XI - p.COL_X)
+        for dz in p.CORNER_Z:
+            w -= counterbored(p, "y", (x, y_out, t + dz), p.WALL_T + 0.02, s)
+    if not rear:
+        # keyboard front lips (old front_clip, now part of the wall): block + lip + base insert
+        h = p.KB_FRAME_H + p.CLR
+        for xc in p.FRONT_X:
+            blk = box(xc - p.L_LEN / 2, xc + p.L_LEN / 2, y_in, y_in + p.L_SEC, t, t + h)
+            blk += box(xc - p.L_LEN / 2, xc + p.L_LEN / 2, y_in + p.L_SEC - 0.5,
+                       y_in + p.L_SEC + p.CLR + p.CLIP_LIP, t + h, t + h + p.CLIP_LIP_T)
+            blk -= pocket(p, "z", (xc - p.L_STAGGER, y_in + p.EDGE_HOLE, t))
+            w += blk
+    else:
+        for x0, z0, x1, z1, ref in rear_cutouts_world(p):
+            w -= box(x0, x1, y_out - 1, y_in + 1, z0, z1)
+        for x0, z0, x1, z1 in recesses(p):          # overlapping neighbours merge into one recess
+            w -= box(x0, x1, y_out - 1, y_out - s * p.RECESS, z0, z1)
+        sw, sh = p.EDP_SLOT
+        zc = p.T + p.H_IN / 2
+        slot = box(-(sw - sh) / 2, (sw - sh) / 2, y_out - 1, y_in + 1, zc - sh / 2, zc + sh / 2)
+        slot += cyl("y", (-(sw - sh) / 2, y_out - 1, zc), sh / 2, s * (p.WALL_T + 2))
+        slot += cyl("y", ((sw - sh) / 2, y_out - 1, zc), sh / 2, s * (p.WALL_T + 2))
+        w -= slot
+    return w
 
 
-def front_clip(p: P):
-    """l_brace with a lip on its inner face that overhangs the keyboard's front frame edge."""
-    s, L, h = p.L_SEC, p.L_LEN, p.KB_FRAME_H + p.CLR
-    return l_brace(p) + box(-L / 2, L / 2, s - 0.5, s + p.CLR + p.CLIP_LIP, h, h + p.CLIP_LIP_T)
+def split_wall(p: P, w, rear):
+    """Left / right pieces of a full-width wall: straight cut at SPLIT_X, with a dovetail tab on the left piece
+    in the wall plate only (the rib and lips split straight)."""
+    big = 1000
+    zc = p.T + (p.H_IN - p.RIB) / 2
+    slab = (box(-big, big, p.YI1 - 0.01, p.D + p.OUT_T + 0.01, p.T, p.TOP - p.RIB) if rear else
+            box(-big, big, -p.OUT_T - 0.01, p.YI0 + 0.01, p.T, p.TOP - p.RIB))
+    tab = dovetail_xz(p, p.SPLIT_X, zc) & slab
+    sock = dovetail_xz(p, p.SPLIT_X - p.DT_CLR, zc, grow=p.DT_CLR)
+    left = (w & box(-big, p.SPLIT_X, -big, big, -big, big)) + (w & tab)
+    right = (w & box(p.SPLIT_X, big, -big, big, -big, big)) - sock
+    return left, right
+
+
+def wall_side(p: P, right):
+    """Side wall between the front and rear walls, with corner columns + a mid-span base boss."""
+    t, sx = p.T, (1 if right else -1)
+    x_out, x_in = sx * (p.W / 2 + p.OUT_T), sx * p.XI
+    w = box(x_out, x_in, p.YI0, p.YI1, t, p.TOP)
+    w += box(x_in, x_in - sx * p.RIB, p.YI0, p.YI1, p.TOP - p.RIB, p.TOP)                   # top rib
+    for y_face, s in ((p.YI0, 1), (p.YI1, -1)):                                         # corner columns
+        col = box(x_in, x_in - sx * p.COL, y_face, y_face + s * p.COL, t, p.TOP)
+        col -= pocket(p, "z", (x_in - sx * p.EDGE_HOLE, y_face + s * p.EDGE_HOLE, t))   # base screw (old corner hole)
+        for dz in p.CORNER_Z:                                                           # from the front / rear wall
+            col -= pocket(p, "y", (x_in - sx * p.COL_X, y_face, t + dz), s)
+        w += col
+    yb = p.SIDE_BOSS_Y[1 if right else 0]
+    boss = box(x_in, x_in - sx * p.BOSS, yb - p.BOSS / 2, yb + p.BOSS / 2, t, t + p.BOSS_H)
+    boss -= pocket(p, "z", (x_in - sx * p.EDGE_HOLE, yb, t))
+    return w + boss
 
 
 def kb_clip(p: P):
-    """Keyboard edge at y=0 facing -y (keyboard occupies y<0). Lip overhangs the frame by CLIP_LIP."""
+    """Keyboard edge at y=0 facing -y (keyboard occupies y<0). Lip overhangs the frame by CLIP_LIP. Local frame."""
     L, body, h = p.CLIP_LEN, p.CLIP_BODY, p.KB_FRAME_H + p.CLR
     c = box(-L / 2, L / 2, p.CLR, p.CLR + body, 0, h + p.CLIP_LIP_T)
     c += box(-L / 2, L / 2, -p.CLIP_LIP, p.CLR + body, h, h + p.CLIP_LIP_T)
-    c -= pocket(p, (0, p.CLR + body / 2, 0), "z")
+    c -= pocket(p, "z", (0, p.CLR + body / 2, 0))
     return c
 
 
-# ------------------------------------------------------------------ assembly (world frame)
-def placements(p: P):
-    """(name, local part key, world transform) for every printed part."""
-    t, W, D = p.T, p.W, p.D
-    xi0, xi1 = -W / 2 + t, W / 2 - t           # inner wall faces
-    yi0, yi1 = t, D - t
-    z0 = t                                     # top of base plate
+def kb_clip_places(p: P):
+    ky1 = p.YI0 + p.KB_FRONT + p.KB[1]
+    return [(f"kbclip_{i}", Pos(x, ky1, p.T)) for i, x in enumerate(p.FRONT_X)]
+
+
+def walls(p: P):
+    fl, fr = split_wall(p, wall_front_rear(p, rear=False), rear=False)
+    rl, rr = split_wall(p, wall_front_rear(p, rear=True), rear=True)
+    return {"wall_front_L": fl, "wall_front_R": fr, "wall_rear_L": rl, "wall_rear_R": rr,
+            "wall_left": wall_side(p, right=False), "wall_right": wall_side(p, right=True)}
+
+
+# ------------------------------------------------------------------ boards / keyboard stand-ins
+def carrier_mount():
+    return json.loads(MOUNT_JSON.read_text()) if MOUNT_JSON.exists() else None
+
+
+def carrier_rear(p: P, m):
+    return p.YI1 - m["rear_gap"]                 # chassis Y of the board's rear edge
+
+
+# Connector openings: (width, height, mouth-centre height above the PCB top). Sized for the plug to reach.
+CUTOUT = {"USB-A": (13.5, 6.5, 3.5), "USB-C": (12.0, 7.0, 1.6), "barrel": (10.5, 10.5, 6.5), "switch": (6.0, 4.0, 1.5)}
+
+
+def cutout_kind(ref):
+    return {"SW1": "switch", "J1": "barrel", "J4": "USB-C"}.get(ref, "USB-A")
+
+
+def rear_cutouts_world(p: P):
+    """(x0, z0, x1, z1, ref) in world X / Z."""
+    m = carrier_mount()
+    if not m:
+        return []
+    top = p.T + p.STANDOFF + p.PCB_T
     out = []
-    # corners: local x=0 face -> side wall, local y=0 face -> front/rear wall
-    for name, x, y, rz in (("corner_FL", xi0, yi0, 0), ("corner_FR", xi1, yi0, 90),
-                           ("corner_RR", xi1, yi1, 180), ("corner_RL", xi0, yi1, 270)):
-        out.append((name, "corner_block", Pos(x, y, z0) * Rot(0, 0, rz)))
-    ym = yi0 + p.FRONT_BAY / 2
-    out.append(("lbrace_L", "l_brace", Pos(xi0, ym, z0) * Rot(0, 0, -90)))
-    out.append(("lbrace_R", "l_brace", Pos(xi1, ym, z0) * Rot(0, 0, 90)))
-    kw, kd, _ = p.KB
-    ky1 = yi0 + p.KB_FRONT + kd
-    for i, x in enumerate(p.FRONT_X):
-        out.append((f"frontclip_{i}", "front_clip", Pos(x, yi0, z0)))
-        out.append((f"kbclip_{i}", "kb_clip", Pos(x, ky1, z0)))
+    for c in m["rear_cutouts"]:
+        w, h, zc = CUTOUT[cutout_kind(c["ref"])]
+        xc = m["chassis_x0"] + c.get("xc", (c["x0"] + c["x1"]) / 2)
+        out.append((xc - w / 2, top + zc - h / 2, xc + w / 2, top + zc + h / 2, c["ref"]))
     return out
 
 
-def panels(p: P):
-    t, W, D, H = p.T, p.W, p.D, p.H_IN
-    return {
-        "base_plate": box(-W / 2, W / 2, 0, D, 0, t),
-        "wall_front": box(-W / 2, W / 2, 0, t, t, t + H),
-        "wall_rear": box(-W / 2, W / 2, D - t, D, t, t + H),
-        "wall_left": box(-W / 2, -W / 2 + t, t, D - t, t, t + H),
-        "wall_right": box(W / 2 - t, W / 2, t, D - t, t, t + H),
-    }
+def recesses(p: P):
+    """Outer-face recesses round the cut-outs (plug overmoulds sit in them), merged where they overlap."""
+    m, out = p.RECESS_M, []
+    for x0, z0, x1, z1, _ in sorted(rear_cutouts_world(p)):
+        r = [x0 - m, z0 - m, x1 + m, z1 + m]
+        if out and r[0] <= out[-1][2]:
+            o = out[-1]
+            out[-1] = [o[0], min(o[1], r[1]), max(o[2], r[2]), max(o[3], r[3])]
+        else:
+            out.append(r)
+    return [tuple(r) for r in out]
+
+
+def carrier_board(p: P, m):
+    x0, y1 = m["chassis_x0"], carrier_rear(p, m)
+    z0 = p.T + p.STANDOFF
+    b = box(x0, x0 + m["board_w"], y1 - m["board_l"], y1, z0, z0 + p.PCB_T)
+    b += box(x0 + 1, x0 + m["board_w"] - 1, y1 - 16, y1, z0 + p.PCB_T, z0 + p.PCB_T + 11)
+    return b
 
 
 def stand_ins(p: P):
     t = p.T
     kw, kd, kh = p.KB
-    ky0 = t + p.KB_FRONT
-    rear_y1 = p.D - t - 3
+    ky0 = p.YI0 + p.KB_FRONT
+    rear_y1 = p.YI1 - 3
     cw, cd, ch = p.CARRIER
     m = carrier_mount()
     dw, dd, dh = p.DRIVER
-    li = p.CLIP_LIP + 1                       # keycaps start inside the frame lip
+    li = p.CLIP_LIP + 1
     kb = box(-kw / 2, kw / 2, ky0, ky0 + kd, t, t + p.KB_FRAME_H)
     kb += box(-kw / 2 + li, kw / 2 - li, ky0 + li, ky0 + kd - li, t + p.KB_FRAME_H, t + kh)
     return {
@@ -209,190 +332,138 @@ def stand_ins(p: P):
     }
 
 
-def carrier_mount():
-    return json.loads(MOUNT_JSON.read_text()) if MOUNT_JSON.exists() else None
+def base_plate(p: P):
+    return box(-p.W / 2, p.W / 2, 0, p.D, 0, p.T)
 
 
-def carrier_rear(p: P, m):
-    return p.D - p.T - m["rear_gap"]            # chassis Y of the board's rear edge
-
-
-# Connector mouth openings in the rear wall: (width, height, mouth-centre height above the PCB top).
-# Sized for the PLUG to reach the receptacle: USB-C and barrel plugs need their overmould to pass the wall.
-CUTOUT = {"USB-A": (13.5, 6.5, 3.5), "USB-C": (12.0, 7.0, 1.6), "barrel": (10.5, 10.5, 6.5), "switch": (6.0, 4.0, 1.5)}
-
-
-def cutout_kind(ref):
-    return {"SW1": "switch", "J1": "barrel", "J4": "USB-C"}.get(ref, "USB-A")
-
-
-def rear_cutouts(p: P):
-    """(x0, y0, x1, y1, ref) in rear-wall panel coords (viewed from the rear, origin lower-left)."""
+# ------------------------------------------------------------------ base drill map
+def base_holes(p: P):
+    """(x, y, who) world XY of every base-plate hole: same positions as the all-PC design's drill map."""
+    e, xi = p.EDGE_HOLE, p.XI
+    h = []
+    for sx, nm in ((-1, "L"), (1, "R")):
+        h.append((sx * (xi - e), p.YI0 + e, f"wall_{'left' if sx < 0 else 'right'} front column"))
+        h.append((sx * (xi - e), p.YI1 - e, f"wall_{'left' if sx < 0 else 'right'} rear column"))
+        h.append((sx * (xi - e), p.SIDE_BOSS_Y[0 if sx < 0 else 1], f"wall_{'left' if sx < 0 else 'right'} boss"))
+    for xc in p.FRONT_X:
+        h.append((xc - p.L_STAGGER, p.YI0 + e, "wall_front lip"))
+    for name, loc in kb_clip_places(p):
+        v = loc.position
+        h.append((v.X, v.Y + p.CLR + p.CLIP_BODY / 2, name))
     m = carrier_mount()
-    if not m:
-        return []
-    top = p.STANDOFF + p.PCB_T                  # PCB top above the base plate top = wall bottom edge
-    out = []
-    for c in m["rear_cutouts"]:
-        w, h, zc = CUTOUT[cutout_kind(c["ref"])]
-        xc = m["chassis_x0"] + c.get("xc", (c["x0"] + c["x1"]) / 2)   # chassis X of the mouth axis
-        px = p.W / 2 - xc                                     # rear view mirrors X
-        out.append((px - w / 2, top + zc - h / 2, px + w / 2, top + zc + h / 2, c["ref"]))
-    return out
-
-
-def carrier_board(p: P, m):
-    """Board slab on its standoffs + an envelope for its tallest parts (barrel jacks, ~11 mm)."""
-    x0, y1 = m["chassis_x0"], carrier_rear(p, m)
-    z0 = p.T + p.STANDOFF
-    b = box(x0, x0 + m["board_w"], y1 - m["board_l"], y1, z0, z0 + p.PCB_T)
-    b += box(x0 + 1, x0 + m["board_w"] - 1, y1 - 16, y1, z0 + p.PCB_T, z0 + p.PCB_T + 11)
-    return b
-
-
-def assembly(p: P):
-    parts = {"corner_block": corner_block(p), "l_brace": l_brace(p), "front_clip": front_clip(p),
-             "kb_clip": kb_clip(p)}
-    placed = {name: loc * parts[key] for name, key, loc in placements(p)}
-    return parts, placed
-
-
-# ------------------------------------------------------------------ drill map (panel-local 2D)
-def drill_map(p: P):
-    """Hole centres per panel, in mm from the panel's lower-left corner as seen from OUTSIDE.
-
-    Derived from the placed parts so the map always matches the model.
-    base_plate is seen from below (front edge at the bottom of the drawing, left/right mirrored).
-    """
-    t, W, D, e = p.T, p.W, p.D, p.EDGE_HOLE
-    holes = {k: [] for k in panels(p)}
-    for name, key, loc in placements(p):
-        def world(lx, ly, lz):
-            v = (loc * Pos(lx, ly, lz)).position
-            return v.X, v.Y, v.Z
-        if key == "corner_block":
-            pts = [("base", world(e, e, 0)), ("wallx", world(0, e, e)), ("wally", world(e, 0, e))]
-        elif key in ("l_brace", "front_clip"):
-            pts = [("base", world(-p.L_STAGGER, e, 0)), ("wally", world(p.L_STAGGER, 0, e))]
-        else:
-            pts = [("base", world(0, p.CLR + p.CLIP_BODY / 2, 0))]
-        for face, (x, y, z) in pts:
-            if face == "base":
-                holes["base_plate"].append((W / 2 - x, y, name))          # from below: x mirrored
-            elif abs(y - t) < 1e-6:
-                holes["wall_front"].append((x + W / 2, z - t, name))      # seen from the front
-            elif abs(y - (D - t)) < 1e-6:
-                holes["wall_rear"].append((W / 2 - x, z - t, name))       # seen from the rear
-            elif x < 0:
-                holes["wall_left"].append((D - t - y, z - t, name))       # seen from the left
-            else:
-                holes["wall_right"].append((y - t, z - t, name))          # seen from the right
-    m = carrier_mount()
-    if m:                                                                  # carrier PCB standoffs
+    if m:
         for i, (hx, hy) in enumerate(m["holes"]):
-            x, y = m["chassis_x0"] + hx, carrier_rear(p, m) - hy
-            holes["base_plate"].append((W / 2 - x, y, f"carrier_H{i + 1}"))
-    return holes
+            h.append((m["chassis_x0"] + hx, carrier_rear(p, m) - hy, f"carrier_H{i + 1} standoff"))
+    return h
 
 
-def panel_size(p: P, k):
-    return {"base_plate": (p.W, p.D), "wall_front": (p.W, p.H_IN), "wall_rear": (p.W, p.H_IN),
-            "wall_left": (p.IN_D, p.H_IN), "wall_right": (p.IN_D, p.H_IN)}[k]
+OLD_BASE_HOLES = [(-167.64, 12.36), (167.64, 12.36), (167.64, 217.64), (-167.64, 217.64), (-167.64, 85.36),
+                  (167.64, 69.36), (-83.0, 12.36), (67.0, 12.36)]     # all-PC design: corners, l_braces, front clips
 
 
-def write_svg(p: P, k, holes, path):
-    w, h = panel_size(p, k)
-    m = 12
+def write_base_svg(p: P, holes, path):
+    """Base plate seen from BELOW (front edge at the bottom, left/right mirrored), 1:1."""
+    w, h, m = p.W, p.D, 12
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w + 2 * m}mm" height="{h + 2 * m + 10}mm" '
          f'viewBox="{-m} {-m - 10} {w + 2 * m} {h + 2 * m + 10}" font-family="sans-serif">',
          f'<rect x="0" y="0" width="{w}" height="{h}" fill="none" stroke="black" stroke-width="0.3"/>',
-         f'<text x="0" y="-4" font-size="4">{k}  {w:.1f} x {h:.1f} mm, {p.T} mm PC  -  '
-         f'viewed from outside; origin = lower-left; 1:1 at 100% print</text>']
+         f'<text x="0" y="-4" font-size="4">base_plate  {w:.0f} x {h:.0f} mm, {p.T} mm PC - viewed from BELOW, '
+         f'front edge at the bottom; 1:1 at 100% print; {p.CLEAR_M3} mm holes</text>']
     for x, y, _ in holes:
-        Y = h - y
-        s.append(f'<circle cx="{x:.2f}" cy="{Y:.2f}" r="{p.CLEAR_M3 / 2}" fill="none" stroke="red" stroke-width="0.25"/>')
-        s.append(f'<path d="M{x - 3:.2f},{Y:.2f}H{x + 3:.2f}M{x:.2f},{Y - 3:.2f}V{Y + 3:.2f}" stroke="red" stroke-width="0.15"/>')
-    for x0, y0, x1, y1, ref in (rear_cutouts(p) if k == "wall_rear" else []):
-        s.append(f'<rect x="{x0:.2f}" y="{h - y1:.2f}" width="{x1 - x0:.2f}" height="{y1 - y0:.2f}" '
-                 f'fill="none" stroke="green" stroke-width="0.3"/>')
-        s.append(f'<text x="{(x0 + x1) / 2:.2f}" y="{h - y1 - 1:.2f}" font-size="2.2" text-anchor="middle" '
-                 f'fill="green">{ref}</text>')
-    if k == "wall_rear":
-        sw, sh = p.EDP_SLOT
-        cx, cy = w / 2, h - p.H_IN / 2
-        s.append(f'<rect x="{cx - sw / 2}" y="{cy - sh / 2}" width="{sw}" height="{sh}" rx="{sh / 2}" '
-                 f'fill="none" stroke="blue" stroke-width="0.3"/>')
-        s.append(f'<text x="{cx}" y="{cy + 1.5}" font-size="3" text-anchor="middle" fill="blue">eDP slot</text>')
+        X, Y = w / 2 - x, h - y
+        s.append(f'<circle cx="{X:.2f}" cy="{Y:.2f}" r="{p.CLEAR_M3 / 2}" fill="none" stroke="red" stroke-width="0.25"/>')
+        s.append(f'<path d="M{X - 3:.2f},{Y:.2f}H{X + 3:.2f}M{X:.2f},{Y - 3:.2f}V{Y + 3:.2f}" stroke="red" stroke-width="0.15"/>')
     s.append("</svg>")
     path.write_text("\n".join(s))
+
+
+# ------------------------------------------------------------------ print orientation
+def print_pose(p: P, name, part):
+    """Wall lying on its outer face, long axis along X, moved to the origin. kb_clip lip-down."""
+    if name.startswith("wall_front"):
+        part = Rot(90, 0, 0) * part                  # outer face (-Y) -> down
+    elif name.startswith("wall_rear"):
+        part = Rot(-90, 0, 0) * part                 # outer face (+Y) -> down
+    elif name == "wall_left":
+        part = Rot(0, 0, 90) * Rot(0, -90, 0) * part  # outer face (-X) -> down, length along X
+    elif name == "wall_right":
+        part = Rot(0, 0, 90) * Rot(0, 90, 0) * part
+    elif name == "kb_clip":
+        part = Rot(180, 0, 0) * part
+    b = part.bounding_box()
+    return Pos(-b.min.X, -b.min.Y, -b.min.Z) * part
 
 
 # ------------------------------------------------------------------ checks
 def report(p: P):
     rows = []
     row = lambda ok, n, d: rows.append((ok, n, d))   # noqa: E731
-    parts, placed = assembly(p)
-    pan, si = panels(p), stand_ins(p)
+    W_ = walls(p)
+    clip = kb_clip(p)
+    placed_clips = {n: loc * clip for n, loc in kb_clip_places(p)}
+    si = stand_ins(p)
+    base = base_plate(p)
 
-    row(p.SCREW_L - p.T <= p.POCKET - 0.3 and p.SCREW_L - p.T >= p.INSERT_L * 0.6, "screw engagement",
-        f"M3x{p.SCREW_L:.0f} - {p.T} mm PC = {p.SCREW_L - p.T:.1f} mm into a {p.INSERT_L} mm insert "
-        f"(pocket {p.POCKET:.1f} deep)")
-    gap = p.EDGE_HOLE - p.INSERT_D / 2 - p.POCKET
-    row(gap >= 0.8, "corner pockets don't meet", f"{gap:.1f} mm of PETG between the pocket bottoms and the neighbours")
-    wall_min = p.EDGE_HOLE - p.INSERT_D / 2
-    row(wall_min >= 1.6 * 2, "pocket wall", f"{wall_min:.1f} mm of PETG round each insert")
-    ls = p.L_STAGGER * 2 - p.INSERT_D
-    row(ls >= 3, "l_brace pockets staggered", f"{ls:.1f} mm apart along the brace")
-    # edge distances in the drill map
-    dm = drill_map(p)
-    worst = min(min(x, y, panel_size(p, k)[0] - x, panel_size(p, k)[1] - y)
-                for k, hs in dm.items() for x, y, _ in hs)
-    row(worst >= p.EDGE_HOLE - 0.01, "hole edge distance", f"closest hole centre {worst:.1f} mm from a panel edge")
-    # rear-wall connector cut-outs (from the carrier PCB)
-    cuts = rear_cutouts(p)
+    # bed fit (print orientation)
+    fits = []
+    for k, part in {**W_, "kb_clip": clip}.items():
+        b = print_pose(p, k, part).bounding_box()
+        fits.append((k, b.size.X, b.size.Y, b.size.Z))
+    worst = max(max(x, y) for _, x, y, _ in fits)
+    row(all(x <= p.BED - 6 and y <= p.BED - 6 for _, x, y, _ in fits), "every part fits the bed",
+        f"largest {worst:.1f} mm on a {p.BED:.0f} bed (3 mm brim margin) - " +
+        ", ".join(f"{k} {x:.0f}x{y:.0f}x{z:.0f}" for k, x, y, z in fits))
+    # screws
+    row(p.SCREW_L - p.T <= p.POCKET - 0.3 and p.SCREW_L - p.T >= p.INSERT_L * 0.6, "base screw engagement",
+        f"M3x{p.SCREW_L:.0f} - {p.T} PC = {p.SCREW_L - p.T:.1f} mm into a {p.INSERT_L} insert (pocket {p.POCKET:.1f})")
+    cs = p.WALL_T - p.CBORE_H
+    row(6.0 - cs <= p.POCKET - 0.3 and 6.0 - cs >= p.INSERT_L * 0.6, "corner screw engagement (M3x6)",
+        f"M3x6 through {cs:.1f} mm of wall below the counterbore = {6 - cs:.1f} mm into the column insert")
+    row(p.EDGE_HOLE - p.INSERT_D / 2 >= 3.0, "PETG round the base inserts",
+        f"{p.EDGE_HOLE - p.INSERT_D / 2:.1f} mm to the wall face")
+    gap = (p.EDGE_HOLE - p.INSERT_D / 2) - p.POCKET          # horizontal pocket tip vs the vertical pocket
+    row(gap >= 1.0, "column pockets don't meet",
+        f"corner-screw pockets end {gap:.1f} mm short of the base-screw pocket")
+    # base drill map unchanged
+    hs = base_holes(p)
+    new = [(round(x, 2), round(y, 2)) for x, y, _ in hs]
+    missing = [h for h in OLD_BASE_HOLES if all(math.hypot(h[0] - x, h[1] - y) > 0.01 for x, y in new)]
+    row(not missing, "base drill map unchanged", f"{len(hs)} holes, all {len(OLD_BASE_HOLES)} wall/clip holes at the "
+        "all-PC positions" if not missing else f"moved: {missing}")
+    # cut-outs
+    cuts = rear_cutouts_world(p)
     if cuts:
-        sw, sh = p.EDP_SLOT
-        slot = (p.W / 2 - sw / 2, p.W / 2 + sw / 2)
-        cs = sorted(cuts)
-        webs = [b[0] - a[2] for a, b in zip(cs, cs[1:])]
-        edge = min(min(c[1], p.H_IN - c[3]) for c in cuts)
+        cs_ = sorted(cuts)
+        webs = [b[0] - a[2] for a, b in zip(cs_, cs_[1:])]
+        edge = min(min(c[1] - p.T, p.TOP - p.RIB - c[3]) for c in cuts)
+        slot = (-p.EDP_SLOT[0] / 2, p.EDP_SLOT[0] / 2)
         slot_gap = min(min(abs(c[0] - slot[1]), abs(slot[0] - c[2])) for c in cuts)
-        hole_gap = min(math.hypot(max(c[0] - x, 0, x - c[2]), max(c[1] - y, 0, y - c[3])) - p.CLEAR_M3 / 2
-                       for c in cuts for x, y, _ in drill_map(p)["wall_rear"])
-        row(min(webs) >= 2.0 and edge >= 1.2 and slot_gap >= 3 and hole_gap >= 3, "rear-wall cut-outs",
-            f"{len(cuts)} openings; min web {min(webs):.1f} mm, {edge:.1f} mm to the wall edge, "
-            f"{slot_gap:.1f} mm to the eDP slot, {hole_gap:.1f} mm to a screw hole")
+        split_gap = min(min(abs(c[0] - p.SPLIT_X), abs(c[2] - p.SPLIT_X)) for c in cuts)
+        row(min(webs) >= 1.5 and edge >= 1.0 and slot_gap >= 3 and split_gap >= p.DT_LEN + 3, "rear-wall cut-outs",
+            f"{len(cuts)} openings in {len(recesses(p))} recesses; min web {min(webs):.1f} mm, {edge:.1f} mm to base/rib, "
+            f"{slot_gap:.1f} mm to the eDP slot, {split_gap:.1f} mm to the split")
+        row(None, "plug reach", f"wall {p.WALL_T} mm, {p.WALL_T - p.RECESS:.1f} mm at the cut-outs (outer-face recess "
+            f"{p.RECESS} mm); the PC wall was {p.T} mm")
     else:
         row(None, "rear-wall cut-outs", "carrier_mount.json not found - run gen_carrier_pcb.py")
-    # wall height vs parts
-    row(p.BLOCK <= p.H_IN + 1e-6, "corner block height", f"{p.BLOCK:.0f} mm block in a {p.H_IN:.0f} mm wall (" + ("flush top" if abs(p.BLOCK - p.H_IN) < 0.1 else f"top {p.H_IN - p.BLOCK:.0f} mm below the rim") + ")")
-    row(p.KB[2] <= p.H_IN, "keyboard below the rim", f"keys {p.KB[2]:.0f} mm vs walls {p.H_IN:.0f} mm (placeholder keyboard)")
-    # bay split
-    rear_bay = p.IN_D - p.FRONT_BAY
-    row(70 <= rear_bay <= 80 + 1e-6, "rear bay depth", f"{rear_bay:.0f} mm (manual 70-80) behind a {p.FRONT_BAY:.0f} mm front well")
-    kb_y1 = p.T + p.KB_FRONT + p.KB[1] + p.CLR + p.CLIP_BODY
-    row(kb_y1 <= p.T + p.FRONT_BAY, "keyboard + rear clips in the front well",
-        f"rear clips end {kb_y1 - p.T:.0f} mm from the front wall (well is {p.FRONT_BAY:.0f})")
+    # rear-bay depth / keyboard
+    row(70 <= p.IN_D - p.FRONT_BAY <= 80 + 1e-6, "rear bay depth", f"{p.IN_D - p.FRONT_BAY:.0f} mm (manual 70-80)")
+    row(p.KB[2] <= p.H_IN, "keyboard below the rim", f"keys {p.KB[2]:.0f} mm vs walls {p.H_IN:.0f} mm")
     # interference
-    hits = []
-    solids = {**placed, **pan, **si}
-    keys = list(solids)
+    solids = {**W_, **placed_clips, **si, "base_plate": base}
+    keys, hits = list(solids), []
     for i, a in enumerate(keys):
         for b in keys[i + 1:]:
-            if a in pan and b in pan:
-                continue
             A, B = solids[a], solids[b]
             ba, bb = A.bounding_box(), B.bounding_box()
             if (ba.min.X > bb.max.X or bb.min.X > ba.max.X or ba.min.Y > bb.max.Y or
                     bb.min.Y > ba.max.Y or ba.min.Z > bb.max.Z or bb.min.Z > ba.max.Z):
                 continue
             if (A & B).volume > 0.5:
-                hits.append(f"{a}x{b}")
-    row(not hits, "no interference (parts, panels, boards, keyboard)", ", ".join(hits) or "clear")
-    # print time-ish
-    vol = sum(parts[k].volume * n for k, n in p.QTY.items()) / 1000
-    row(None, "PETG volume", f"{vol:.1f} cm3 solid ({vol * 1.27:.0f} g at 100% - 40% gyroid prints well under that)")
-
+                hits.append(f"{a} x {b}")
+    row(not hits, "no interference (walls, clips, base, boards, keyboard)", ", ".join(hits) or "clear")
+    vol = (sum(v.volume for v in W_.values()) + 2 * clip.volume) / 1000
+    row(None, "PETG", f"{vol:.0f} cm3 solid ({vol * 1.27:.0f} g); walls at 4 perimeters + 30% infill print well under that")
     sym = {True: "PASS", False: "FAIL", None: "INFO"}
     for ok, n, d in rows:
         print(f"  [{sym[ok]}] {n:46s} {d}")
@@ -404,93 +475,102 @@ COL = {"panel": "#cfe3ee", "part": "#e8743b", "kb": "#3c4043", "board": "#2e7d32
 
 
 def export(p: P):
-    parts, placed = assembly(p)
-    (OUT / "stl").mkdir(parents=True, exist_ok=True)
-    (OUT / "step").mkdir(parents=True, exist_ok=True)
-    (OUT / "drill").mkdir(parents=True, exist_ok=True)
-    # print orientation
+    for d in ("stl", "step", "drill"):
+        (OUT / d).mkdir(parents=True, exist_ok=True)
+    for old in ("corner_block", "l_brace", "front_clip"):          # superseded by the printed walls
+        for f in (OUT / "stl" / f"{old}.stl", OUT / "step" / f"{old}.step"):
+            f.unlink(missing_ok=True)
+    for old in ("wall_front", "wall_rear", "wall_left", "wall_right"):
+        (OUT / "drill" / f"{old}.svg").unlink(missing_ok=True)
+    W_ = walls(p)
+    parts = {**W_, "kb_clip": kb_clip(p)}
+    sizes = {}
     for k, part in parts.items():
-        if k == "kb_clip":                       # lip on the bed
-            part = Rot(180, 0, 0) * part
-        elif k == "front_clip":                  # wall face on the bed: the lip grows straight up
-            part = Rot(-90, 0, 0) * part
-        part = Pos(0, 0, -part.bounding_box().min.Z) * part
-        export_stl(part, str(OUT / "stl" / f"{k}.stl"))
-        export_step(part, str(OUT / "step" / f"{k}.step"))
+        posed = print_pose(p, k, part)
+        sizes[k] = posed.bounding_box().size
+        export_stl(posed, str(OUT / "stl" / f"{k}.stl"))
+        export_step(posed, str(OUT / "step" / f"{k}.step"))
     kids = []
-    for k, s in {**panels(p), **placed, **stand_ins(p)}.items():
-        c = COL["panel"] if k in panels(p) else COL["kb"] if k == "keyboard" else \
+    placed = {**W_, **{n: loc * kb_clip(p) for n, loc in kb_clip_places(p)}}
+    for k, s in {"base_plate": base_plate(p), **placed, **stand_ins(p)}.items():
+        c = COL["panel"] if k == "base_plate" else COL["kb"] if k == "keyboard" else \
             COL["board"] if k in ("carrier_pcb", "edp_driver") else COL["part"]
         s.label, s.color = k, Color(int(c.lstrip("#"), 16))
         kids.append(s)
     export_step(Compound(children=kids, label="lower_chassis"), str(OUT / "step" / "lower_chassis_assembly.step"))
 
-    dm = drill_map(p)
-    lines = []
-    for k, hs in dm.items():
-        write_svg(p, k, hs, OUT / "drill" / f"{k}.svg")
-        w, h = panel_size(p, k)
-        lines.append(f"\n{k}  ({w:.1f} x {h:.1f} mm)  - viewed from outside, origin lower-left")
-        for x, y, who in sorted(hs):
-            lines.append(f"    x {x:7.1f}   y {y:6.1f}    {who}")
-    bb = {k: v.bounding_box() for k, v in parts.items()}
-    n_ins = 3 * p.QTY["corner_block"] + 2 * (p.QTY["l_brace"] + p.QTY["front_clip"]) + p.QTY["kb_clip"]
+    hs = base_holes(p)
+    write_base_svg(p, hs, OUT / "drill" / "base_plate.svg")
+    n_col, n_boss, n_lip, n_clip = 4, 2, 2, 2
     txt = [
-        "Lapdock lower chassis - print + cut list (generated by build_lower.py)",
+        "Lapdock lower chassis - print + cut list (generated by build_lower.py, printed-wall version)",
         "",
-        "PRINT (PETG, 4 walls, 40% gyroid, 0.2 mm layers)",
+        "PRINT (PETG, 0.2 mm layers, 4 perimeters, 30% gyroid, brim or mouse ears on the long walls)",
     ]
-    for k, n in p.QTY.items():
-        b = bb[k]
-        txt.append(f"  {k:14s} x{n}   {b.size.X:5.1f} x {b.size.Y:5.1f} x {b.size.Z:5.1f} mm   stl/{k}.stl")
+    for k, s in sizes.items():
+        txt.append(f"  {k:13s} x{2 if k == 'kb_clip' else 1}   {s.X:6.1f} x {s.Y:5.1f} x {s.Z:5.1f} mm   stl/{k}.stl")
     txt += [
-        "  STLs are already in print orientation: kb_clip lip-down, front_clip on its wall face (no lip overhang).",
+        "  STLs are in print orientation: walls on their OUTER face (cut-outs / recesses are vertical holes,",
+        "  bosses and lips grow up); kb_clip lip-down.",
+        f"  Front and rear walls are two pieces each, joined by a dovetail at x = +{p.SPLIT_X:.0f} mm (glue it:",
+        "  CA or epoxy; slide the tab in from above). Dry-fit first: the socket has 0.15 mm clearance per side.",
         "",
         f"CUT ({p.T} mm polycarbonate)",
-        f"  base_plate   x1   {p.W:.1f} x {p.D:.1f}",
-        f"  wall_front   x1   {p.W:.1f} x {p.H_IN:.1f}",
-        f"  wall_rear    x1   {p.W:.1f} x {p.H_IN:.1f}   + {p.EDP_SLOT[0]:.0f} x {p.EDP_SLOT[1]:.0f} eDP slot, centred, "
-        f"+ {len(rear_cutouts(p))} connector cut-outs (below)",
-        f"  wall_side    x2   {p.IN_D:.1f} x {p.H_IN:.1f}   (fit between front and rear walls)",
+        f"  base_plate   x1   {p.W:.0f} x {p.D:.0f}  (unchanged)",
         "",
         "HARDWARE",
-        f"  M3 heat-set inserts  x{n_ins}  ({p.INSERT_D:.1f} mm pocket, {p.INSERT_L} mm long)",
-        f"  M3 x {p.SCREW_L:.0f} button-head   x{n_ins}",
-        "  4 stick-on rubber feet (base-plate screw heads stand ~1.7 mm proud underneath)",
+        f"  M3 heat-set inserts      x{n_col * (1 + len(p.CORNER_Z)) + n_boss + n_lip + n_clip}"
+        f"  ({p.INSERT_D:.1f} mm pockets: {n_col} corner columns x {1 + len(p.CORNER_Z)}, {n_boss} side bosses, "
+        f"{n_lip} front lips, {n_clip} kb clips)",
+        f"  M3 x {p.SCREW_L:.0f} button-head      x{n_col + n_boss + n_lip + n_clip}  (base, from below)",
+        f"  M3 x 6 button-head       x{n_col * len(p.CORNER_Z)}  (corners: through the front / rear walls into the side "
+        "walls' columns, heads in the printed counterbores)",
+        "  4 stick-on rubber feet",
         "",
-        f"DRILL  {p.CLEAR_M3} mm through every mark below (drill/*.svg are 1:1 drawings of the same).",
-    ] + lines
-    if rear_cutouts(p):
-        txt += ["", "REAR-WALL CONNECTOR CUT-OUTS  (viewed from the rear, origin lower-left; x0..x1, y0..y1)",
-                "  sized so plugs reach the carrier PCB's receptacles 3 mm behind the outer face - test-fit one USB-A first"]
-        for x0, y0, x1, y1, ref in sorted(rear_cutouts(p)):
-            txt.append(f"    {ref:4s} {cutout_kind(ref):7s} x {x0:6.1f}..{x1:6.1f}   y {y0:5.1f}..{y1:5.1f}")
+        "ASSEMBLY",
+        "  1. Glue each front / rear wall's two halves (dovetail). Let it cure flat.",
+        "  2. Heat-set every insert (pockets open toward the base or toward the front / rear walls).",
+        "  3. Screw the side walls to the front and rear walls (M3 x 6 at each corner), then the frame to the",
+        "     base plate from below (M3 x 8). The walls overhang the base edge by "
+        f"{p.OUT_T:.2f} mm all round.",
+        "",
+        f"BASE PLATE DRILL MAP  {p.CLEAR_M3} mm holes, same positions as before (drill/base_plate.svg, seen from below)",
+        "  world X (from the centre line, + = right seen from above), Y (from the front edge):",
+    ]
+    for x, y, who in sorted(hs, key=lambda h: (h[1], h[0])):
+        txt.append(f"    x {x:7.2f}   y {y:7.2f}    {who}")
+    if rear_cutouts_world(p):
+        txt += ["", "REAR-WALL CONNECTOR CUT-OUTS (printed in; world X, Z above the table)"]
+        for x0, z0, x1, z1, ref in sorted(rear_cutouts_world(p)):
+            txt.append(f"    {ref:4s} {cutout_kind(ref):7s} x {x0:7.1f}..{x1:7.1f}   z {z0:5.1f}..{z1:5.1f}")
     (OUT / "PARTS.txt").write_text("\n".join(txt) + "\n")
 
 
 def renders(p: P):
     rd = OUT / "render"
     rd.mkdir(parents=True, exist_ok=True)
-    parts, placed = assembly(p)
-    pan, si = panels(p), stand_ins(p)
-    items = [(s, COL["panel"]) for k, s in pan.items() if k not in ("wall_front", "wall_left")]
-    items += [(s, COL["part"]) for s in placed.values()]
+    W_ = walls(p)
+    si = stand_ins(p)
+    clips = [loc * kb_clip(p) for _, loc in kb_clip_places(p)]
+    items = [(base_plate(p), COL["panel"])]
+    items += [(s, COL["part"]) for k, s in W_.items() if not k.startswith("wall_front")]
+    items += [(c, COL["part"]) for c in clips]
     items += [(si["keyboard"], COL["kb"]), (si["carrier_pcb"], COL["board"]), (si["edp_driver"], COL["board"])]
     render_views(items, rd / "assembly.png",
-                 views=[(-30, 40, "lower chassis (front + left walls hidden)"), (0, 90, "top")],
-                 title="lower chassis - PC panels, PETG connectors (orange), placeholder keyboard + boards")
-    # close-up of one front corner with walls ghosted away
-    cl = box(-p.W / 2 - 5, -p.W / 2 + 45, -5, 45, -1, 30)
-    near = [(pan["base_plate"] & cl, COL["panel"]), (pan["wall_left"] & cl, COL["panel"])]
-    near += [(placed["corner_FL"], COL["part"])]
-    render_views(near, rd / "corner_closeup.png", views=[(-35, 30, "front-left corner (front wall hidden)")])
+                 views=[(-30, 40, "lower chassis (front wall hidden)"), (0, 90, "top")],
+                 title="lower chassis - PC base, printed PETG walls (orange), placeholder keyboard + boards")
+    items = [(base_plate(p), COL["panel"])] + [(s, COL["part"]) for s in W_.values()]
+    render_views(items, rd / "rear_view.png", views=[(180, 20, "rear wall: cut-outs, eDP slot, dovetail")])
+    cl = box(-p.W / 2 - 5, -p.W / 2 + 45, -5, 45, -1, 40)
+    near = [(base_plate(p) & cl, COL["panel"]), (W_["wall_left"] & cl, COL["part"]), (W_["wall_front_L"] & cl, COL["part"])]
+    render_views(near, rd / "corner_closeup.png", views=[(-35, 30, "front-left corner"), (145, 30, "from inside")])
     items, x = [], 0.0
-    for k, part in parts.items():
-        b = part.bounding_box()
-        items.append((Pos(x - b.min.X, -b.center().Y, -b.min.Z) * part, COL["part"]))
-        x += b.size.X + 8
-    render_views(items, rd / "parts.png", views=[(-30, 35, "corner_block, l_brace, front_clip, kb_clip"),
-                                                  (150, 35, "back side: insert pockets")], size=800)
+    for k, part in {**W_, "kb_clip": kb_clip(p)}.items():
+        pp = print_pose(p, k, part)
+        b = pp.bounding_box()
+        items.append((Pos(0, x - b.min.Y, 0) * pp, COL["part"]))
+        x += b.size.Y + 10
+    render_views(items, rd / "parts.png", views=[(-30, 50, "print layout (each part on its outer face)")], size=900)
 
 
 def main():
@@ -501,7 +581,7 @@ def main():
     print("checks:")
     ok = report(p)
     export(p)
-    print(f"wrote {OUT.relative_to(HERE)}/stl, step, drill, PARTS.txt")
+    print(f"wrote {OUT.relative_to(HERE)}/stl, step, drill/base_plate.svg, PARTS.txt")
     if not a.no_render:
         renders(p)
         print(f"wrote {OUT.relative_to(HERE)}/render")
