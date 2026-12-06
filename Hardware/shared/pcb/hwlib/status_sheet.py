@@ -217,8 +217,8 @@ def status_rules(ws, rng):
                                                        font=Font(name=FONT, bold=True, color='FFFFFF') if loud else None))
 
 
-SPECTRUM = [(0.0, (0xE5, 0x1F, 0x1F)), (0.25, (0xFF, 0x8C, 0x00)), (0.5, (0xFF, 0xD6, 0x00)),
-            (0.75, (0x3C, 0xB0, 0x43)), (1.0, (0x1E, 0x6F, 0xE0))]      # red, orange, yellow, green, blue
+SPECTRUM = [(0.0, (0xE5, 0x1F, 0x1F)), (1 / 3, (0xFF, 0x8C, 0x00)), (2 / 3, (0xFF, 0xD6, 0x00)),
+            (1.0, (0x2E, 0xA0, 0x3A))]                                    # red, orange, yellow, green
 
 
 def spectrum(x):
@@ -230,12 +230,12 @@ def spectrum(x):
 
 
 def readiness_rules(ws, rng):
-    """Percent cells coloured along red-orange-yellow-green-blue in 5 % bands (Excel scales stop at 3 colours)."""
+    """Percent cells coloured along red-orange-yellow-green in 5 % bands (Excel scales stop at 3 colours)."""
     tl = rng.split(':')[0]
     for i in range(20):
         lo, hi = i / 20, (i + 1) / 20
         cond = f'AND(ISNUMBER({tl}),{tl}>={lo},{tl}<{hi})' if i < 19 else f'AND(ISNUMBER({tl}),{tl}>={lo})'
-        dark = (lo + hi) / 2 < 0.12 or (lo + hi) / 2 > 0.62
+        dark = (lo + hi) / 2 < 0.15 or (lo + hi) / 2 > 0.82
         ws.conditional_formatting.add(rng, FormulaRule(formula=[cond], fill=PatternFill('solid', fgColor=spectrum((lo + hi) / 2)),
                                                        font=Font(name=FONT, bold=True, color='FFFFFF' if dark else '000000')))
 
@@ -545,7 +545,7 @@ def build(data, man, items, gate_prev=None):
         ('Accepted findings', 'A reviewed WARN that is not a defect reads PASS, hover text "ACCEPTED <date>: reason" (ACCEPTED in status_sheet.py). Only that exact finding: anything new on the board shows WARN again.'),
         ('DFM fingerprints', 'When a JLC DFM column is PASS/WARN, the next regenerate records a hash of the files it covers (.kicad_pcb for PCB, jlc/ BOM+CPL for SMT). If those files change later, that DFM column turns RERUN by itself. So: record the result, then regenerate before changing the board.'),
         ('SMT overlay + JLC', 'Parts the overlay has no cached footprint for count as checked when JLC DFM (SMT) is PASS/WARN on the same BOM/CPL files.'),
-        ('Readiness', '(PASS + 0.5 x WARN) / applicable checks, over every VV column (automated + manual). Colour runs red (0 %) - orange - yellow - green - blue (100 %).'),
+        ('Readiness', '(PASS + 0.5 x WARN) / applicable checks, over every VV column (automated + manual). Colour runs red (0 %) - orange - yellow - green (100 %).'),
         ('Verification Gate', 'Checklist rows x boards. Grey rows are live formulas from the Boards sheet; yellow cells are yours. Bottom row: 🟢 PASSED when no cell is FAIL, TODO or RERUN.'),
         ('Production ready?', 'READY only when no VV column is FAIL, TODO or RERUN and the board has no open blocking item (board rows + "all" rows).'),
         ('', ''),
