@@ -8,7 +8,7 @@ PRINT (PETG, 0.2 mm layers, 4 perimeters, 30% gyroid, brim or mouse ears on the 
   wall_left     x1    225.3 x  25.0 x  17.0 mm   stl/wall_left.stl
   wall_right    x1    225.3 x  25.0 x  17.0 mm   stl/wall_right.stl
   kb_clip       x2     22.0 x  14.4 x  10.4 mm   stl/kb_clip.stl
-  STLs are in print orientation: walls on their OUTER face (cut-outs / recesses are vertical holes,
+  STLs are in print orientation: walls on their OUTER face (openings are vertical through-holes,
   bosses and lips grow up); kb_clip lip-down.
   Front and rear walls are two pieces each, joined by a dovetail at x = +45 mm (glue it:
   CA or epoxy; slide the tab in from above). Dry-fit first: the socket has 0.15 mm clearance per side.
@@ -45,12 +45,12 @@ BASE PLATE DRILL MAP  3.4 mm holes, same positions as before (drill/base_plate.s
     x -167.64   y  217.64    wall_left rear column
     x  167.64   y  217.64    wall_right rear column
 
-REAR-WALL CONNECTOR CUT-OUTS (printed in; world X, Z above the table)
-    J5   USB-A   x  -144.6.. -131.1   z   9.2.. 15.7
-    J6   USB-A   x  -128.5.. -115.0   z   9.2.. 15.7
-    J7   USB-A   x  -112.4..  -98.9   z   9.2.. 15.7
-    J8   USB-A   x   -96.3..  -82.8   z   9.2.. 15.7
-    J9   USB-A   x   -80.2..  -66.7   z   9.2.. 15.7
-    J10  USB-A   x   -64.1..  -50.6   z   9.2.. 15.7
-    J4   USB-C   x   -48.1..  -36.1   z   7.1.. 14.1
-    J1   barrel  x   -33.5..  -23.0   z  10.2.. 20.7
+REAR-WALL PLUG OPENINGS (printed in, sized for the plug overmoulds; overlapping ones merge into one window; world X, Z above the table)
+    J5   USB-A   x  -146.6.. -129.1   z   7.7.. 17.2
+    J6   USB-A   x  -130.5.. -113.0   z   7.7.. 17.2
+    J7   USB-A   x  -114.4..  -96.9   z   7.7.. 17.2
+    J8   USB-A   x   -98.3..  -80.8   z   7.7.. 17.2
+    J9   USB-A   x   -82.2..  -64.7   z   7.7.. 17.2
+    J10  USB-A   x   -66.1..  -48.6   z   7.7.. 17.2
+    J4   USB-C   x   -49.4..  -34.9   z   6.1.. 15.1
+    J1   barrel  x   -34.5..  -22.0   z   9.2.. 21.7

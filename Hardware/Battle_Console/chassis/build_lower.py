@@ -10,16 +10,16 @@ already cut and drilled still fits.
 
     base plate      PC, 360 x 230, screws from below into M3 heat-set inserts in the walls / clips
     wall_front      PETG, 2 pieces (dovetail at x = +45: 360 mm doesn't fit a 256 bed), integral keyboard lips
-    wall_rear       PETG, 2 pieces (same split), connector cut-outs + eDP slot printed in, outer-face recesses
-                    so the plugs reach the carrier's receptacles through the thicker wall
+    wall_rear       PETG, 2 pieces (same split), plug openings + eDP slot printed in, the openings
+                    sized for the plug overmoulds so the plugs reach the carrier's receptacles
     wall_left/right PETG, 1 piece each, integral corner columns (screwed from outside through the front / rear
                     walls) and a mid-span base boss (where the old l_brace was)
     kb_clip x2      PETG, unchanged: holds the keyboard's rear edge, screwed from below
 
 Walls are WALL_T thick. Their inner faces stay where the polycarbonate walls' inner faces were (so the carrier,
 keyboard and drill map don't move); the extra thickness goes OUTWARD: the walls stand on the base plate and
-overhang its edge by WALL_T - T (outer size 361.3 x 231.3 mm). Every wall prints lying on its outer face: cut-outs
-and recesses are vertical holes, bosses and lips grow straight up, the dovetail is in the bed plane.
+overhang its edge by WALL_T - T (outer size 361.3 x 231.3 mm). Every wall prints lying on its outer face: openings
+are vertical holes (nothing hangs over the bed face), bosses and lips grow straight up, the dovetail is in the bed plane.
 Hinges / handle / kickstand: not yet (hinge location undecided).
 
 World frame: X across (centred), Y front edge of the base plate (0) -> rear edge, Z table (0) up.
@@ -62,8 +62,7 @@ class P:
     BOSS_H: float = 12.0
     CORNER_Z: tuple = (7.0, 18.0)        # wall-to-wall screw heights above the base plate
     COL_X: float = 7.0                   # wall-to-wall screw line, from the side wall's inner face
-    RECESS: float = 1.6                  # outer-face recess depth round each connector cut-out
-    RECESS_M: float = 2.0                # recess margin round the cut-out
+    PLUG_M: float = 0.5                  # clearance round each plug overmould opening
     # fasteners
     CLEAR_M3: float = 3.4                # through-hole for M3 (PC drill / printed hole)
     CBORE_D: float = 6.5                 # counterbore for an M3 button head in the printed walls
@@ -190,20 +189,22 @@ def wall_front_rear(p: P, rear):
         h = p.KB_FRAME_H + p.CLR
         for xc in p.FRONT_X:
             blk = box(xc - p.L_LEN / 2, xc + p.L_LEN / 2, y_in, y_in + p.L_SEC, t, t + h)
-            blk += box(xc - p.L_LEN / 2, xc + p.L_LEN / 2, y_in + p.L_SEC - 0.5,
+            # lip runs back to the wall face: in print orientation (outer face down) it is a fin standing on
+            # the wall, not a plate hanging off the block
+            blk += box(xc - p.L_LEN / 2, xc + p.L_LEN / 2, y_in,
                        y_in + p.L_SEC + p.CLR + p.CLIP_LIP, t + h, t + h + p.CLIP_LIP_T)
             blk -= pocket(p, "z", (xc - p.L_STAGGER, y_in + p.EDGE_HOLE, t))
             w += blk
     else:
+        # through openings sized for each plug's overmould (no outer-face recess: the wall prints on its outer
+        # face, so a recess would leave the material above it floating). Overlapping openings merge.
         for x0, z0, x1, z1, ref in rear_cutouts_world(p):
-            w -= box(x0, x1, y_out - 1, y_in + 1, z0, z1)
-        for x0, z0, x1, z1 in recesses(p):          # overlapping neighbours merge into one recess
-            w -= box(x0, x1, y_out - 1, y_out - s * p.RECESS, z0, z1)
+            w -= box(x0, x1, y_out - s, y_in + s, z0, z1)
         sw, sh = p.EDP_SLOT
         zc = p.T + p.H_IN / 2
-        slot = box(-(sw - sh) / 2, (sw - sh) / 2, y_out - 1, y_in + 1, zc - sh / 2, zc + sh / 2)
-        slot += cyl("y", (-(sw - sh) / 2, y_out - 1, zc), sh / 2, s * (p.WALL_T + 2))
-        slot += cyl("y", ((sw - sh) / 2, y_out - 1, zc), sh / 2, s * (p.WALL_T + 2))
+        slot = box(-(sw - sh) / 2, (sw - sh) / 2, y_out - s, y_in + s, zc - sh / 2, zc + sh / 2)
+        slot += cyl("y", (-(sw - sh) / 2, y_out - s, zc), sh / 2, s * (p.WALL_T + 2))
+        slot += cyl("y", ((sw - sh) / 2, y_out - s, zc), sh / 2, s * (p.WALL_T + 2))
         w -= slot
     return w
 
@@ -270,8 +271,10 @@ def carrier_rear(p: P, m):
     return p.YI1 - m["rear_gap"]                 # chassis Y of the board's rear edge
 
 
-# Connector openings: (width, height, mouth-centre height above the PCB top). Sized for the plug to reach.
-CUTOUT = {"USB-A": (13.5, 6.5, 3.5), "USB-C": (12.0, 7.0, 1.6), "barrel": (10.5, 10.5, 6.5), "switch": (6.0, 4.0, 1.5)}
+# Connector openings: (width, height, mouth-centre height above the PCB top), sized for the PLUG OVERMOULD
+# (typical USB-A plug body 16.5 x 8.5, USB-C 13.5 x 8, 5.5/2.1 barrel plug body ~11.5 dia) + PLUG_M each side,
+# so the plug seats fully whatever the wall thickness.
+CUTOUT = {"USB-A": (16.5, 8.5, 3.5), "USB-C": (13.5, 8.0, 1.6), "barrel": (11.5, 11.5, 6.5), "switch": (6.0, 4.0, 1.5)}
 
 
 def cutout_kind(ref):
@@ -287,22 +290,22 @@ def rear_cutouts_world(p: P):
     out = []
     for c in m["rear_cutouts"]:
         w, h, zc = CUTOUT[cutout_kind(c["ref"])]
+        w, h = w + 2 * p.PLUG_M, h + 2 * p.PLUG_M
         xc = m["chassis_x0"] + c.get("xc", (c["x0"] + c["x1"]) / 2)
         out.append((xc - w / 2, top + zc - h / 2, xc + w / 2, top + zc + h / 2, c["ref"]))
     return out
 
 
-def recesses(p: P):
-    """Outer-face recesses round the cut-outs (plug overmoulds sit in them), merged where they overlap."""
-    m, out = p.RECESS_M, []
+def openings(p: P):
+    """Merged rear-wall openings (x0, z0, x1, z1): overlapping plug openings join into one window."""
+    out = []
     for x0, z0, x1, z1, _ in sorted(rear_cutouts_world(p)):
-        r = [x0 - m, z0 - m, x1 + m, z1 + m]
-        if out and r[0] <= out[-1][2]:
+        if out and x0 <= out[-1][2]:
             o = out[-1]
-            out[-1] = [o[0], min(o[1], r[1]), max(o[2], r[2]), max(o[3], r[3])]
+            out[-1] = [o[0], min(o[1], z0), max(o[2], x1), max(o[3], z1)]
         else:
-            out.append(r)
-    return [tuple(r) for r in out]
+            out.append([x0, z0, x1, z1])
+    return [tuple(o) for o in out]
 
 
 def carrier_board(p: P, m):
@@ -433,17 +436,17 @@ def report(p: P):
     # cut-outs
     cuts = rear_cutouts_world(p)
     if cuts:
-        cs_ = sorted(cuts)
-        webs = [b[0] - a[2] for a, b in zip(cs_, cs_[1:])]
-        edge = min(min(c[1] - p.T, p.TOP - p.RIB - c[3]) for c in cuts)
+        ops = openings(p)
+        low = min(o[1] for o in ops) - p.T
+        high = p.TOP - max(o[3] for o in ops)
         slot = (-p.EDP_SLOT[0] / 2, p.EDP_SLOT[0] / 2)
-        slot_gap = min(min(abs(c[0] - slot[1]), abs(slot[0] - c[2])) for c in cuts)
-        split_gap = min(min(abs(c[0] - p.SPLIT_X), abs(c[2] - p.SPLIT_X)) for c in cuts)
-        row(min(webs) >= 1.5 and edge >= 1.0 and slot_gap >= 3 and split_gap >= p.DT_LEN + 3, "rear-wall cut-outs",
-            f"{len(cuts)} openings in {len(recesses(p))} recesses; min web {min(webs):.1f} mm, {edge:.1f} mm to base/rib, "
+        slot_gap = min(min(abs(o[0] - slot[1]), abs(slot[0] - o[2])) for o in ops)
+        split_gap = min(min(abs(o[0] - p.SPLIT_X), abs(o[2] - p.SPLIT_X)) for o in ops)
+        row(low >= 3.0 and high >= p.RIB + 2.0 and slot_gap >= 1.5 and split_gap >= p.DT_LEN + 3, "rear-wall openings",
+            f"{len(cuts)} plug openings -> {len(ops)} windows ({', '.join(f'{o[2] - o[0]:.0f} x {o[3] - o[1]:.1f}' for o in ops)}); "
+            f"{low:.1f} mm of wall below, {high:.1f} mm above (incl. the {p.RIB:.0f} mm rib), "
             f"{slot_gap:.1f} mm to the eDP slot, {split_gap:.1f} mm to the split")
-        row(None, "plug reach", f"wall {p.WALL_T} mm, {p.WALL_T - p.RECESS:.1f} mm at the cut-outs (outer-face recess "
-            f"{p.RECESS} mm); the PC wall was {p.T} mm")
+        row(None, "plug reach", "openings pass the plug overmoulds: plugs seat fully, independent of the wall thickness")
     else:
         row(None, "rear-wall cut-outs", "carrier_mount.json not found - run gen_carrier_pcb.py")
     # rear-bay depth / keyboard
@@ -510,7 +513,7 @@ def export(p: P):
     for k, s in sizes.items():
         txt.append(f"  {k:13s} x{2 if k == 'kb_clip' else 1}   {s.X:6.1f} x {s.Y:5.1f} x {s.Z:5.1f} mm   stl/{k}.stl")
     txt += [
-        "  STLs are in print orientation: walls on their OUTER face (cut-outs / recesses are vertical holes,",
+        "  STLs are in print orientation: walls on their OUTER face (openings are vertical through-holes,",
         "  bosses and lips grow up); kb_clip lip-down.",
         f"  Front and rear walls are two pieces each, joined by a dovetail at x = +{p.SPLIT_X:.0f} mm (glue it:",
         "  CA or epoxy; slide the tab in from above). Dry-fit first: the socket has 0.15 mm clearance per side.",
@@ -540,7 +543,8 @@ def export(p: P):
     for x, y, who in sorted(hs, key=lambda h: (h[1], h[0])):
         txt.append(f"    x {x:7.2f}   y {y:7.2f}    {who}")
     if rear_cutouts_world(p):
-        txt += ["", "REAR-WALL CONNECTOR CUT-OUTS (printed in; world X, Z above the table)"]
+        txt += ["", "REAR-WALL PLUG OPENINGS (printed in, sized for the plug overmoulds; overlapping ones merge into one"
+                " window; world X, Z above the table)"]
         for x0, z0, x1, z1, ref in sorted(rear_cutouts_world(p)):
             txt.append(f"    {ref:4s} {cutout_kind(ref):7s} x {x0:7.1f}..{x1:7.1f}   z {z0:5.1f}..{z1:5.1f}")
     (OUT / "PARTS.txt").write_text("\n".join(txt) + "\n")
@@ -560,7 +564,7 @@ def renders(p: P):
                  views=[(-30, 40, "lower chassis (front wall hidden)"), (0, 90, "top")],
                  title="lower chassis - PC base, printed PETG walls (orange), placeholder keyboard + boards")
     items = [(base_plate(p), COL["panel"])] + [(s, COL["part"]) for s in W_.values()]
-    render_views(items, rd / "rear_view.png", views=[(180, 20, "rear wall: cut-outs, eDP slot, dovetail")])
+    render_views(items, rd / "rear_view.png", views=[(180, 20, "rear wall: plug openings, eDP slot, dovetail")])
     cl = box(-p.W / 2 - 5, -p.W / 2 + 45, -5, 45, -1, 40)
     near = [(base_plate(p) & cl, COL["panel"]), (W_["wall_left"] & cl, COL["part"]), (W_["wall_front_L"] & cl, COL["part"])]
     render_views(near, rd / "corner_closeup.png", views=[(-35, 30, "front-left corner"), (145, 30, "from inside")])
