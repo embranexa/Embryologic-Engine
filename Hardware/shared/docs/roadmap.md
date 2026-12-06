@@ -113,10 +113,10 @@ The MCU swap and hub split change most of the board, so **regenerate and re-rout
 
 ## Phase 4: verification gate (every board, before ordering)
 
-- [ ] `checks.py` exits 0 on every board in `boards.json`.
-- [ ] ERC and DRC at zero (silkscreen cosmetics excepted).
-- [ ] No VERIFY tags left; every IC checked pin by pin against its datasheet.
-- [ ] Review pass against a checklist:
+- [x] `checks.py` exits 0 on every board in `boards.json` (2026-12-05; results in `verification_gate.md`).
+- [x] ERC and DRC at zero (silkscreen cosmetics excepted). Also 0 unconnected, 0 schematic-parity, no single-pin nets. Re-run after the KiCad review pass.
+- [ ] No VERIFY tags left; every IC checked pin by pin against its datasheet. Pin-by-pin is done (`datasheet_audit.md`); one VERIFY left: hub crystal CL.
+- [ ] Review pass against a checklist (`verification_gate.md`; netlist-checkable items ✓, the rest need KiCad / paper):
   - Power-on state of every enable and strapping pin
   - Battery and barrel polarity
   - Connector pin 1 and mating orientation
@@ -124,7 +124,7 @@ The MCU swap and hub split change most of the board, so **regenerate and re-rout
   - Every net has ≥ 2 pins
 - [ ] 1:1 paper print: GH, PH, USB-C, headers, ESP module (FPC waived 2026-12-05).
 - [ ] JLC DFM check, then the assembly preview: rotation, polarity mark and pin 1 of every placed part.
-- [ ] BOM audit: no "Generic", every LCSC part in stock at the order quantity, extended count accepted.
+- [ ] BOM audit: no "Generic", every LCSC part in stock at the order quantity, extended count accepted. `bom.py --audit` clean except SW_PCM12 `replace`; live stock and extended count are checked at the quote.
 
 ## Phase 5: order
 
