@@ -1,0 +1,26 @@
+{
+ "name": "foot_adapter_r",
+ "title": "Unit Sensor Rev A foot adapter, RIGHT insole",
+ "id": "33k",
+ "size": [40.0, 19.0],
+ "doc": "Insole tail (FPC-20, 1.0 mm) on the bottom edge, 16 zone lines -> CH0-15, each with a 200k 0805 pull-down (hand-swappable to 470k). Zone map = the v1 channel_map.json (archive_v1/unit_frontend), so firmware zone maps carry over: CH c = geometric zone ch_to_zone[c].",
+ "connector": {
+  "part": "J_FPC20_1.0_LCSC",
+  "value": "INSOLE FPC-20",
+  "edge": "bottom",
+  "fixed": {"7": "+3V3", "15": "+3V3", "10": "GND", "MP": "GND"},
+  "nc": ["20"],
+  "note": "Insole tail plugs in directly. Double-sided contacts: the tail works either way up, but a flipped tail reverses pin order (zones mirror). Pins 7/15 = sensor common (+3V3), 10 = GND, 20 NC."
+ },
+ "channels": {
+  "CH0": "19", "CH1": "18", "CH2": "17", "CH3": "16", "CH4": "14", "CH5": "13", "CH6": "12", "CH7": "11",
+  "CH8": "9", "CH9": "8", "CH10": "6", "CH11": "5", "CH12": "4", "CH13": "3", "CH14": "2", "CH15": "1"
+ },
+ "zones": {
+  "source": "archive_v1/unit_frontend/channel_map.json",
+  "ch_to_zone": [10, 11, 14, 15, 9, 8, 13, 12, 4, 7, 6, 5, 3, 2, 1, 0],
+  "fpc_zone_pins": ["1", "2", "3", "4", "5", "6", "8", "9", "11", "12", "13", "14", "16", "17", "18", "19"],
+  "fpc_geo_zone": [0, 1, 2, 3, 5, 6, 7, 4, 12, 13, 8, 9, 15, 14, 11, 10]
+ },
+ "pulldown": {"value": "200k", "size": "0805"}
+}

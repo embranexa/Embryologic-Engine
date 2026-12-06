@@ -1,0 +1,8 @@
+{
+ "name": "foot_adapter_l",
+ "title": "Unit Sensor Rev A foot adapter, LEFT insole",
+ "base": "foot_adapter_r",
+ "mirror": true,
+ "id": "11k",
+ "doc": "The right adapter mirror-wired (unit_board_plan.md 5.2): FPC pin k takes the net of the right adapter's FPC pin 21-k. The insoles mirror completely, so left zone n lands on the same CH as right zone n and both feet share one channel map."
+}

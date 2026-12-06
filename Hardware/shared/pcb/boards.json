@@ -103,5 +103,63 @@
         ]
       }
     ]
+  },
+  "foot_adapter_r": {
+    "schematic": "Unit_Sensor/KiCAD/adapters/foot_adapter_r/foot_adapter_r.kicad_sch",
+    "netlist": "Unit_Sensor/KiCAD/adapters/foot_adapter_r/foot_adapter_r.kicad_sch.expected.json",
+    "pcb": "Unit_Sensor/KiCAD/adapters/foot_adapter_r/foot_adapter_r.kicad_pcb",
+    "modules": {},
+    "analog_nets": [],
+    "single_pin_ok": [],
+    "adapter_id": "33k",
+    "interfaces": [
+      {
+        "contract": "distal_port",
+        "side": "module",
+        "ref": "J1",
+        "unconnected": [
+          "21",
+          "22",
+          "23"
+        ]
+      }
+    ]
+  },
+  "foot_adapter_l": {
+    "schematic": "Unit_Sensor/KiCAD/adapters/foot_adapter_l/foot_adapter_l.kicad_sch",
+    "netlist": "Unit_Sensor/KiCAD/adapters/foot_adapter_l/foot_adapter_l.kicad_sch.expected.json",
+    "pcb": "Unit_Sensor/KiCAD/adapters/foot_adapter_l/foot_adapter_l.kicad_pcb",
+    "modules": {},
+    "analog_nets": [],
+    "single_pin_ok": [],
+    "adapter_id": "11k",
+    "interfaces": [
+      {
+        "contract": "distal_port",
+        "side": "module",
+        "ref": "J1",
+        "unconnected": [
+          "21",
+          "22",
+          "23"
+        ]
+      }
+    ]
+  },
+  "surrogate_adapter": {
+    "schematic": "Unit_Sensor/KiCAD/adapters/surrogate_adapter/surrogate_adapter.kicad_sch",
+    "netlist": "Unit_Sensor/KiCAD/adapters/surrogate_adapter/surrogate_adapter.kicad_sch.expected.json",
+    "pcb": "Unit_Sensor/KiCAD/adapters/surrogate_adapter/surrogate_adapter.kicad_pcb",
+    "modules": {},
+    "analog_nets": [],
+    "single_pin_ok": [],
+    "adapter_id": "100k",
+    "interfaces": [
+      {
+        "contract": "distal_port",
+        "side": "module",
+        "ref": "J1"
+      }
+    ]
   }
 }

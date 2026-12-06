@@ -1,0 +1,108 @@
+{
+ "adapter": "surrogate_adapter",
+ "id": "100k",
+ "adc_b_addr": "0x13",
+ "bits": 12,
+ "full_scale": "AVDD (+3V3)",
+ "tolerance_codes": 24,
+ "note": "Ideal = 4096 * R_bot / (R_top + R_bot), clamped to 4095; 1 % resistors move a reading by <= 20 codes, the pod RC and ADC offset by a few more. R_top DNP -> 0 (pull-down only).",
+ "channels": {
+  "CH0": {
+   "r_top": "220k",
+   "r_bot": "10k",
+   "code": 178,
+   "role": "divider"
+  },
+  "CH1": {
+   "r_top": "10k",
+   "r_bot": "200k",
+   "code": 3901,
+   "role": "divider"
+  },
+  "CH2": {
+   "r_top": "100k",
+   "r_bot": "10k",
+   "code": 372,
+   "role": "divider"
+  },
+  "CH3": {
+   "r_top": "10k",
+   "r_bot": "100k",
+   "code": 3724,
+   "role": "divider"
+  },
+  "CH4": {
+   "r_top": "47k",
+   "r_bot": "10k",
+   "code": 719,
+   "role": "divider"
+  },
+  "CH5": {
+   "r_top": "10k",
+   "r_bot": "10k",
+   "code": 2048,
+   "role": "pot stand-in (mid-rail)"
+  },
+  "CH6": {
+   "r_top": "10k",
+   "r_bot": "47k",
+   "code": 3377,
+   "role": "divider"
+  },
+  "CH7": {
+   "r_top": null,
+   "r_bot": "100k",
+   "code": 0,
+   "role": "open (pull-down only)"
+  },
+  "CH8": {
+   "r_top": "220k",
+   "r_bot": "100k",
+   "code": 1280,
+   "role": "divider"
+  },
+  "CH9": {
+   "r_top": "47k",
+   "r_bot": "200k",
+   "code": 3317,
+   "role": "divider"
+  },
+  "CH10": {
+   "r_top": "200k",
+   "r_bot": "100k",
+   "code": 1365,
+   "role": "divider"
+  },
+  "CH11": {
+   "r_top": "100k",
+   "r_bot": "220k",
+   "code": 2816,
+   "role": "divider"
+  },
+  "CH12": {
+   "r_top": "220k",
+   "r_bot": "200k",
+   "code": 1950,
+   "role": "divider"
+  },
+  "CH13": {
+   "r_top": "100k",
+   "r_bot": "200k",
+   "code": 2731,
+   "role": "divider"
+  },
+  "CH14": {
+   "r_top": "200k",
+   "r_bot": "220k",
+   "code": 2146,
+   "role": "divider"
+  },
+  "CH15": {
+   "r_top": null,
+   "r_bot": "100k",
+   "code": 0,
+   "role": "open (pull-down only)"
+  }
+ },
+ "min_gap_codes": 60
+}

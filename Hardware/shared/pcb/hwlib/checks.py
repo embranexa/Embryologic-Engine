@@ -290,6 +290,39 @@ def check_unit_bus(cfg, netmap, by_net, syms):
     if adcs:
         out.append(('OK', f'TLA2528 input RC checked on {", ".join(adcs)}'))
 
+    # adapter ID (distal_port module side): ADDR_B is the pod's ADC B ADDR pin (abs max 2.1 V). It may only see
+    # header pin 24 and at most one fitted resistor to GND, whose value sets the adapter ID (open = 0x10)
+    ids = {'11k': '0x11', '33k': '0x12', '100k': '0x13'}
+    for i in cfg.get('interfaces', []):
+        if i['contract'] != 'distal_port' or i['side'] != 'module':
+            continue
+        addr = netmap.get(f'{i["ref"]}.24')
+        rid, bad = [], []
+        for rp in by_net.get(addr, []) if addr else []:
+            ref, pin = rp.split('.', 1)
+            if ref == i['ref']:
+                continue
+            if ref in res and set(res[ref]) == {addr, 'GND'}:
+                rid.append(ref)
+            elif ref in dnp or ref.rstrip('0123456789') == 'TP':
+                continue
+            else:
+                bad.append(rp)
+        vals = {f['Reference']: f.get('Value', '') for f in syms}
+        got = vals.get(rid[0], '').split()[0] if len(rid) == 1 else None
+        want = cfg.get('adapter_id')
+        if bad or len(rid) > 1:
+            out.append(('ERROR', f'{i["ref"]} ADDR_B reaches {", ".join(bad + rid[1:])}: only one ID resistor to GND '
+                                 f'(abs max 2.1 V at the pod ADC)'))
+        elif want and (got or 'open') != want:
+            out.append(('ERROR', f'adapter ID resistor {rid[0] if rid else "none"} = {got or "open"}, '
+                                 f'boards.json adapter_id = {want}'))
+        elif got and got not in ids:
+            out.append(('ERROR', f'adapter ID resistor {rid[0]} = {got}: not an ID value ({", ".join(ids)})'))
+        else:
+            out.append(('OK', f'adapter ID {rid[0] + " = " + got if got else "open"} -> ADC B at '
+                              f'{ids.get(got, "0x10")}'))
+
     if 'IMU_INT' in by_net:
         pd = [r for r, ab in res.items() if set(ab) == {'IMU_INT', 'GND'}]
         hosts_imu = any(i['contract'] == 'imu_socket' and i['side'] == 'host' for i in cfg.get('interfaces', []))
