@@ -1,6 +1,6 @@
 """Shared schematic writer: turns a blocks.Emitter part list into a .kicad_sch plus <sch>.expected.json.
 
-Lifted from Step_Sensor/KiCAD/ss/tools/gen_ss_v2.py so every generator writes schematics the same way:
+Lifted from gen_ss_v2.py (now shared/pcb/reference/ss_v2/) so every generator writes schematics the same way:
 parts are placed in titled section boxes, each pin gets a short wire stub ending in a net label (or a power
 symbol for POWER_NETS), and every symbol carries hidden MPN / Manufacturer / LCSC / Purpose fields.
 <sch>.expected.json (ref.pin -> net) is what checks.py and test_blocks.py read, so they run without KiCad.

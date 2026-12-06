@@ -1,16 +1,4 @@
 {
-  "ss_v2": {
-    "schematic": "Step_Sensor/KiCAD/ss/ss_v2.kicad_sch",
-    "netlist": "Step_Sensor/KiCAD/ss/ss_v2.kicad_sch.expected.json",
-    "modules": {
-      "U2": "ESP32-C3-WROOM-02"
-    },
-    "analog_nets": [
-      "SENSE",
-      "VBAT_SENSE"
-    ],
-    "single_pin_ok": []
-  },
   "carrier": {
     "schematic": "Battle_Console/KiCAD/carrier/carrier.kicad_sch",
     "netlist": "Battle_Console/KiCAD/carrier/carrier.kicad_sch.expected.json",

@@ -1,7 +1,7 @@
 """Pre-order design checks that ERC/DRC can't do (design_principles.md ★1, ★2).
 
     python3 checks.py                 run every board listed in Hardware/shared/pcb/boards.json
-    python3 checks.py ss_v2           one board
+    python3 checks.py carrier         one board
 
 Per board:
   1. ESP32 pin rules: analog nets on ADC1 only, nothing on module-internal pins, USB D+/D- on the right

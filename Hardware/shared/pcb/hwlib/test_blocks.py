@@ -49,8 +49,8 @@ def ss_v2():
                                   '10': 'MUX_S3', '17': 'LED_TX', '11': 'U0RXD', '12': 'U0TXD'})
     B.status_led(e, 'R13', 'D3', 'BLUE', 'LED_TX', 'GND', 'TX_LED_A', '1k', 'Packet-sent indicator', 'mcu')
     B.status_led(e, 'R14', 'D4', 'GREEN', '+3V3', 'GND', 'PWR_LED_A', '4.7k', 'Power indicator', 'mcu')
-    return compare('ss_v2 power + USB + MCU blocks', e.P, 'Step_Sensor/KiCAD/ss/ss_v2.kicad_sch',
-                   'Step_Sensor/KiCAD/ss/ss_v2.kicad_sch.expected.json')
+    return compare('ss_v2 power + USB + MCU blocks', e.P, 'shared/pcb/reference/ss_v2/ss_v2.kicad_sch',
+                   'shared/pcb/reference/ss_v2/ss_v2.kicad_sch.expected.json')
 
 
 def carrier():

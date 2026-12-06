@@ -166,6 +166,6 @@ Rewritten 2026-12-06 (v1 Phase 3 boards superseded). Spec: `Unit_Sensor/unit_boa
 ## Off the critical path
 
 - [ ] Recreate `Battle_Console/.venv` (its `activate` points at the old path).
-- [ ] Decide whether `Step_Sensor/firmware/CMakeLists.txt` stays gitignored (it holds the shared-component path).
+- [x] Step_Sensor deleted 2026-12-06 (deprecated); salvage in `shared/firmware/reference/`, `shared/firmware/host/serial2osc/`, `shared/pcb/reference/ss_v2/`, `Unit_Sensor/Enclosure/reference_ankle_pod_v3/`.
 - [ ] Hand-unit battery capacity (doesn't affect the PCB as long as the cell has a PCM and JST-PH lead).
 - [ ] Marker strategy: passive first; the DNP IR driver keeps the active option open.
