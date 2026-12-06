@@ -18,6 +18,10 @@ Per board:
      and no CHn port net touches an ADC pin directly; exactly one IMU_INT pull-down, on the board that hosts
      imu_socket; I2C pull-ups only on a board marked "i2c_pullups": true (the hub).
      Contract pins listed under "unconnected" in boards.json must be open; cable contracts want F.Cu on both ends.
+  8. Netlist parity (needs kicad-cli; skipped without it): the netlist KiCad itself reads from the .kicad_sch must
+     equal the generator's expected.json pin for pin. Catches a label landing on another net's wire, which ERC
+     only reports as a warning and which the PCB then inherits (the unit hub's VBAT_SENSE / LDO_VIN short,
+     caught 2026-12-06).
 
 Input is the generator's <board>.kicad_sch.expected.json (ref.pin -> net), so it runs without KiCad.
 Exit 1 if any ERROR. WARN/INFO lines are for review.
@@ -158,6 +162,7 @@ def check_board(name, cfg):
     syms = list(bom.symbols(os.path.join(HW, cfg['schematic']))) if cfg.get('schematic') else []
     out += check_unit_bus(cfg, netmap, by_net, syms)
     if cfg.get('schematic'):
+        out += check_netlist(os.path.join(HW, cfg['schematic']), netmap)
         for p in bom.audit(os.path.join(HW, cfg['schematic'])):
             out.append(('BOM', p))
         out += check_jlc(os.path.join(HW, cfg['schematic']))
@@ -302,6 +307,40 @@ def check_unit_bus(cfg, netmap, by_net, syms):
     elif cfg.get('i2c_pullups'):
         out.append(('OK' if len(pu) == 2 else 'ERROR', f'I2C pull-ups on the bus master: {", ".join(sorted(pu)) or "none"}'))
     return out
+
+
+def kicad_netlist(sch):
+    """{ref.pin: net} as KiCad reads the schematic (kicad-cli), or None if kicad-cli isn't installed."""
+    import shutil, subprocess, tempfile
+    from sexp import parse, find, find1
+    if not shutil.which('kicad-cli'):
+        return None
+    with tempfile.TemporaryDirectory() as d:
+        out = os.path.join(d, 'n.net')
+        subprocess.run(['kicad-cli', 'sch', 'export', 'netlist', '--format', 'kicadsexpr', '-o', out, sch],
+                       capture_output=True)
+        tree = parse(open(out).read())
+    got = {}
+    for net in find(find1(tree, 'nets') or [], 'net'):
+        name = str(find1(net, 'name')[1]).lstrip('/')
+        if name.startswith('unconnected-'):
+            continue
+        for node in find(net, 'node'):
+            got[f"{find1(node, 'ref')[1]}.{find1(node, 'pin')[1]}"] = name
+    return got
+
+
+def check_netlist(sch, netmap):
+    got = kicad_netlist(sch)
+    if got is None:
+        return [('INFO', 'netlist parity skipped (no kicad-cli)')]
+    want = {k: v for k, v in netmap.items() if v}
+    bad = [f'{k}: KiCad {got.get(k)!r}, generator {v!r}' for k, v in sorted(want.items()) if got.get(k) != v]
+    bad += [f'{k}: KiCad {v!r}, generator open' for k, v in sorted(got.items())
+            if k not in want and not k.startswith('#')]
+    if bad:
+        return [('ERROR', f'schematic netlist differs from the generator ({len(bad)}): ' + '; '.join(bad[:8]))]
+    return [('OK', f'netlist parity: {len(want)} pins as generated')]
 
 
 def check_jumpers(netmap, by_net):

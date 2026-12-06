@@ -608,7 +608,9 @@ def post_route(pcb, check_only=False, pitch=4.0):
 
     def widen():
         CLR_W = mm(0.2)
-        edge = b.GetBoardEdgesBoundingBox(); edge.Inflate(-mm(0.3))
+        # 0.3 copper-to-edge + margin: the edge box includes the Edge.Cuts line width (a widened rail landed 0.286 mm
+        # from the unit hub's top edge with -0.3)
+        edge = b.GetBoardEdgesBoundingBox(); edge.Inflate(-mm(0.36))
         targets = {'Power': 0.8, 'Rail': 0.5}
         others = [(t, t.GetNetCode(), None) for t in b.GetTracks()]
         for fp in b.GetFootprints():
@@ -890,7 +892,35 @@ def post_route(pcb, check_only=False, pitch=4.0):
                 t.SetWidth(wmin); n += 1
         return n
 
+    def edge_vias():
+        """Freerouting keeps only its default clearance (0.2 mm) from the outline: pull any via whose copper is
+        within 0.3 mm of the board edge straight inward, dragging the ends of its tracks along. Board edge = the
+        outline's bounding box (rectangular boards)."""
+        e = b.GetBoardEdgesBoundingBox()
+        lw = mm(0.05)                              # Edge.Cuts line half-width margin
+        lo_x, lo_y = e.GetLeft() + lw + mm(0.3), e.GetTop() + lw + mm(0.3)
+        hi_x, hi_y = e.GetRight() - lw - mm(0.3), e.GetBottom() - lw - mm(0.3)
+        n = 0
+        for v in [t for t in b.GetTracks() if t.GetClass() == 'PCB_VIA']:
+            p, r = v.GetPosition(), v.GetWidth(pcbnew.F_Cu) // 2
+            nx = min(max(p.x, lo_x + r), hi_x - r)
+            ny = min(max(p.y, lo_y + r), hi_y - r)
+            if (nx, ny) == (p.x, p.y):
+                continue
+            q = pcbnew.VECTOR2I(nx, ny)
+            for t in b.GetTracks():
+                if t.GetClass() == 'PCB_VIA' or t.GetNetCode() != v.GetNetCode():
+                    continue
+                if t.GetStart() == p:
+                    t.SetStart(q)
+                if t.GetEnd() == p:
+                    t.SetEnd(q)
+            v.SetPosition(q)
+            n += 1
+        return n
+
     if not check_only:
+        out.append(f'vias pulled in from the board edge: {edge_vias()}')
         out.append(f'necked tracks restored to minimum width: {min_width()}')
         out.append(f'thin power segments widened: {widen()}')
         out.append(f'stitching vias added: {stitch()}')

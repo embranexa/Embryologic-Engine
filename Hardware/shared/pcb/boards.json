@@ -33,5 +33,27 @@
         "ref": "J1"
       }
     ]
+  },
+  "unit_hub": {
+    "schematic": "Unit_Sensor/KiCAD/unit_hub/unit_hub.kicad_sch",
+    "netlist": "Unit_Sensor/KiCAD/unit_hub/unit_hub.kicad_sch.expected.json",
+    "pcb": "Unit_Sensor/KiCAD/unit_hub/unit_hub.kicad_pcb",
+    "modules": {
+      "U1": "ESP32-S3-MINI-1"
+    },
+    "variant_quad_psram": false,
+    "analog_nets": [
+      "FMG_ADC",
+      "VBAT_SENSE"
+    ],
+    "single_pin_ok": [],
+    "i2c_pullups": true,
+    "interfaces": [
+      {
+        "contract": "limb_port",
+        "side": "host",
+        "ref": "J4"
+      }
+    ]
   }
 }

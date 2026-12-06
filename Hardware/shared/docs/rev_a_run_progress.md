@@ -45,3 +45,18 @@ _(written at the end of the run)_
 - Hub module not regenerated (unchanged by design: hub B port 4 just has nothing attached).
 - **User item:** rebuild `chassis/build_lower.py` to drop the switch cut-out (it reads `carrier_mount.json`). Not run here: your `measurements.md` has uncommitted edits and the chassis is outside this run.
 - `carrier/jlc/` exports still show rev 0.2: refreshed in M7. Schematic PDF re-exported.
+
+### M4. Unit hub (done)
+- `Unit_Sensor/KiCAD/tools/gen_unit_hub.py` + `gen_unit_hub_pcb.py` → `unit_hub/`. 62 parts, 2-layer, **52 × 37 mm** (50 × 35 overflowed at the test pads; the plan's default allows ≤ 55 × 40). M2 holes at the corners; the right-hand pair sits inboard of the MINI-1's antenna keep-out, which covers the right 4.9 mm strip for the full board height.
+- Edges: FMG GH-2 (J5) + power-switch GH-3 (J3) top; limb GH-6 (J4) bottom; USB-C (J1) + PH-2 (J2) left; antenna right. Both USBLC6 arrays placed at their connectors.
+- Pins: FMG GPIO2, VBAT GPIO4 (ADC1, as v1); I2C GPIO8/9; IMU_INT GPIO7; AUX_INT GPIO10; LEDs GPIO21/38; UART0 on TPs. Nothing on straps but BOOT.
+- Tier A: NC jumpers + TPs at the charger input (VBUS→CHG_VIN), LDO input (VSYS→LDO_VIN) and POD_3V3. Tier B: VBUS / +BATT / GND wire pads. The switch port feeds LDO_EN from LDO_VIN (so EN never exceeds the LDO's own input when that jumper is cut).
+- Result: ERC 0; DRC 0 errors / 0 unconnected / parity 0 (30 silkscreen warnings); `checks.py` 0/0 incl. netlist parity. `unit_hub_mount.json` written for the enclosure draft.
+- **Bug found and fixed in the shared schematic writer.** The first hub schematic was on A3; its tall power column reached the PWR_FLAG row, so the LDO_VIN flag's wire crossed U1's VBAT_SENSE label. KiCad merged the nets (ERC: only a *warning*, "multiple_net_names") and the first routed PCB carried **GPIO4 shorted to LDO_VIN**. `checks.py` missed it because it read the generator's intended netlist. Fixes:
+  - `schematic.write` now refuses any label / pin end / power symbol that lands on another net's point or wire (hard error), and notes sections that overlap the flag strip.
+  - `checks.py` rule 8: **netlist parity**, KiCad's own netlist from the .kicad_sch vs the generator's, pin for pin (kicad-cli; skipped without it). carrier 233 / hub_module 210 / unit_hub 181 pins match.
+  - Hub schematic moved to A2; PWR_FLAGs dropped on +3V3 / +BATT (already driven by the LDO / charger outputs). Re-routed from the corrected schematic.
+  - The carrier and hub-module schematics pass the new checks unchanged (verified by writing them to a temp folder).
+- `pcbgen.post_route`: new `edge_vias` step (pulls a via within 0.3 mm of the outline inward, dragging its tracks; Freerouting only keeps 0.2 mm); `widen` keeps 0.36 mm from the edge box (the box includes the Edge.Cuts line width: a widened rail landed 0.286 mm from the edge).
+- `test_blocks.py` renders each test section in its own box (they overlapped on purpose before; the new check refuses that). 5/5 MATCH.
+- USB D+/D- skew 15.5 mm: irrelevant at the ESP32-S3's full speed (12 Mb/s).

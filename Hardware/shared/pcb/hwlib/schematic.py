@@ -48,6 +48,7 @@ def write(out, project, title, P, sections, power_nets=('GND', '+3V3'), flags=()
 
     libsyms, items = {}, []
     count = {'#PWR': 0, '#FLG': 0}
+    nodes = {}          # (x, y) -> net for every pin end / label point: two nets on one point = a silent short
 
     def text_w(s):
         return len(s) * 1.0 + 1.5
@@ -88,16 +89,28 @@ def write(out, project, title, P, sections, power_nets=('GND', '+3V3'), flags=()
         items.append(node)
         return ps
 
-    def wire(x1, y1, x2, y2):
+    segs = []           # (x1, y1, x2, y2, net): a label or pin end ON another net's wire also connects
+
+    def wire(x1, y1, x2, y2, net=None):
+        if net:
+            segs.append((x1, y1, x2, y2, net))
         items.append(['wire', ['pts', ['xy', f'{x1:.2f}', f'{y1:.2f}'], ['xy', f'{x2:.2f}', f'{y2:.2f}']],
                       ['stroke', ['width', '0'], ['type', 'default']], ['uuid', U()]])
 
+    def claim(net, x, y, what):
+        k = (round(x, 2), round(y, 2))
+        if nodes.setdefault(k, net) != net:
+            raise SystemExit(f'{what}: net {net!r} lands on the point ({x:.2f}, {y:.2f}) already used by '
+                             f'{nodes[k]!r} (overlapping sections / flag row: enlarge the paper or reflow columns)')
+
     def label(net, x, y, ang):
+        claim(net, x, y, f'label {net}')
         just = {0: 'left', 90: 'left', 180: 'right', 270: 'right'}[ang]
         items.append(['label', Q(net), ['at', f'{x:.2f}', f'{y:.2f}', str(ang)], ['fields_autoplaced', 'yes'],
                       ['effects', ['font', ['size', '1.27', '1.27']], ['justify', just, 'bottom']], ['uuid', U()]])
 
     def power(net, x, y, out_ang):
+        claim(net, x, y, f'power symbol {net}')
         base = 90 if net != 'GND' else 270
         rot = int((out_ang - base) % 360)
         count['#PWR'] += 1
@@ -192,10 +205,11 @@ def write(out, project, title, P, sections, power_nets=('GND', '+3V3'), flags=()
                     items.append(['no_connect', ['at', f'{px:.2f}', f'{py:.2f}'], ['uuid', U()]])
                     continue
                 expected[(p['ref'], num)] = net
+                claim(net, px, py, f"{p['ref']} pin {num}")
                 o = int((q['angle'] + 180) % 360)
                 dx, dy = round(math.cos(math.radians(o))), -round(math.sin(math.radians(o)))
                 ex, ey = px + dx * G, py + dy * G
-                wire(px, py, ex, ey)
+                wire(px, py, ex, ey, net)
                 (power if net in power_nets else label)(net, ex, ey, o)
             cx += w + 3
             rowh = max(rowh, h)
@@ -205,6 +219,9 @@ def write(out, project, title, P, sections, power_nets=('GND', '+3V3'), flags=()
     # notes + PWR_FLAGs along the bottom
     PW, PH = {'A4': (297, 210), 'A3': (420, 297), 'A2': (594, 420), 'A1': (841, 594)}[paper]
     ny = PH - 10 - 6 - 5 * max(len(notes), 1) - 8
+    low = [k for k, (_, x0, y0, x1, y1) in sections.items() if y1 > ny - 1 or x1 > PW - 15]
+    if low:     # cosmetic unless a flag lands on a section's label: claim() makes that a hard error
+        print(f'note: sections {low} overlap the notes / PWR_FLAG strip or run off the {paper} sheet')
     rect(15, ny, PW - 15, PH - 10)
     text('NOTES', 17, ny + 4, size=2.0, bold=True)
     for i, n in enumerate(notes):
@@ -215,8 +232,14 @@ def write(out, project, title, P, sections, power_nets=('GND', '+3V3'), flags=()
         x, y = 71.12 + i * 22.86, _snap(PH - 12.5)
         count['#FLG'] += 1
         place_symbol('power', 'PWR_FLAG', f"#FLG{count['#FLG']:02d}", 'PWR_FLAG', x, y - 2.54, in_bom=False, hide_ref=True)
-        wire(x, y - 2.54, x, y)
+        claim(net, x, y - 2.54, f'PWR_FLAG {net}')
+        wire(x, y - 2.54, x, y, net)
         (power if net in power_nets else label)(net, x, y, 270)
+    for (px, py), net in nodes.items():
+        for x1, y1, x2, y2, wnet in segs:
+            if wnet != net and min(x1, x2) - 0.01 <= px <= max(x1, x2) + 0.01 and min(y1, y2) - 0.01 <= py <= max(y1, y2) + 0.01:
+                raise SystemExit(f'net {net!r} at ({px:.2f}, {py:.2f}) touches a wire of {wnet!r}: overlapping sections '
+                                 f'/ flag row (enlarge the paper or reflow columns)')
 
     sch = ['kicad_sch', ['version', '20250114'], ['generator', Q('eeschema')], ['generator_version', Q('9.0')],
            ['uuid', Q(root)], ['paper', Q(paper)],

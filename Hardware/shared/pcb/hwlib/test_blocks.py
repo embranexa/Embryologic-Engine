@@ -178,7 +178,7 @@ def coverage(e, secs):
     with tempfile.TemporaryDirectory() as d:
         try:
             schematic.write(os.path.join(d, 't.kicad_sch'), 't', 'test', e.P,
-                            {k: (k, 0, 0, 2000, 2000) for k in secs}, power_nets=('GND', '+3V3', '+5V', '+12V'))
+                            {k: (k, 2100 * i, 0, 2100 * i + 2000, 2000) for i, k in enumerate(secs)}, power_nets=('GND', '+3V3', '+5V', '+12V'))
         except SystemExit as ex:
             bad.append(f'schematic.write: {ex}')
     return bad

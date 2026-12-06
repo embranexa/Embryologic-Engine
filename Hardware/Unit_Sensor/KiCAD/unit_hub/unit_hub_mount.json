@@ -1,0 +1,74 @@
+{
+ "board_w": 52.0,
+ "board_l": 37.0,
+ "thickness": 1.6,
+ "holes": [
+  [
+   2.6,
+   2.6
+  ],
+  [
+   44.400000000000006,
+   2.6
+  ],
+  [
+   2.6,
+   34.4
+  ],
+  [
+   44.400000000000006,
+   34.4
+  ]
+ ],
+ "hole_d": 2.2,
+ "openings": {
+  "usb": {
+   "ref": "J1",
+   "box": [
+    -0.38,
+    6.66,
+    9.09,
+    17.34
+   ]
+  },
+  "bat": {
+   "ref": "J2",
+   "box": [
+    -0.17,
+    22.38,
+    10.08,
+    31.62
+   ]
+  },
+  "sw": {
+   "ref": "J3",
+   "box": [
+    15.38,
+    -0.17,
+    23.62,
+    6.28
+   ]
+  },
+  "limb": {
+   "ref": "J4",
+   "box": [
+    9.0,
+    30.72,
+    21.0,
+    37.17
+   ]
+  },
+  "fmg": {
+   "ref": "J5",
+   "box": [
+    6.0,
+    -0.17,
+    13.0,
+    6.28
+   ]
+  }
+ },
+ "antenna_edge": "right",
+ "tallest_part_mm": 3.2,
+ "note": "Top-view mm from the top-left corner. Boxes are footprint bounding boxes (body + pads)."
+}
