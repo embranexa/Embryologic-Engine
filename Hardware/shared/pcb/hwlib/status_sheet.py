@@ -20,7 +20,7 @@ OUT = os.path.join(HW, 'shared', 'pcb_status.xlsx')
 KICAD_PY = '/usr/bin/python3'
 
 FONT = 'Arial'
-FILL = {'PASS': 'C6EFCE', 'WARN': 'FFEB9C', 'FAIL': 'FFC7CE', 'TODO': 'EDEDED', 'RERUN': 'F8CBAD', 'N/A': 'FFFFFF'}
+FILL = {'PASS': 'C6EFCE', 'WARN': 'FFEB9C', 'FAIL': 'FFC7CE', 'TODO': 'FF00CC', 'RERUN': 'F8CBAD', 'N/A': 'FFFFFF'}
 EMO = {'PASS': '🟢', 'WARN': '🟡', 'FAIL': '🔴', 'TODO': '⚪', 'RERUN': '🟠', 'N/A': '➖'}
 STATUSES = [f'{EMO[s]} {s}' for s in FILL]          # cell values: stoplight + word (formulas search the word)
 AUTO_HDR, MAN_HDR, CALC_HDR = 'D9E1F2', 'FFF2CC', 'E2EFDA'
@@ -211,8 +211,33 @@ def status_rules(ws, rng):
         if st == 'N/A':
             continue
         tl = rng.split(':')[0].replace('$', '')
+        loud = st == 'TODO'                       # not done yet: has to shout
         ws.conditional_formatting.add(rng, FormulaRule(formula=[f'ISNUMBER(SEARCH("{st}",{tl}))'],
-                                                       fill=PatternFill('solid', fgColor=col)))
+                                                       fill=PatternFill('solid', fgColor=col),
+                                                       font=Font(name=FONT, bold=True, color='FFFFFF') if loud else None))
+
+
+SPECTRUM = [(0.0, (0xE5, 0x1F, 0x1F)), (0.25, (0xFF, 0x8C, 0x00)), (0.5, (0xFF, 0xD6, 0x00)),
+            (0.75, (0x3C, 0xB0, 0x43)), (1.0, (0x1E, 0x6F, 0xE0))]      # red, orange, yellow, green, blue
+
+
+def spectrum(x):
+    for (a, ca), (b, cb) in zip(SPECTRUM, SPECTRUM[1:]):
+        if x <= b:
+            t = (x - a) / (b - a)
+            return ''.join(f'{round(u + (v - u) * t):02X}' for u, v in zip(ca, cb))
+    return ''.join(f'{v:02X}' for v in SPECTRUM[-1][1])
+
+
+def readiness_rules(ws, rng):
+    """Percent cells coloured along red-orange-yellow-green-blue in 5 % bands (Excel scales stop at 3 colours)."""
+    tl = rng.split(':')[0]
+    for i in range(20):
+        lo, hi = i / 20, (i + 1) / 20
+        cond = f'AND(ISNUMBER({tl}),{tl}>={lo},{tl}<{hi})' if i < 19 else f'AND(ISNUMBER({tl}),{tl}>={lo})'
+        dark = (lo + hi) / 2 < 0.12 or (lo + hi) / 2 > 0.62
+        ws.conditional_formatting.add(rng, FormulaRule(formula=[cond], fill=PatternFill('solid', fgColor=spectrum((lo + hi) / 2)),
+                                                       font=Font(name=FONT, bold=True, color='FFFFFF' if dark else '000000')))
 
 
 # ---------------------------------------------------------------- verification gate (checklist x boards)
@@ -435,6 +460,7 @@ def build(data, man, items, gate_prev=None):
 
     last = len(names) + 1
     status_rules(ws, f'{first_vv}2:{last_vv}{last}')
+    readiness_rules(ws, f'{L("Readiness")}2:{L("Readiness")}{last}')
     pr = f'{L("Production ready?")}2:{L("Production ready?")}{last}'
     ws.conditional_formatting.add(pr, CellIsRule(operator='equal', formula=['"🟢 READY"'], fill=PatternFill('solid', fgColor=FILL['PASS'])))
     ws.conditional_formatting.add(pr, CellIsRule(operator='equal', formula=['"🔴 NOT READY"'], fill=PatternFill('solid', fgColor=FILL['FAIL'])))
@@ -519,7 +545,7 @@ def build(data, man, items, gate_prev=None):
         ('Accepted findings', 'A reviewed WARN that is not a defect reads PASS, hover text "ACCEPTED <date>: reason" (ACCEPTED in status_sheet.py). Only that exact finding: anything new on the board shows WARN again.'),
         ('DFM fingerprints', 'When a JLC DFM column is PASS/WARN, the next regenerate records a hash of the files it covers (.kicad_pcb for PCB, jlc/ BOM+CPL for SMT). If those files change later, that DFM column turns RERUN by itself. So: record the result, then regenerate before changing the board.'),
         ('SMT overlay + JLC', 'Parts the overlay has no cached footprint for count as checked when JLC DFM (SMT) is PASS/WARN on the same BOM/CPL files.'),
-        ('Readiness', '(PASS + 0.5 x WARN) / applicable checks, over every VV column (automated + manual).'),
+        ('Readiness', '(PASS + 0.5 x WARN) / applicable checks, over every VV column (automated + manual). Colour runs red (0 %) - orange - yellow - green - blue (100 %).'),
         ('Verification Gate', 'Checklist rows x boards. Grey rows are live formulas from the Boards sheet; yellow cells are yours. Bottom row: 🟢 PASSED when no cell is FAIL, TODO or RERUN.'),
         ('Production ready?', 'READY only when no VV column is FAIL, TODO or RERUN and the board has no open blocking item (board rows + "all" rows).'),
         ('', ''),
