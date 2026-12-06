@@ -20,7 +20,7 @@ OUT = os.path.join(HW, 'shared', 'pcb_status.xlsx')
 KICAD_PY = '/usr/bin/python3'
 
 FONT = 'Arial'
-FILL = {'PASS': 'C6EFCE', 'WARN': 'FFEB9C', 'FAIL': 'FFC7CE', 'TODO': 'FF00CC', 'RERUN': 'F8CBAD', 'N/A': 'FFFFFF'}
+FILL = {'PASS': 'C6EFCE', 'WARN': 'FFEB9C', 'FAIL': 'FFC7CE', 'TODO': 'FF0000', 'RERUN': 'F8CBAD', 'N/A': 'FFFFFF'}
 EMO = {'PASS': '🟢', 'WARN': '🟡', 'FAIL': '🔴', 'TODO': '⚪', 'RERUN': '🟠', 'N/A': '➖'}
 STATUSES = [f'{EMO[s]} {s}' for s in FILL]          # cell values: stoplight + word (formulas search the word)
 AUTO_HDR, MAN_HDR, CALC_HDR = 'D9E1F2', 'FFF2CC', 'E2EFDA'
