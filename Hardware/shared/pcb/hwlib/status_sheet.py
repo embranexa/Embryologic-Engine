@@ -20,9 +20,28 @@ OUT = os.path.join(HW, 'shared', 'pcb_status.xlsx')
 KICAD_PY = '/usr/bin/python3'
 
 FONT = 'Arial'
-STATUSES = ['PASS', 'WARN', 'FAIL', 'TODO', 'RERUN', 'N/A']
-FILL = {'PASS': 'C6EFCE', 'WARN': 'FFEB9C', 'FAIL': 'FFC7CE', 'TODO': 'D9D9D9', 'RERUN': 'F8CBAD', 'N/A': 'FFFFFF'}
+FILL = {'PASS': 'C6EFCE', 'WARN': 'FFEB9C', 'FAIL': 'FFC7CE', 'TODO': 'EDEDED', 'RERUN': 'F8CBAD', 'N/A': 'FFFFFF'}
+EMO = {'PASS': '🟢', 'WARN': '🟡', 'FAIL': '🔴', 'TODO': '⚪', 'RERUN': '🟠', 'N/A': '➖'}
+STATUSES = [f'{EMO[s]} {s}' for s in FILL]          # cell values: stoplight + word (formulas search the word)
 AUTO_HDR, MAN_HDR, CALC_HDR = 'D9E1F2', 'FFF2CC', 'E2EFDA'
+
+
+def lab(s):
+    return f'{EMO[s]} {s}'
+
+
+def norm(v):
+    """A status in any spelling ('PASS', '🟢 PASS') -> its stoplight label; anything else unchanged."""
+    if isinstance(v, str):
+        w = v.split()[-1] if v.split() else v
+        if w in EMO:
+            return lab(w)
+    return v
+
+
+def cnt(rng, word):
+    """Cells in rng containing a status word (SUMPRODUCT/SEARCH: same result in Calc and Excel)."""
+    return f'SUMPRODUCT(--ISNUMBER(SEARCH("{word}",{rng})))'
 
 # ---------------------------------------------------------------- board metadata (static)
 META = {
@@ -165,11 +184,145 @@ def style_header(ws, row, cols, fills):
 
 def status_rules(ws, rng):
     for st, col in FILL.items():
-        ws.conditional_formatting.add(rng, CellIsRule(operator='equal', formula=[f'"{st}"'],
-                                                      fill=PatternFill('solid', fgColor=col)))
+        if st == 'N/A':
+            continue
+        tl = rng.split(':')[0].replace('$', '')
+        ws.conditional_formatting.add(rng, FormulaRule(formula=[f'ISNUMBER(SEARCH("{st}",{tl}))'],
+                                                       fill=PatternFill('solid', fgColor=col)))
 
 
-def build(data, man, items):
+# ---------------------------------------------------------------- verification gate (checklist x boards)
+B = ['carrier', 'hub_module', 'unit_host', 'unit_power', 'unit_frontend', 'loopback', 'dorsal_pod']
+ESP, MODS = {'carrier', 'unit_host'}, {'carrier', 'hub_module', 'unit_host', 'unit_power', 'unit_frontend'}
+
+
+def only(boards, st='PASS'):
+    return {b: (st if b in boards else 'N/A') for b in B}
+
+
+ALL_TODO = {b: 'TODO' for b in B}
+# (section, check, how it is checked, source): source is a Boards column name (live formula) or a seed dict (yours)
+GATE = [
+    ('Automated (live from Boards)', 'ERC', 'kicad-cli schematic rules', 'ERC'),
+    ('Automated (live from Boards)', 'DRC', 'kicad-cli design rules', 'DRC'),
+    ('Automated (live from Boards)', 'Connectivity (unconnected + parity)', 'DRC', 'Connectivity'),
+    ('Automated (live from Boards)', 'checks.py: ESP rules, interface contracts, jumpers, LCSC', 'hwlib/checks.py', 'checks.py'),
+    ('Automated (live from Boards)', 'No vias in SMD pads', 'status_collect', 'Vias in pads'),
+    ('Automated (live from Boards)', 'Vias >= 0.15 mm from SMD pads', 'status_collect', 'Vias < 0.15 mm'),
+    ('Automated (live from Boards)', 'CPL vs JLC footprints (rotation, pin 1, centre)', 'hwlib/smt_check.py', 'SMT overlay'),
+    ('Automated (live from Boards)', 'BOM audit', 'hwlib/bom.py --audit', 'BOM audit'),
+    ('Automated (live from Boards)', 'JLC BOM/CPL newer than the PCB', 'jlc/ timestamps', 'JLC files fresh'),
+    ('Design', 'VERIFY tags resolved', 'datasheet_audit.md', {**only(B), 'hub_module': 'TODO'}),
+    ('Power-on state', 'ESP EN RC; GPIO0 pull-up + BOOT; GPIO3/45/46 unloaded', 'netlist + checks.py', only(ESP)),
+    ('Power-on state', 'SNS_EN 100k gate pull-up: 3V3_SNS off through boot', 'netlist', only({'unit_frontend'})),
+    ('Power-on state', 'LDO_EN driven by the power switch, never floating', 'netlist', only({'unit_power', 'unit_host'})),
+    ('Power-on state', 'IMU_INT 10k pull-down (no I3C latch)', 'netlist', only({'dorsal_pod'})),
+    ('Power-on state', 'IR_GATE gate pull-down (driver DNP)', 'netlist', only({'dorsal_pod'})),
+    ('Power-on state', 'Hub RESET_N RC on module + header pin from backplane', 'netlist', only({'carrier', 'hub_module'})),
+    ('Polarity', 'Barrel pin 1 (centre) = +12V, SMBJ12A cathode on +12V', 'netlist', only({'carrier'})),
+    ('Polarity', 'PH-2 pin 1 = +BATT', 'netlist', only({'unit_host'})),
+    ('Polarity', 'Your LiPo lead checked against PH pin 1 before plugging in', 'meter', only({'unit_host'}, 'TODO')),
+    ('Polarity', 'Silkscreen + marks on battery and barrel connectors', 'KiCad', only({'carrier', 'unit_host'}, 'TODO')),
+    ('Polarity', 'Polarised parts (LEDs, diodes) correct in the JLC preview', 'JLC preview', only({'carrier', 'unit_host', 'unit_power', 'dorsal_pod'}, 'TODO')),
+    ('Connectors', 'Module headers mate pin by pin (B.Cu module over F.Cu socket)', 'pcbgen mating()', only(MODS)),
+    ('Connectors', 'FPC contact side and pin 1 vs datasheet section A-A', 'datasheet + JLC preview', only({'unit_frontend', 'loopback'}, 'TODO')),
+    ('Connectors', 'FFC straight pin n to pin n (meter pin 7 to 7)', 'meter', only({'unit_frontend', 'loopback'}, 'TODO')),
+    ('Connectors', 'GH-6 cable 1:1 (prebuilt GH cables are often reversed)', 'meter', only({'unit_host', 'dorsal_pod'}, 'TODO')),
+    ('Connectors', '1:1 paper print vs real parts', 'print', '1:1 paper print'),
+    ('Layout review', 'KiCad review list done (REMAINING.md)', 'KiCad', 'KiCad review pass'),
+    ('JLC', 'JLC DFM: PCB', 'JLC upload', 'JLC DFM (PCB)'),
+    ('JLC', 'JLC DFM: SMT', 'JLC upload', 'JLC DFM (SMT)'),
+    ('JLC', 'Assembly preview: rotation, polarity, pin 1 of every part', 'JLC preview', 'JLC assembly preview'),
+    ('JLC', 'Stock at the order quantity', 'JLC / LCSC', 'Stock at order qty'),
+    ('JLC', 'Extended-part count accepted (feeder fees)', 'JLC quote', ALL_TODO),
+]
+
+
+def keep_gate():
+    """{check: {board: value}} of the manual cells of an existing Verification Gate sheet."""
+    if not os.path.exists(OUT):
+        return {}
+    wb = load_workbook(OUT)
+    if 'Verification Gate' not in wb.sheetnames:
+        return {}
+    ws = wb['Verification Gate']
+    hdr = {ws.cell(1, c).value: c for c in range(1, ws.max_column + 1)}
+    out = {}
+    for r in range(2, ws.max_row + 1):
+        chk = ws.cell(r, hdr.get('Check', 2)).value
+        if chk:
+            out[chk] = {b: ws.cell(r, hdr[b]).value for b in B if b in hdr
+                        and not str(ws.cell(r, hdr[b]).value or '').startswith('=')}
+    return out
+
+
+def build_gate(wb, names, col, prev):
+    wg = wb.create_sheet('Verification Gate', 1)
+    boards = [b for b in B if b in names]
+    head = ['Section', 'Check', 'How'] + boards + ['Notes']
+    for c, h in enumerate(head, 1):
+        wg.cell(1, c, h)
+    style_header(wg, 1, len(head), [CALC_HDR] * 3 + [MAN_HDR] * len(boards) + [MAN_HDR])
+    brow = {n: i + 2 for i, n in enumerate(names)}
+    thin = Side(style='thin', color='BFBFBF')
+    r = 2
+    last_sec = None
+    for sec, chk, how, src in GATE:
+        wg.cell(r, 1, sec if sec != last_sec else None)
+        last_sec = sec
+        wg.cell(r, 2, chk)
+        wg.cell(r, 3, how)
+        live = isinstance(src, str)
+        for j, b in enumerate(boards):
+            cell = wg.cell(r, 4 + j)
+            if live:
+                cell.value = f'=Boards!{get_column_letter(col[src])}{brow[b]}'
+                cell.fill = PatternFill('solid', fgColor='F2F2F2')
+                cell.font = Font(name=FONT, size=10, italic=True)
+            else:
+                v = (prev.get(chk) or {}).get(b)
+                cell.value = norm(v if v not in (None, '') else src.get(b, 'TODO'))
+                cell.font = Font(name=FONT, size=10)
+            cell.alignment = Alignment(horizontal='center', vertical='top')
+            cell.border = Border(bottom=thin)
+        for c in (1, 2, 3):
+            wg.cell(r, c).font = Font(name=FONT, size=10, bold=(c == 1), italic=(c == 3 or live) and c != 1)
+            wg.cell(r, c).alignment = Alignment(vertical='top', wrap_text=True)
+            wg.cell(r, c).border = Border(bottom=thin)
+        r += 1
+    last = r - 1
+    first_b, last_b = get_column_letter(4), get_column_letter(3 + len(boards))
+    wg.cell(r, 2, 'GATE RESULT').font = Font(name=FONT, size=10, bold=True)
+    wg.cell(r + 1, 2, 'Checks passed').font = Font(name=FONT, size=10, italic=True)
+    for j in range(len(boards)):
+        L = get_column_letter(4 + j)
+        rng = f'{L}2:{L}{last}'
+        c = wg.cell(r, 4 + j, f'=IF({cnt(rng, "FAIL")}+{cnt(rng, "TODO")}+{cnt(rng, "RERUN")}=0,"🟢 PASSED",'
+                              f'IF({cnt(rng, "FAIL")}>0,"🔴 FAILED","⚪ OPEN"))')
+        c.font = Font(name=FONT, size=10, bold=True)
+        c.alignment = Alignment(horizontal='center')
+        c2 = wg.cell(r + 1, 4 + j, f'={cnt(rng, "PASS")}&" of "&(ROWS({rng})-{cnt(rng, "N/A")})')
+        c2.font = Font(name=FONT, size=10)
+        c2.alignment = Alignment(horizontal='center')
+    status_rules(wg, f'{first_b}2:{last_b}{last}')
+    res = f'{first_b}{r}:{last_b}{r}'
+    for word, f in (('PASSED', 'PASS'), ('FAILED', 'FAIL'), ('OPEN', 'TODO')):
+        wg.conditional_formatting.add(res, FormulaRule(formula=[f'ISNUMBER(SEARCH("{word}",{first_b}{r}))'],
+                                                       fill=PatternFill('solid', fgColor=FILL[f])))
+    dv = DataValidation(type='list', formula1='"' + ','.join(STATUSES) + '"', allow_blank=True)
+    wg.add_data_validation(dv)
+    dv.add(f'{first_b}2:{last_b}{last}')
+    for c, w in zip(range(1, len(head) + 1), [17, 50, 20] + [13] * len(boards) + [40]):
+        wg.column_dimensions[get_column_letter(c)].width = w
+    wg.row_dimensions[1].height = 30
+    wg.freeze_panes = 'D2'
+    wg.cell(r + 3, 2, 'Grey italic cells are live from the Boards sheet (change them there). Yellow-header cells are '
+                      'yours: pick a status from the dropdown. Kept when the workbook is regenerated.').font = \
+        Font(name=FONT, size=9, italic=True)
+
+
+def build(data, man, items, gate_prev=None):
+    gate_prev = gate_prev or {}
     wb = Workbook()
     ws = wb.active
     ws.title = 'Boards'
@@ -196,18 +349,18 @@ def build(data, man, items):
                 'Hand-solder parts': len(rec['checks']['hand']), 'JLC extended parts': rec['checks']['extended'],
                 'Last PCB commit': rec['commit']['last'] + (' (uncommitted edits)' if rec['commit']['dirty'] else '')}
         for k, (st, det) in a.items():
-            vals[k] = st
+            vals[k] = lab(st)
             cm = Comment(det[:1500], 'status_collect')
             cm.width, cm.height = 420, 160
             ws.cell(r, col[k]).comment = cm
         for k, v in zip(MANUAL + ['Next action'], seed):
-            vals[k] = prev.get(k) if prev.get(k) not in (None, '') else v
+            vals[k] = norm(prev.get(k) if prev.get(k) not in (None, '') else v)
         vals['Notes'] = prev.get('Notes') if prev.get('Notes') else SEED_NOTES.get(n, '')
         for k, v in vals.items():
             ws.cell(r, col[k], v)
         rng = f'{first_vv}{r}:{last_vv}{r}'
         ws.cell(r, col['Readiness'],
-                f'=(COUNTIF({rng},"PASS")+0.5*COUNTIF({rng},"WARN"))/MAX(1,COLUMNS({rng})-COUNTIF({rng},"N/A"))')
+                f'=({cnt(rng, "PASS")}+0.5*{cnt(rng, "WARN")})/MAX(1,COLUMNS({rng})-{cnt(rng, "N/A")})')
         ws.cell(r, col['Readiness']).number_format = '0%'
         board = f'$A{r}'
         it = f'Items!$A$2:$A${n_items}'
@@ -220,14 +373,14 @@ def build(data, man, items):
                 f'=COUNTIFS({it},{board},{st_},"Open",Items!$E$2:$E${n_items},"Y")'
                 f'+COUNTIFS({it},"all",{st_},"Open",Items!$E$2:$E${n_items},"Y")')
         ws.cell(r, col['Production ready?'],
-                f'=IF(AND(COUNTIF({rng},"FAIL")=0,COUNTIF({rng},"TODO")=0,COUNTIF({rng},"RERUN")=0,'
-                f'{L("Blocking open")}{r}=0),"READY","NOT READY")')
+                f'=IF(AND({cnt(rng, "FAIL")}+{cnt(rng, "TODO")}+{cnt(rng, "RERUN")}=0,'
+                f'{L("Blocking open")}{r}=0),"🟢 READY","🔴 NOT READY")')
 
     last = len(names) + 1
     status_rules(ws, f'{first_vv}2:{last_vv}{last}')
     pr = f'{L("Production ready?")}2:{L("Production ready?")}{last}'
-    ws.conditional_formatting.add(pr, CellIsRule(operator='equal', formula=['"READY"'], fill=PatternFill('solid', fgColor=FILL['PASS'])))
-    ws.conditional_formatting.add(pr, CellIsRule(operator='equal', formula=['"NOT READY"'], fill=PatternFill('solid', fgColor=FILL['FAIL'])))
+    ws.conditional_formatting.add(pr, CellIsRule(operator='equal', formula=['"🟢 READY"'], fill=PatternFill('solid', fgColor=FILL['PASS'])))
+    ws.conditional_formatting.add(pr, CellIsRule(operator='equal', formula=['"🔴 NOT READY"'], fill=PatternFill('solid', fgColor=FILL['FAIL'])))
     dv = DataValidation(type='list', formula1='"' + ','.join(STATUSES) + '"', allow_blank=True)
     ws.add_data_validation(dv)
     dv.add(f'{L(MANUAL[0])}2:{L(MANUAL[-1])}{last}')
@@ -305,8 +458,9 @@ def build(data, man, items):
         ('Grey-blue headers', 'Automated: overwritten on every run from the live checks. Hover a cell for its detail.'),
         ('Yellow headers', 'Yours: Boards manual columns, Next action, Notes, and the whole Items sheet are kept on regenerate.'),
         ('Green headers', 'Formulas: Readiness, open/blocking item counts, Production ready?'),
-        ('Status values', 'PASS / WARN (passes with known, accepted findings) / FAIL / TODO (not run) / RERUN (ran on an older layout) / N/A'),
+        ('Status values', '🟢 PASS / 🟡 WARN (passes with known, accepted findings) / 🔴 FAIL / ⚪ TODO (not run yet) / 🟠 RERUN (ran on an older layout) / ➖ N/A. Pick from the cell dropdown; typing the bare word also works.'),
         ('Readiness', '(PASS + 0.5 x WARN) / applicable checks, over every VV column (automated + manual).'),
+        ('Verification Gate', 'Checklist rows x boards. Grey rows are live formulas from the Boards sheet; yellow cells are yours. Bottom row: 🟢 PASSED when no cell is FAIL, TODO or RERUN.'),
         ('Production ready?', 'READY only when no VV column is FAIL, TODO or RERUN and the board has no open blocking item (board rows + "all" rows).'),
         ('', ''),
         ('Automated checks', ''),
@@ -338,6 +492,7 @@ def build(data, man, items):
         c.font = Font(name=FONT, size=10)
     wl.column_dimensions['A'].width = 22
     wl.column_dimensions['B'].width = 110
+    build_gate(wb, names, col, gate_prev)
     wb.save(OUT)
 
 
@@ -347,7 +502,7 @@ def main():
         sys.exit(p.stderr[-3000:])
     data = json.loads(p.stdout)
     man, items = keep_manual()
-    build(data, man, items)
+    build(data, man, items, keep_gate())
     print(f'wrote {OUT}: {len(data["boards"])} boards')
 
 
