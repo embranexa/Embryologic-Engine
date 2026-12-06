@@ -56,11 +56,12 @@ This is the 7-item batch from the pcb_status Items sheet, plus the manual items 
 
 ## Resume here
 1. `cd Battle_Console/KiCAD/carrier`.
-2. Hub:
-   - A route was running when we paused. Check that `hub_module.kicad_pcb` is routed: DRC with 0 unconnected.
-   - If not, run `/usr/bin/python3 tools/gen_carrier_pcb.py hub`.
-   - The working-copy `hub_module.kicad_sch` (33 pF, new UUIDs) must be committed together with the routed hub PCB.
-     UUIDs change on every `gen_carrier.py` run, so never regenerate the carrier schematic without regenerating its PCB.
+2. Hub: **done**, committed with its 33 pF schematic.
+   - Routed: DRC 0 errors, 0 unconnected; 4 hole_to_hole warnings from router vias.
+   - VDD pins to the nearest 100 nF: 2.0–4.4 mm (were 6.5–12).
+   - XI/XO to the crystal: 3.9 / 4.9 mm (were 7–8).
+   - Every USB pair still needs skew tuning except P4 and P6 (your B1).
+   - UUIDs change on every `gen_carrier.py` run, so never regenerate a schematic without regenerating its PCB.
 3. Backplane: the working-copy `carrier.kicad_pcb` is **placed but unrouted**. Run
    `/usr/bin/python3 tools/gen_carrier_pcb.py backplane` (about 10 min), after the hub finishes: Freerouting uses a lot of memory.
 4. On both boards:
