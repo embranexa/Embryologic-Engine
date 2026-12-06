@@ -31,13 +31,7 @@ Reaper/*/*/Media
 
 Artefacts
 
-Hardware/Step_Sensor/firmware/build/
-Hardware/Step_Sensor/firmware/sdkconfig
-Hardware/Step_Sensor/firmware/sdkconfig.old
 Hardware/shared/firmware/components/esp32_BNO08x
-Hardware/Step_Sensor/firmware/.devcontainer
-Hardware/Step_Sensor/firmware/legacy
-Hardware/Step_Sensor/firmware/CMakeLists.txt
 
 Hardware/Battle_Console/.venv
 
@@ -52,5 +46,3 @@ _autosave-*
 *.kicad_sch-bak
 *.kicad_pcb-bak
 *.kicad_sch.expected.json
-Hardware/Step_Sensor/KiCAD/*/pcbway_production
-Hardware/Step_Sensor/KiCAD/**/*.zip
