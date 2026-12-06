@@ -64,7 +64,7 @@ def host():
     b.body['U1'] = (0.0, 8.0, 20.8, 24.0)
     b.edge('J1', 'bottom', 12.0)          # USB-C
     b.edge('SW1', 'bottom', 23.0)         # power switch
-    b.edge('J2', 'bottom', 34.0)          # LiPo PH-2
+    b.edge('J2', 'bottom', 56.0)          # LiPo PH-2: clear of the power module (x 22-50) and its socket J3
     b.edge('J5', 'right', 33.5)           # dorsal GH-6
     fmg_j = next(r for r in G['ext'] if r.startswith('J') and r != 'J5')
     b.edge(fmg_j, 'right', 43.5)          # FMG GH-2
