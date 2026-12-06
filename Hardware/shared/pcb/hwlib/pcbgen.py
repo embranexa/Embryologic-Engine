@@ -423,6 +423,22 @@ class Board:
 
 
 # ---------------------------------------------------------------- routing
+def _via_keepouts(b, margin=None):
+    """DSN via_keepout rects (um, y up) around every SMD pad: pad bounding box grown by VIA_PAD_GAP."""
+    m = (VIA_PAD_GAP if margin is None else margin) * 1000.0
+    out = []
+    for f in b.GetFootprints():
+        for p in f.Pads():
+            if p.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+                continue
+            bb = p.GetBoundingBox()
+            lay = 'F.Cu' if p.IsOnLayer(pcbnew.F_Cu) else 'B.Cu'
+            x1, x2 = bb.GetLeft() / 1000.0 - m, bb.GetRight() / 1000.0 + m
+            y1, y2 = -bb.GetBottom() / 1000.0 - m, -bb.GetTop() / 1000.0 + m
+            out.append(f'    (via_keepout "" (rect {lay} {x1:.1f} {y1:.1f} {x2:.1f} {y2:.1f}))\n')
+    return ''.join(out)
+
+
 def route(pcb, passes=40, timeout=1800):
     """Freerouting, headless: DSN export -> route -> SES import -> save. Returns the router's last log lines."""
     b = pcbnew.LoadBoard(pcb)
@@ -435,7 +451,12 @@ def route(pcb, passes=40, timeout=1800):
     txt = open(dsn).read()
     if 'via_at_smd' not in txt:
         txt = txt.replace('(structure', '(structure\n    (control (via_at_smd off))', 1)
-        open(dsn, 'w').write(txt)
+    # via_at_smd only stops vias ON a pad; Freerouting then parks same-net vias 0.005-0.03 mm off the pad edge
+    # (clearance rules don't apply within a net). JLC DFM flags those ("pad spacing", "mask opening exposing
+    # trace"), so every SMD pad gets a via keep-out of its box + VIA_PAD_GAP
+    if 'via_keepout' not in txt:
+        txt = txt.replace('    (via "', _via_keepouts(b) + '    (via "', 1)
+    open(dsn, 'w').write(txt)
     # analytics off for every run (overrides only, the user's freerouting.json is left alone); optimizer off:
     # it spends minutes for ~1 % and the USB pairs get hand-tuned in KiCad anyway
     r = subprocess.run(['java', '-Djava.awt.headless=true', '-jar', FREEROUTING, '--gui.enabled=false',

@@ -39,6 +39,6 @@
 	(fp_line (start -12.950 1.250) (end -12.950 -5.480) (stroke (width 0.05) (type solid)) (layer "F.CrtYd"))
 	(fp_line (start -10.020 -5.130) (end 10.020 -5.130) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
 	(fp_line (start 10.100 0.950) (end 10.100 1.600) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
-	(fp_text user "pin 1" (at 9.500 2.2 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))
+	(fp_text user "1" (at 10.550 0 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))
 	(fp_text user "pin 1 right, hold-downs on the rear (datasheet top view + PCB LAYOUT; matches LCSC/EasyEDA C19269370 at 180)" (at 0 -1.6 0) (layer "F.Fab") (effects (font (size 0.6 0.6) (thickness 0.08))))
 )

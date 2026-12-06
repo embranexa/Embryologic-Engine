@@ -52,12 +52,12 @@ Don't re-run `gen_unit_pcb.py` after you start editing in KiCad: it rebuilds eve
 5. **Mux / pull-down placement** on the front end: R_A–R_C and the buffer input sit near MUX_COM; keep that node short, since it carries high-impedance sensor signals.
 6. **Silkscreen:** tidy reference labels; mark the power-switch ON side and battery polarity (+ at PH pin 1).
 
-7. **Vias still < 0.15 mm from their own SMD pad** (`post_route` couldn't move them without a clearance clash; JLC DFM "pad spacing" / "mask opening exposing trace"). Nudge by hand: front end around the mux U1 and J2, host 11 (U1 module pins, SW1, SW3, J5), loopback J1.6/J1.7/R11. `post_route` prints the current list.
+7. ~~Vias < 0.15 mm from their own SMD pad~~ fixed 2026-12-05: `route()` now gives every SMD pad a via keep-out (pad + 0.15 mm), so none are left on any board. After a hand edit, `/usr/bin/python3 shared/pcb/hwlib/via_fix.py <board>.kicad_pcb` clears new ones without re-routing the rest.
 
 ## Fixed after the first JLC DFM runs (2026-12-05)
 
 - **FPC footprint pin numbering was mirrored** (hwlib, rev 0): pin 1 is on the right with the hold-downs at the rear (datasheet top view; LCSC's footprint agrees). Front end J2 and loopback J1 regenerated. Review item 1 still applies to the *insole tail's* orientation.
-- No vias in SMD pads; vias pushed ≥ 0.15 mm off pads where possible; header pins ≥ 2.6 mm from SMD parts (power module now 28 × 22 mm); LiPo J2 moved clear of the power module; silkscreen text ≥ 0.8 mm / 0.15 mm stroke.
+- No vias in SMD pads; every via ≥ 0.15 mm from SMD pads (router keep-outs); FPC pin-1 mark moved beside pad 1, clear of the fan-out; header pins ≥ 2.6 mm from SMD parts (power module now 28 × 22 mm); LiPo J2 moved clear of the power module; silkscreen text ≥ 0.8 mm / 0.15 mm stroke.
 - **CPL is fitted to JLC's own footprints** (`hwlib/smt_check.py`, cached in `shared/pcb/easyeda_cache/`): rotation and centre per part, checked pin by pin. Caught: USB-C and MINI-1 centring, SOT-23-5/-6 and TSOT-23-6 rotations, red LED polarity, resistor arrays, carrier USB-A and FET. Parts not yet cached show as NOT CHECKED: `smt_check.py <pcb> --fetch` fills the cache (EasyEDA rate-limits bursts).
 
 ## Still open
