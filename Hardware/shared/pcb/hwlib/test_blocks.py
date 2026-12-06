@@ -123,9 +123,7 @@ def fp_pads(fp):
 def new_blocks():
     """Phase 1 blocks have no proven board to compare against. Each is rendered through schematic.write (catches
     unknown symbols, unassigned pins) and every part's symbol pins are checked against its footprint's pads."""
-    import tempfile
-    import schematic, interfaces as I
-    from sexp import get_symbol, pins
+    import interfaces as I
     e = B.Emitter()
     B.p12_input_protection(e, 'a')
     B.buck_5v_tps565208(e, 'a')
@@ -141,16 +139,29 @@ def new_blocks():
     B.i2c_pullups(e, 'd')
     B.esp32_s3_mini1_core(e, {k: None for k in ('u', 'c_bulk', 'c_dec', 'r_en', 'c_en', 'r_boot', 'sw_reset', 'sw_boot')},
                           'd', pins={})
-    for c in ('hub_module', 'unit_power', 'unit_frontend'):
+    for c in ('hub_module', 'distal_port'):
         I.host(e, c, 'e')
         I.module(e, c, 'e')
+    bad = coverage(e, 'abcde')
+    if sorted(ch2z) != list(range(16)):
+        bad.append(f'CH_TO_ZONE is not a permutation: {ch2z}')
+    print(f'Phase 1 blocks (render + symbol/footprint pin coverage): {len(e.P)} parts, '
+          + ('MATCH' if not bad else f'{len(bad)} MISMATCH'))
+    for b in bad:
+        print('   ', b)
+    return not bad
+
+
+def coverage(e, secs):
+    """Duplicate refs, symbol pins vs footprint pads, and a schematic.write render."""
+    import tempfile
+    import schematic
+    from sexp import get_symbol, pins
     bad = []
     refs = [p['ref'] for p in e.P]
     dup = {r for r in refs if refs.count(r) > 1}
     if dup:
         bad.append(f'duplicate refs {sorted(dup)}')
-    if sorted(ch2z) != list(range(16)):
-        bad.append(f'CH_TO_ZONE is not a permutation: {ch2z}')
     seen = set()
     for p in e.P:
         k = (p['lib'], p['sym'], p['fp'])
@@ -167,10 +178,106 @@ def new_blocks():
     with tempfile.TemporaryDirectory() as d:
         try:
             schematic.write(os.path.join(d, 't.kicad_sch'), 't', 'test', e.P,
-                            {k: (k, 0, 0, 2000, 2000) for k in 'abcde'}, power_nets=('GND', '+3V3', '+5V', '+12V'))
+                            {k: (k, 0, 0, 2000, 2000) for k in secs}, power_nets=('GND', '+3V3', '+5V', '+12V'))
         except SystemExit as ex:
             bad.append(f'schematic.write: {ex}')
-    print(f'Phase 1 blocks (render + symbol/footprint pin coverage): {len(e.P)} parts, '
+    return bad
+
+
+def _netmap(P):
+    return {f"{p['ref']}.{k}": v for p in P for k, v in p['nets'].items()}
+
+
+def _bus(P, cfg):
+    """Run checks.check_unit_bus on emitted parts (no schematic needed)."""
+    from collections import defaultdict
+    from checks import check_unit_bus
+    nm = _netmap(P)
+    by = defaultdict(list)
+    for k, v in nm.items():
+        if v:
+            by[v].append(k)
+    syms = [dict(Reference=p['ref'], lib_id=f"{p['lib']}:{p['sym']}", dnp=p['dnp']) for p in P]
+    return check_unit_bus(cfg, nm, by, syms)
+
+
+def rev_a():
+    """Unit Sensor Rev A blocks: render + pin coverage, contract pinouts, and the checks.py bus rules fire on a
+    good pod/hub and on deliberately broken copies."""
+    import interfaces as I
+    bad = []
+    # pod-like: two ADCs, 16 input RCs, IMU socket, limb port module side, distal socket
+    pod = B.Emitter()
+    B.tla2528_adc(pod, 'a', 'A', [f'AIN_A{i}' for i in range(8)], addr=0x17)
+    B.tla2528_adc(pod, 'a', 'B', [f'AIN_B{i}' for i in range(8)], addr_net='ADDR_B')
+    for ch in range(16):
+        B.adc_input_rc(pod, 'a', f'CH{ch}', f'AIN_{"AB"[ch // 8]}{ch % 8}')
+    B.imu_socket_gy521(pod, 'b', ref='J3')
+    I.module(pod, 'limb_port', 'b', ref='J1')
+    I.host(pod, 'distal_port', 'b', ref='J2')
+    podcfg = dict(interfaces=[dict(contract='distal_port', side='host', ref='J2'),
+                              dict(contract='imu_socket', side='host', ref='J3'),
+                              dict(contract='limb_port', side='module', ref='J1')])
+    # hub-like
+    hub = B.Emitter()
+    B.limb_port_host(hub, 'c', ref='J1')
+    B.power_switch_port(hub, 'c')
+    B.tla2528_adc(hub, 'c', 'X', [None] * 8, addr=0x12)     # strap path coverage only
+    hubcfg = dict(i2c_pullups=True, interfaces=[dict(contract='limb_port', side='host', ref='J1')])
+    imu = B.Emitter()
+    B.imu_module_lsm6dso32(imu, 'd', ref='J1')
+    for e, secs in ((pod, 'ab'), (hub, 'c'), (imu, 'd')):
+        bad += coverage(e, secs)
+    # contract pinouts
+    from checks import check_interfaces
+    from collections import defaultdict
+    for e, cfg in ((pod, podcfg), (hub, hubcfg),
+                   (imu, dict(interfaces=[dict(contract='imu_socket', side='module', ref='J1', unconnected=['5', '6'])]))):
+        for itf in cfg['interfaces']:
+            if itf['contract'] == 'imu_socket':
+                itf.setdefault('unconnected', ['5', '6'])
+        nm = _netmap(e.P); by = defaultdict(list)
+        for k, v in nm.items():
+            if v:
+                by[v].append(k)
+        bad += [m for l, m in check_interfaces(cfg, nm, by) if l == 'ERROR']
+    # bus rules: clean on the good boards
+    for e, cfg, nm in ((pod, podcfg, 'pod'), (hub, hubcfg, 'hub'), (imu, {}, 'imu module')):
+        bad += [f'{nm}: {m}' for l, m in _bus(e.P, cfg) if l == 'ERROR']
+    # ...and firing on broken copies
+    def broken(mutate, cfg, expect):
+        import copy
+        P = copy.deepcopy(pod.P)
+        mutate(P)
+        errs = [m for l, m in _bus(P, cfg) if l == 'ERROR']
+        if not any(expect in m for m in errs):
+            bad.append(f'rule did not fire: {expect!r} (got {errs})')
+    def addr_to_rail(P):
+        next(p for p in P if p['sym'] == 'TLA2528' and p['nets']['11'] == 'ADDR_B')['nets']['11'] = '+3V3'
+    def addr_r_to_rail(P):
+        P.append(dict(ref='R99', lib='Device', sym='R', nets={'1': 'ADDR_B', '2': '+3V3'}, dnp=False))
+    def ch_direct(P):
+        next(p for p in P if p['sym'] == 'TLA2528')['nets']['15'] = 'CH0'
+    def no_cap(P):
+        P[:] = [p for p in P if not (p['sym'] == 'C' and p['nets'].get('1') == 'AIN_A3')]
+    def two_pd(P):
+        P.append(dict(ref='R98', lib='Device', sym='R', nets={'1': 'IMU_INT', '2': 'GND'}, dnp=False))
+    def pullup(P):
+        P.append(dict(ref='R97', lib='Device', sym='R', nets={'1': '+3V3', '2': 'SDA'}, dnp=False))
+    broken(addr_to_rail, podcfg, 'ADDR net +3V3')
+    broken(addr_r_to_rail, podcfg, 'R99 to +3V3')
+    broken(ch_direct, podcfg, 'no input RC')
+    broken(no_cap, podcfg, 'missing input RC')
+    broken(two_pd, podcfg, 'IMU_INT pull-downs')
+    broken(pullup, podcfg, 'not marked "i2c_pullups"')
+    # nc on a rail must be refused
+    try:
+        I.host(B.Emitter(), 'limb_port', 'x', nc=('1',))
+        bad.append('nc on a rail pin was accepted')
+    except ValueError:
+        pass
+    n = len(pod.P) + len(hub.P) + len(imu.P)
+    print(f'Rev A blocks (render, pin coverage, contracts, bus rules +6 negative cases): {n} parts, '
           + ('MATCH' if not bad else f'{len(bad)} MISMATCH'))
     for b in bad:
         print('   ', b)
@@ -178,5 +285,5 @@ def new_blocks():
 
 
 if __name__ == '__main__':
-    ok = [ss_v2(), carrier(), mini1(), new_blocks()]
+    ok = [ss_v2(), carrier(), mini1(), new_blocks(), rev_a()]
     sys.exit(0 if all(ok) else 1)

@@ -13,6 +13,11 @@ Per board:
      on B.Cu and the host socket on F.Cu (pin n over pin n, no mirroring).
   5. Tier-A boundaries: every solder jumper has a test pad on its block side.
   6. JLC: every assembled part has an LCSC number; the extended (feeder-fee) part count is reported.
+  7. Unit Sensor bus rules (unit_board_plan.md v2): TLA2528 ADDR only ever sees its own DECAP or GND through a
+     resistor (abs max 2.1 V) or the distal port's ADDR_B pin; every TLA2528 input has its series R + cap to GND
+     and no CHn port net touches an ADC pin directly; exactly one IMU_INT pull-down, on the board that hosts
+     imu_socket; I2C pull-ups only on a board marked "i2c_pullups": true (the hub).
+     Contract pins listed under "unconnected" in boards.json must be open; cable contracts want F.Cu on both ends.
 
 Input is the generator's <board>.kicad_sch.expected.json (ref.pin -> net), so it runs without KiCad.
 Exit 1 if any ERROR. WARN/INFO lines are for review.
@@ -150,6 +155,8 @@ def check_board(name, cfg):
 
     out += check_interfaces(cfg, netmap, by_net)
     out += check_jumpers(netmap, by_net)
+    syms = list(bom.symbols(os.path.join(HW, cfg['schematic']))) if cfg.get('schematic') else []
+    out += check_unit_bus(cfg, netmap, by_net, syms)
     if cfg.get('schematic'):
         for p in bom.audit(os.path.join(HW, cfg['schematic'])):
             out.append(('BOM', p))
@@ -182,12 +189,15 @@ def check_interfaces(cfg, netmap, by_net):
     for itf in cfg.get('interfaces', []):
         c = interfaces.load(itf['contract'])
         ref, side = itf['ref'], itf['side']
-        want = interfaces.host_nets(c) if side == 'host' else interfaces.module_nets(c)
+        nc = itf.get('unconnected', [])
+        want = interfaces.host_nets(c, nc) if side == 'host' else interfaces.module_nets(c, nc)
         bad = [f'pin {pin}: {netmap.get(f"{ref}.{pin}")!r} (contract {net!r})' for pin, net in want.items()
                if netmap.get(f'{ref}.{pin}') != net]
         extra = [k for k in netmap if k.startswith(ref + '.') and k.split('.', 1)[1] not in want
                  and k.split('.', 1)[1] != 'MP']
         tag = f'{ref} = {itf["contract"]} {side}'
+        if nc:
+            out.append(('INFO', f'{tag}: pins {", ".join(map(str, nc))} left unconnected (boards.json)'))
         if bad or extra:
             out.append(('ERROR', f'{tag}: pinout differs from the contract: ' + '; '.join(bad + [f'{x} not in contract' for x in extra])))
         else:
@@ -204,10 +214,93 @@ def check_interfaces(cfg, netmap, by_net):
                     if not _refs_on(by_net, n, 'TP'):
                         out.append(('ERROR', f'{tag}: boundary rail {n} has no test pad'))
         if layers is not None:
-            want_layer = 'F.Cu' if side == 'host' else 'B.Cu'
+            want_layer = 'F.Cu' if (side == 'host' or interfaces.is_cable(c)) else 'B.Cu'
             got = layers.get(ref)
             if got != want_layer:
-                out.append(('ERROR', f'{tag}: footprint on {got}, must be {want_layer} (header mating, no mirroring)'))
+                why = 'cable end' if interfaces.is_cable(c) else 'header mating, no mirroring'
+                out.append(('ERROR', f'{tag}: footprint on {got}, must be {want_layer} ({why})'))
+    return out
+
+
+TLA2528_PINS = dict(decap='8', addr='11', ain=['15', '16', '1', '2', '3', '4', '5', '6'])
+
+
+def _two_terminal(netmap, prefix, dnp):
+    """{ref: (net1, net2)} for fitted R / C parts."""
+    out = {}
+    for k, v in netmap.items():
+        ref, pin = k.split('.', 1)
+        if ref.rstrip('0123456789') == prefix and pin in ('1', '2') and ref not in dnp:
+            out.setdefault(ref, [None, None])[int(pin) - 1] = v
+    return {r: tuple(n) for r, n in out.items()}
+
+
+def check_unit_bus(cfg, netmap, by_net, syms):
+    out = []
+    dnp = {f['Reference'] for f in syms if f.get('dnp')}
+    res = _two_terminal(netmap, 'R', dnp)
+    cap = _two_terminal(netmap, 'C', dnp)
+    distal = {i['ref'] for i in cfg.get('interfaces', []) if i['contract'] == 'distal_port'}
+    adcs = sorted(f['Reference'] for f in syms if f.get('lib_id') == 'hwlib:TLA2528')
+    for u in adcs:
+        decap = netmap.get(f'{u}.{TLA2528_PINS["decap"]}')
+        addr = netmap.get(f'{u}.{TLA2528_PINS["addr"]}')
+        if not addr:
+            out.append(('INFO', f'{u}: ADDR open -> 0x10'))
+        elif addr == decap:
+            out.append(('OK', f'{u}: ADDR tied to its DECAP -> 0x17'))
+        else:
+            bad = []
+            for rp in by_net[addr]:
+                ref, pin = rp.split('.', 1)
+                if ref == u:
+                    continue
+                if ref in res:
+                    other = res[ref][1] if res[ref][0] == addr else res[ref][0]
+                    if other not in ('GND', decap):
+                        bad.append(f'{ref} to {other}')
+                elif ref in distal and pin == '24':
+                    continue
+                elif ref.rstrip('0123456789') == 'TP':
+                    continue
+                else:
+                    bad.append(rp)
+            if bad:
+                out.append(('ERROR', f'{u}: ADDR net {addr} reaches {", ".join(bad)} (abs max 2.1 V: only a resistor '
+                                     f'to GND / its DECAP, or the distal ADDR_B pin)'))
+            else:
+                out.append(('OK', f'{u}: ADDR {addr} only sees GND/DECAP resistors or the distal ADDR_B pin'))
+        for i, pin in enumerate(TLA2528_PINS['ain']):
+            n = netmap.get(f'{u}.{pin}')
+            if not n or n == 'GND':
+                continue
+            if n.startswith('CH') and n[2:].isdigit():
+                out.append(('ERROR', f'{u} AIN{i} = {n}: port net straight onto the ADC pin, no input RC'))
+                continue
+            rs = [r for r, ab in res.items() if n in ab and any(x and x.startswith('CH') for x in ab)]
+            cs = [c for c, ab in cap.items() if n in ab and 'GND' in ab]
+            if not rs or not cs:
+                out.append(('ERROR', f'{u} AIN{i} = {n}: missing input RC (series R from a CHn net: {rs or "none"}, '
+                                     f'cap to GND: {cs or "none"})'))
+    if adcs:
+        out.append(('OK', f'TLA2528 input RC checked on {", ".join(adcs)}'))
+
+    if 'IMU_INT' in by_net:
+        pd = [r for r, ab in res.items() if set(ab) == {'IMU_INT', 'GND'}]
+        hosts_imu = any(i['contract'] == 'imu_socket' and i['side'] == 'host' for i in cfg.get('interfaces', []))
+        want = 1 if hosts_imu else 0
+        if len(pd) != want:
+            out.append(('ERROR', f'IMU_INT pull-downs: {pd or "none"}; want {want} on this board '
+                                 f'(exactly one per system, on the board hosting imu_socket)'))
+        elif pd:
+            out.append(('OK', f'IMU_INT pull-down {pd[0]}'))
+
+    rails = {n for n in by_net if n.startswith('+') or n.endswith('3V3')}
+    pu = [r for r, ab in res.items() if ({'SDA', 'SCL'} & set(ab)) and (set(ab) & rails)]
+    if pu and not cfg.get('i2c_pullups'):
+        out.append(('ERROR', f'I2C pull-ups {", ".join(sorted(pu))} on a board not marked "i2c_pullups" (hub only)'))
+    elif cfg.get('i2c_pullups'):
+        out.append(('OK' if len(pu) == 2 else 'ERROR', f'I2C pull-ups on the bus master: {", ".join(sorted(pu)) or "none"}'))
     return out
 
 

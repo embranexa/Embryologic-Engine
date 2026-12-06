@@ -24,3 +24,13 @@ _(written at the end of the run)_
 - **Headers are through-hole, `assembly = hand`** (like the existing module headers): stronger for a stack that gets stomped on. JLC THT assembly is an option at the quote.
 - New KiCad symbol library `shared/pcb/symbols/hwlib.kicad_sym` (TLA2528, from TI SBAS961A §6; EP = pad 17 → GND); `sexp.load_lib('hwlib')` reads it. Footprint: KiCad `QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm` (LCSC package WQFN-16 EP1.7).
 - EasyEDA footprints for the new LCSC numbers cached (used by `smt_check.py`).
+
+### M2. Library: blocks, contract support, checks (done)
+- `blocks.py`: `tla2528_adc` (address strap per Table 3, or `addr_net` to hand ADDR to the distal port), `adc_input_rc` (1k + 1 nF), `imu_socket_gy521`, `imu_module_lsm6dso32`, `power_switch_port`, `limb_port_host` (GH-6 + POD_3V3 tier-A jumper + 2.2k pull-ups + USBLC6-2 on SDA/SCL + 10k AUX_INT pull-up). blocks.csv: these six now `unproven`, in hwlib.
+- **Choice: ADC A address 0x17 is ADDR tied straight to DECAP** (Table 3's 0 Ω, as a trace): one part fewer per pod.
+- `interfaces.py`: `nc=(...)` leaves named contract pins open (refused for GND/rail pins); `"link": "cable"` contracts put both ends on F.Cu; GH connectors get `MP` = GND automatically.
+- **Contract edit (imu_socket.json, before any board used it):** pin 7 IMU_AD0 gets `host_net: "GND"`, so the pod ties AD0 low through the contract instead of by hand. Pins 5/6 (XDA/XCL) are `nc` on both sides.
+- `checks.py` rule 7 (Unit bus): TLA2528 ADDR only to GND/own-DECAP resistors or distal pin 24; every TLA2528 AIN has its series R from a CHn net + cap to GND, and no CHn lands on an ADC pin directly; exactly one IMU_INT pull-down, on the board hosting `imu_socket`; I2C pull-ups only where `"i2c_pullups": true`. `"unconnected"` per interface in boards.json; cable contracts want F.Cu on both ends.
+- `test_blocks.py`: new `rev_a()` case: render + pin coverage of every new block, contract pinouts on pod/hub/IMU-module test boards, the bus rules clean on good boards and firing on 6 broken copies (ADDR to +3V3, ADDR resistor to +3V3, CH straight to AIN, missing cap, two IMU_INT pull-downs, pull-up on the pod). Fixed `new_blocks()`, which still referenced the contracts archived in M0.
+- Results: `test_blocks.py` 5/5 MATCH; `checks.py` 0 errors / 0 warnings on carrier and hub_module.
+- Note for the GY-521 fallback: its onboard 4.7k I2C pull-ups sit in parallel with the hub's 2.2k (≈ 1.5k total, ≈ 2.2 mA sink): within I2C fast-mode's 3 mA.

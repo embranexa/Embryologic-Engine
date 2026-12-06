@@ -443,5 +443,91 @@ def imu_dorsal_pod(e, sec):
 
 def i2c_pullups(e, sec, sda='SDA', scl='SCL', value='2.2k'):
     """2.2k pull-ups for 400 kHz over a 10-20 cm cable (unit_board_plan.md §6)."""
-    e.R(None, value, '+3V3', sda, 'I2C SDA pull-up (cable to dorsal pod)', sec)
-    e.R(None, value, '+3V3', scl, 'I2C SCL pull-up (cable to dorsal pod)', sec)
+    e.R(None, value, '+3V3', sda, 'I2C SDA pull-up (cable to the pod; hub only)', sec)
+    e.R(None, value, '+3V3', scl, 'I2C SCL pull-up (cable to the pod; hub only)', sec)
+
+
+# ---------------------------------------------------------------- Unit Sensor Rev A (unit_board_plan.md v2)
+
+TLA2528_AIN = ['15', '16', '1', '2', '3', '4', '5', '6']       # AIN0..AIN7 pins (SBAS961A section 6)
+TLA2528_ADDR = {0x17: ('DECAP', None), 0x16: ('DECAP', '11k'), 0x15: ('DECAP', '33k'), 0x14: ('DECAP', '100k'),
+                0x10: (None, None), 0x11: ('GND', '11k'), 0x12: ('GND', '33k'), 0x13: ('GND', '100k')}
+
+
+def tla2528_adc(e, sec, tag, ain, addr=0x17, addr_net=None, ref=None, sda='SDA', scl='SCL', vdd='+3V3'):
+    """TI TLA2528 8-channel 12-bit I2C ADC (SBAS961A). AVDD = DVDD = vdd (AVDD is also the reference, so codes are
+    ratiometric to the sensor supply); 1 uF on AVDD, DVDD and DECAP (section 9.1 / 11.1). NC pin 12 floats; the
+    exposed pad goes to GND.
+    tag: suffix for this chip's private nets (DECAP_<tag>, ADDR_<tag>). ain: 8 nets for AIN0..AIN7 (None = NC).
+    addr: on-board strap per Table 3; addr=0x17 ties ADDR straight to this chip's DECAP (a 0 ohm link: a trace).
+    addr_net: instead of an on-board strap, ADDR goes to this net (e.g. the distal port's ADDR_B: the adapter
+    fits the resistor to GND). ADDR abs max is 2.1 V: it must only ever see DECAP or GND through a resistor."""
+    decap = f'DECAP_{tag}'
+    if addr_net:
+        a = addr_net
+    else:
+        to, val = TLA2528_ADDR[addr]
+        a = decap if (to == 'DECAP' and val is None) else f'ADDR_{tag}'
+        if val:
+            e.R(None, val, a, decap if to == 'DECAP' else 'GND',
+                f'ADC {tag} address strap -> 0x{addr:02X} (TLA2528 Table 3)', sec)
+    nets = {'7': vdd, '8': decap, '9': 'GND', '10': vdd, '11': a, '12': None, '13': scl, '14': sda, '17': 'GND'}
+    nets.update({p: n for p, n in zip(TLA2528_AIN, ain)})
+    where = f'0x{addr:02X}' if not addr_net else f'address set on {addr_net}'
+    e.part(ref, 'U_TLA2528', nets, f'ADC {tag}: 8 x 12-bit, I2C {where}. Ratiometric to {vdd}', sec)
+    e.C(None, '1uF', vdd, 'GND', f'ADC {tag} AVDD decoupling at pin 7 (1 uF, datasheet 11.1)', sec)
+    e.C(None, '1uF', vdd, 'GND', f'ADC {tag} DVDD decoupling at pin 10', sec)
+    e.C(None, '1uF', decap, 'GND', f'ADC {tag} DECAP (internal 1.8 V LDO) at pin 8', sec)
+
+
+def adc_input_rc(e, sec, ch, ain, r='1k', c='1nF'):
+    """1k series + 1 nF to GND at the ADC pin: the cap recharges the TLA2528's 12 pF sample cap with < 1 % kick,
+    the 1k isolates the cap from the adapter's source. ch: port-side net, ain: ADC-side net."""
+    e.R(None, r, ch, ain, f'{ch} input series resistor', sec)
+    e.C(None, c, ain, 'GND', f'{ch} charge reservoir at the ADC pin (TLA2528 CSH 12 pF)', sec)
+
+
+def imu_socket_gy521(e, sec, ref=None):
+    """IMU socket in the GY-521 1x8 pinout (interfaces/imu_socket.json host side): AD0 tied to GND (MPU6050 0x68;
+    the LSM6DSO32 module routes it to SA0 -> 0x6A), XDA/XCL unconnected, 10k IMU_INT pull-down (the LSM6DSO32
+    INT1 must not float high at power-up; the MPU6050 INT is push-pull so the pull-down is harmless)."""
+    import interfaces as I
+    j = I.host(e, 'imu_socket', sec, ref=ref, value='IMU 1x8', nc=('5', '6'))
+    e.R(None, '10k', 'IMU_INT', 'GND', 'IMU_INT pull-down (the only one on the bus: pod side)', sec)
+    return j
+
+
+def imu_module_lsm6dso32(e, sec, ref=None):
+    """Plug-in IMU module, GY-521 header (interfaces/imu_socket.json module side). LSM6DSO32 in I2C mode (CS high),
+    SA0 = header pin 7 (tied low on the pod -> 0x6A), aux master pins SDx/SCx to GND (datasheet Table 2: connect
+    to GND if unused), INT1 -> IMU_INT, INT2 open. 100 nF on VDD and VDDIO. No I2C pull-ups (on the hub)."""
+    import interfaces as I
+    e.part(None, 'U_LSM6DSO32', {'1': 'IMU_AD0', '2': 'GND', '3': 'GND', '4': 'IMU_INT', '5': '+3V3', '6': 'GND',
+                                 '7': 'GND', '8': '+3V3', '9': None, '10': None, '11': None, '12': '+3V3',
+                                 '13': 'SCL', '14': 'SDA'},
+           'IMU, +-32 g: orientation + strike transients. I2C 0x6A (SA0 low on the pod)', sec)
+    e.C(None, '100nF', '+3V3', 'GND', 'VDD decoupling at pin 8', sec)
+    e.C(None, '100nF', '+3V3', 'GND', 'VDDIO decoupling at pin 5', sec)
+    return I.module(e, 'imu_socket', sec, ref=ref, value='IMU 1x8', nc=('5', '6'))
+
+
+def power_switch_port(e, sec, vsys='VSYS', en='LDO_EN', ref=None):
+    """GH-3 for an enclosure-wall power switch: pin 1 VSYS, pin 2 LDO_EN, pin 3 GND. SPST between pins 1-2 (or
+    SPDT common on 2). 100k pull-down on LDO_EN: switch unplugged = off. Cuts the 3.3 V rail (ESP, pod,
+    sensors); charging keeps working with the switch off."""
+    e.part(ref, 'J_GH-3_SMD', {'1': vsys, '2': en, '3': 'GND', 'MP': 'GND'},
+           'Power switch port (switch in the enclosure wall)', sec, value='PWR SW')
+    e.R(None, '100k', en, 'GND', 'LDO_EN pull-down: off when the switch is open or unplugged', sec)
+
+
+def limb_port_host(e, sec, ref=None, esd_ref=None):
+    """Hub side of interfaces/limb_port.json: GH-6 with the tier-A POD_3V3 jumper + test pads (interfaces.host),
+    2.2k I2C pull-ups (the only ones on the bus), USBLC6-2 on SDA/SCL at the connector, 10k AUX_INT pull-up
+    (open-drain, active low)."""
+    import interfaces as I
+    j = I.host(e, 'limb_port', sec, ref=ref, value='LIMB GH-6')
+    i2c_pullups(e, sec)
+    e.part(esd_ref, 'U_USBLC6-2SC6', {'1': 'SDA', '6': 'SDA', '3': 'SCL', '4': 'SCL', '5': '+3V3', '2': 'GND'},
+           f'ESD on the limb cable I2C lines. Place close to {j["ref"]}', sec)
+    e.R(None, '10k', '+3V3', 'AUX_INT', 'AUX_INT pull-up (open-drain from active adapters)', sec)
+    return j

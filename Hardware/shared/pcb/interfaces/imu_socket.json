@@ -44,7 +44,7 @@
    "dir": "none",
    "v": 3.3,
    "i_ma": 1,
-   "note": "GY-521 aux I2C, NC on the pod"
+   "note": "GY-521 aux I2C: left unconnected on both sides (nc)"
   },
   {
    "pin": 6,
@@ -53,7 +53,7 @@
    "dir": "none",
    "v": 3.3,
    "i_ma": 1,
-   "note": "GY-521 aux I2C, NC on the pod"
+   "note": "GY-521 aux I2C: left unconnected on both sides (nc)"
   },
   {
    "pin": 7,
@@ -62,7 +62,8 @@
    "dir": "host->module",
    "v": 3.3,
    "i_ma": 1,
-   "note": "Tied to GND on the pod: MPU6050 0x68; LSM module routes it to SA0 -> 0x6A"
+   "note": "host_net GND: tied to GND on the pod (MPU6050 0x68); the LSM module routes it to SA0 -> 0x6A",
+   "host_net": "GND"
   },
   {
    "pin": 8,
