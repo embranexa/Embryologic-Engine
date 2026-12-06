@@ -83,6 +83,7 @@ The hub block moves to its own daughterboard (roadmap board 2). Make the hub cha
 
 - **The input TVS can let VIN exceed the buck's rating.** SMBJ15A breaks down at 16.7–18.5 V and clamps up to ~24 V at full pulse current. TPS565208 VIN absolute max is 19 V (§6.1). Consider SMBJ12A (13.3 V min breakdown), given the supply is a regulated 12 V.
 - Crystal: get the Yangxing X322524MSB4SI datasheet to confirm CL = 12 pF.
+- **The input TVS is reversed on this board** (found 2026-12-05 in the Phase 1 audit). D2 is a unidirectional SMBJ15A drawn with the bidirectional `D_TVS` symbol, with pad 1 (the cathode on `D_SMB`) on GND. At 12 V it would conduct forward and blow F1. The regenerated carrier uses SMBJ12A with the cathode on +12V (`p12_input_protection`).
 
 The hub chip itself was chosen because the manual's FE1.1s and GL850G are single-TT, which contradicts its own multi-TT spec.
 

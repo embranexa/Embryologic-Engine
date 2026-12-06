@@ -78,16 +78,16 @@ Rules:
   - **Thin stock** (re-check before ordering): SRP7028A-4R7M 175, USB2514B 508, XUNPU FPC 568.
   - Extended (fee-bearing) count, approved + candidate rows: unit 4 (MINI-1, MCP6001, AP2112K, FPC), carrier 19 (fewer once LEDs/connectors are hand-soldered).
 - [x] **ESP32-S3-MINI-1 (★2)** (2026-12-05): pin table in `checks.py` `MODULES` (datasheet v1.7), all 65 pins match the KiCad symbol. `U_ESP32-S3-MINI-1` approved; footprint is KiCad's `ESP32-S2-MINI-1` (no S3 file exists; land pattern verified identical). `esp32_s3_mini1_core` block + `test_blocks.py` case. Still open: its LCSC number (parts.csv pass).
-- [ ] **JLC outputs:** generators write an `LCSC` symbol field. Add a BOM export (Comment, Designator, Footprint, LCSC) and a CPL export with a rotation-offset table. Hand-solder parts are excluded from assembly (partial turnkey, ★ §5.3).
-- [ ] **Interface contracts:** one file per boundary in `shared/pcb/interfaces/` (pin, net, direction, rail voltage, max current). The host footprint and the module header are both generated from it.
-- [ ] **Boundary emitter:** `Emitter.boundary()` in `blocks.py` places a tier-A jumper and a test pad on each crossing rail and shared signal.
-- [ ] **checks.py additions:**
+- [x] **JLC outputs** (2026-12-05): `schematic.py` writes `LCSC` and `JLC_Assembly` symbol fields; `hwlib/jlc.py` writes the BOM (Comment, Designator, Footprint, LCSC) and CPL with a rotation-offset table. DNP and `assembly = hand` parts (new parts.csv column) are excluded. The offsets are community values: every footprint without a rule is printed as UNCHECKED, and all rotations get checked in JLC's preview (Phase 4).
+- [x] **Interface contracts** (2026-12-05): `interfaces/hub_module.json` (2x13), `unit_power.json` (1x8), `unit_frontend.json` (2x7; adds `3V3_SNS` so the host's FMG FSR shares the switched rail). `hwlib/interfaces.py` emits both sides. Mating rule: module header on the module's back (B.Cu), same KiCad numbering, so pin n lands on pin n.
+- [x] **Boundary emitter** (2026-12-05): `Emitter.boundary()`, plus `SJ()`, `PAD()` and auto refs (`e.ref`). **Choice:** at module headers only rails get jumpers (test pads both sides); signals are isolated by unplugging the module, which the header already gives. USB HS pairs never cross a jumper (impedance).
+- [x] **checks.py additions** (2026-12-05):
   - Every boundary-crossing net passes through a jumper or a header.
   - Host and module pinouts match their contract, including header mirroring (top view vs bottom view).
   - Every rail at a boundary has a test pad.
   - Every part has an LCSC number; report the extended-part count.
-- [ ] **New blocks**, each with a `source_reference` in `blocks.csv` and a `test_blocks.py` case: `distal_mux_read`, `buck_5v_tps565208` (+ bypass footprint), `p12_input_protection`, D4 LDO, `usb_hub_usb2514b`, `usb_a_port_protected`, `fmg_channel`, `ir_led_driver`, `imu_dorsal_pod`.
-- [ ] **Datasheet audit** of every block against its source, line by line. Clears every VERIFY tag, including carrier `REMAINING.md` item 3. For layout-sensitive blocks (buck, hub, crystal, USB, antenna), record the reference layout to copy (★ §6).
+- [x] **New blocks** (2026-12-05): `distal_mux_read`, `buck_5v_tps565208` (+ bypass pads), `p12_input_protection`, `ldo_ams1117`, `usb_hub_usb2514b`, `usb_a_port_protected`, `fmg_channel`, `ir_led_driver`, `imu_dorsal_pod`, `i2c_pullups`. `test_blocks.py` `new_blocks()` renders all of them and checks every symbol pin against its footprint's pads. **Found:** the old carrier's input TVS was reversed (unidirectional part on a bidirectional symbol, cathode pad on GND); fixed in `p12_input_protection`.
+- [x] **Datasheet audit** (2026-12-05): `docs/datasheet_audit.md`. Still open: crystal CL, FPC orientation check in KiCad, JLC rotations. New constraint: LSM6DSO32 INT1 must not be pulled high at power-up (selects I3C-only), so IMU_INT goes to a host GPIO with no reset pull-up.
 
 ## Phase 2: Battle Console carrier
 

@@ -27,6 +27,8 @@ def symbols(sch_path):
         if f.get('Reference', '#').startswith('#'):
             continue
         f['lib_id'] = str(find1(s, 'lib_id')[1])
+        dnp = find1(s, 'dnp')
+        f['dnp'] = bool(dnp and str(dnp[1]) == 'yes')
         yield f
 
 

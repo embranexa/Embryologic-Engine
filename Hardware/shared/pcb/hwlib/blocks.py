@@ -16,14 +16,30 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parts
 
 TP_FP = 'TestPoint:TestPoint_Pad_D1.5mm'
+WIREPAD_FP = 'TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm'
+SJ_FP = 'Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm'
 
 
 class Emitter:
     def __init__(self, P=None, lib=None):
         self.P = P if P is not None else []
         self.lib = parts.by_key(lib)
+        self._n = {}
+
+    def ref(self, prefix):
+        """Next free reference for a prefix (R -> R1, R2, ...). Skips refs already placed by hand."""
+        used = {p['ref'] for p in self.P}
+        n = self._n.get(prefix, 0)
+        while True:
+            n += 1
+            if f'{prefix}{n}' not in used:
+                self._n[prefix] = n
+                return f'{prefix}{n}'
 
     def part(self, ref, key, nets, purpose, section, value=None, dnp=False):
+        if not ref:
+            pre = ''.join(c for c in key.split('_')[0] if c.isalpha())
+            ref = self.ref({'LED': 'D'}.get(pre, pre))
         if key not in self.lib:
             raise KeyError(f'{ref}: part {key!r} not in parts.csv; add it there first')
         r = self.lib[key]
@@ -32,8 +48,32 @@ class Emitter:
         lib, sym = r['symbol'].split(':', 1)
         self.P.append(dict(ref=ref, lib=lib, sym=sym, value=value or r['value'], fp=r['footprint'], nets=nets,
                            purpose=purpose, section=section, mpn=r['mpn'], mfr=r['manufacturer'],
-                           lcsc=r['lcsc'], dnp=dnp, key=key))
+                           lcsc=r['lcsc'], dnp=dnp, key=key, assembly=r.get('assembly', 'smt')))
         return self.P[-1]
+
+    def SJ(self, ref, a, b, purpose, section):
+        """Normally-closed solder jumper (tier A): copper only, not a BOM part. Cut the bridge to isolate."""
+        self.P.append(dict(ref=ref or self.ref('JP'), lib='Jumper', sym='SolderJumper_2_Bridged', value='NC',
+                           fp=SJ_FP, nets={'1': a, '2': b}, purpose=f'Tier-A isolation jumper: {purpose}',
+                           section=section, mpn='', mfr='-', lcsc='', dnp=False, key=None))
+
+    def PAD(self, ref, net, why, section):
+        """Through-hole wire pad (2.0 mm, 1.0 mm drill): flying leads, COTS modules. Not a BOM part."""
+        self.P.append(dict(ref=ref or self.ref('TP'), lib='Connector', sym='TestPoint', value=net, fp=WIREPAD_FP,
+                           nets={'1': net}, purpose=f'Wire pad: {why}', section=section, mpn='', mfr='-',
+                           lcsc='', dnp=False, key=None))
+
+    def boundary(self, section, crossings, block):
+        """Tier-A boundary (roadmap.md, Modularity tiers): for each (outer_net, inner_net, kind) put an NC solder
+        jumper between the two nets, a test pad on each side of a rail, and one on the inner side of a signal.
+        kind: 'rail' or 'signal'. High-speed USB pairs must not go through a boundary (impedance): route them
+        straight and say so in the block. Returns {outer: inner}."""
+        for outer, inner, kind in crossings:
+            self.SJ(None, outer, inner, f'{block} {outer}', section)
+            if kind == 'rail':
+                self.TP(None, outer, f'{block} boundary, supply side', section)
+            self.TP(None, inner, f'{block} boundary, block side', section)
+        return {o: i for o, i, _ in crossings}
 
     # two-terminal shorthands: key derived from value + size, e.g. R('R1', '10k', ...) -> R_10k_0603
     def R(self, ref, value, a, b, purpose, section, size='0603', dnp=False):
@@ -50,7 +90,7 @@ class Emitter:
 
     def TP(self, ref, net, why, section):
         """Test pad: not a BOM part (no parts.csv entry)."""
-        self.P.append(dict(ref=ref, lib='Connector', sym='TestPoint', value=net, fp=TP_FP, nets={'1': net},
+        self.P.append(dict(ref=ref or self.ref('TP'), lib='Connector', sym='TestPoint', value=net, fp=TP_FP, nets={'1': net},
                            purpose=f'Test pad: {why}', section=section, mpn='', mfr='-', lcsc='', dnp=False,
                            key=None))
 
@@ -97,14 +137,15 @@ def power_path(e, r, sec, usb='VBUS', bat='+BATT', sys_='VSYS'):
     e.R(r['r_gate'], '100k', usb, 'GND', 'Pulls P-FET gate low (battery on) when USB unplugged', sec)
 
 
-def ldo_ap2112k(e, r, sec, vin='VSYS', vout='+3V3', en='LDO_EN', switch=True):
+def ldo_ap2112k(e, r, sec, vin='VSYS', vout='+3V3', en='LDO_EN', switch=True, ext_en=False):
     """AP2112K-3.3 (600 mA, low dropout, LiPo-capable) with optional slide switch on EN.
+    ext_en: EN comes from elsewhere (e.g. the host's switch through a module header); no switch here.
     r: c_in, u, c_out, sw (if switch)."""
     e.C(r['c_in'], '10uF', vin, 'GND', 'LDO input cap (AP2112K datasheet)', sec)
     if switch:
         e.part(r['sw'], 'SW_PCM12', {'2': en, '1': vin, '3': 'GND'}, 'Power on/off: drives LDO enable', sec,
                value='POWER')
-    e.part(r['u'], 'U_AP2112K-3.3', {'1': vin, '2': 'GND', '3': en if switch else vin, '5': vout},
+    e.part(r['u'], 'U_AP2112K-3.3', {'1': vin, '2': 'GND', '3': en if (switch or ext_en) else vin, '5': vout},
            '3.3 V LDO, 600 mA (handles Wi-Fi TX bursts)', sec)
     e.C(r['c_out'], '10uF', vout, 'GND', 'LDO output cap (AP2112K datasheet)', sec)
 
@@ -179,3 +220,223 @@ def status_led(e, r_ref, d_ref, color, src, sink, mid, r_val, purpose, sec):
     """src -> R -> mid -> LED -> sink. GPIO-driven: src=GPIO net, sink=GND. Power LED: src=rail."""
     e.R(r_ref, r_val, src, mid, f'{purpose}: LED current limit', sec)
     e.LED(d_ref, color, mid, sink, purpose, sec)
+
+
+# ================================================================ Phase 1 blocks (roadmap.md)
+# These take an optional refs dict r; any ref left out is auto-allocated (e.ref), which is stable as long as
+# the generator emits blocks in the same order. Every datasheet decision is in docs/datasheet_audit.md.
+
+def _g(r, k):
+    return (r or {}).get(k)
+
+
+# ---------------------------------------------------------------- 12 V input
+
+def p12_input_protection(e, sec, vin='VIN_RAW', out='+12V', r=None):
+    """Fuse -> reverse-polarity P-FET (ideal diode) -> TVS + bulk. Source: TI SLVA139 P-FET reverse
+    protection; carrier REMAINING.md item 3 (TVS SMBJ12A: 13.3 V min breakdown, under the TPS565208's
+    19 V abs max more often than the SMBJ15A). The TVS uses a polarised symbol: pad 1 = cathode = +12V.
+    r: f, q, r_g, d_z, tvs, c."""
+    vf = 'VIN_F'
+    e.part(_g(r, 'f'), 'F_5A_NANO2', {'1': vin, '2': vf},
+           'Input fuse: eDP board ~1-1.5 A + buck ~2 A at full USB load. Fast 5 A', sec)
+    e.part(_g(r, 'q'), 'Q_DMP3013SFV', {'5': vf, '1': out, '2': out, '3': out, '4': 'Q_REV_G'},
+           'Reverse-polarity protection (P-FET ideal diode): body diode starts it, then the channel shorts it '
+           '(~10 mOhm). Reversed plug = gate off, nothing powers', sec)
+    e.R(_g(r, 'r_g'), '10k', 'Q_REV_G', 'GND', 'Pulls the P-FET gate low so it turns on with a correct input', sec)
+    e.part(_g(r, 'd_z'), 'D_BZT52C10', {'1': out, '2': 'Q_REV_G'},
+           'Clamps P-FET gate-source to 10 V (hot-plug spikes)', sec)
+    e.part(_g(r, 'tvs'), 'D_SMBJ12A', {'1': out, '2': 'GND'},
+           'Unidirectional TVS on +12V (cathode = pad 1 = +12V): clamps hot-plug ringing on the umbilical. '
+           '13.3 V min breakdown', sec)
+    e.C(_g(r, 'c'), '10uF 25V', out, 'GND', '+12V bulk at the input', sec, size='1206')
+
+
+# ---------------------------------------------------------------- 12 V -> 5 V buck (tier A + tier B)
+
+def buck_5v_tps565208(e, sec, vin='+12V', vout='+5V', r=None):
+    """TPS565208 12 V -> 5.0 V, datasheet typical application (SLVSE72B §8.2). Tier A: NC jumpers on +12V in
+    and +5V out, test pads both sides. Tier B (roadmap D5): four 2.0 mm wire pads VIN / GND / GND / +5V on
+    the OUTER nets, so a COTS module (Mini560 / XL4015) solders in after both jumpers are cut.
+    Cout: 2 x 22 uF fitted; 2 x 47 uF bulk DNP (datasheet Table 2 allows 20-68 uF; fit only after a clean
+    load-step test). Vout = 0.760 x (1 + 56k/10k) = 5.02 V. EN divider 100k/22k: starts at ~8.2 V in."""
+    bi, bo = 'BUCK_VIN', 'BUCK_VOUT'
+    e.boundary(sec, [(vin, bi, 'rail'), (vout, bo, 'rail')], 'buck')
+    e.part(_g(r, 'u'), 'U_TPS565208', {'3': bi, '1': 'GND', '2': 'BUCK_SW', '6': 'BUCK_BST', '4': 'BUCK_FB',
+                                       '5': 'BUCK_EN'},
+           '12 V -> 5 V, 5 A sync buck: 6 USB ports x 0.5 A + ESP32 + hubs ~3.7 A worst case. '
+           'Copy the datasheet layout (§10.2): tight Cin / IC / L loop, short SW node, FB away from SW', sec)
+    for _ in range(2):
+        e.C(None, '10uF 25V', bi, 'GND', 'Buck input cap at U VIN (datasheet §8.2.2.4: > 10 uF ceramic)', sec, size='1206')
+    e.C(None, '100nF', bi, 'GND', 'Buck HF input decoupling, tight to VIN/GND', sec)
+    e.C(None, '100nF', 'BUCK_BST', 'BUCK_SW', 'Bootstrap cap (datasheet §8.2.2.5)', sec)
+    e.part(_g(r, 'l'), 'L_4.7uH_SRP7028A', {'1': 'BUCK_SW', '2': bo},
+           'Buck inductor: datasheet Table 2 range 3.3-4.7 uH at 5 V out; Isat 10 A', sec)
+    e.R(None, '56k 1%', bo, 'BUCK_FB', 'Feedback top: Vout = 0.760 V x (1 + 56k/10k) = 5.02 V', sec)
+    e.R(None, '10k 1%', 'BUCK_FB', 'GND', 'Feedback bottom', sec)
+    e.R(None, '100k', bi, 'BUCK_EN', 'EN divider top: buck starts above ~8.2 V input (UVLO)', sec)
+    e.R(None, '22k', 'BUCK_EN', 'GND', 'EN divider bottom', sec)
+    for _ in range(2):
+        e.C(None, '22uF 10V', bo, 'GND', 'Buck output cap (datasheet Table 2)', sec, size='1206')
+    for _ in range(2):
+        e.C(None, '47uF 10V', bo, 'GND', 'Bulk for USB hot-plug: DNP (Cout limit 68 uF). Fit after a load-step '
+                                           'test', sec, size='1210', dnp=True)
+    for net, what in [(vin, 'VIN (12 V)'), ('GND', 'GND'), ('GND', 'GND'), (vout, '+5V out')]:
+        e.PAD(None, net, f'COTS buck bypass {what}: cut both buck jumpers, wire a 5 V module here', sec)
+
+
+# ---------------------------------------------------------------- 5 V -> 3.3 V LDO (carrier)
+
+def ldo_ams1117(e, sec, vin='+5V', vout='+3V3', r=None):
+    """AMS1117-3.3 from 5 V only (1.1 V dropout). 10 uF in, 22 uF ceramic out: the datasheet asks for 22 uF
+    tantalum, but allows ceramic when ADJ is not bypassed (fixed version). ~0.8 W at 0.5 A: tab on copper."""
+    e.C(_g(r, 'c_in'), '10uF', vin, 'GND', 'LDO input cap', sec, size='0805')
+    e.part(_g(r, 'u'), 'U_AMS1117-3.3', {'3': vin, '1': 'GND', '2': vout},
+           '3.3 V for hubs + ESP32 (~0.5 A peak, ~0.8 W: tab on copper)', sec)
+    e.C(_g(r, 'c_out'), '22uF', vout, 'GND', 'LDO output cap (stability)', sec, size='0805')
+
+
+# ---------------------------------------------------------------- USB hub
+
+def usb_hub_usb2514b(e, sec, tag, up, dn, vbus_det, reset='HUB_RESET_N', reset_rc=True):
+    """One USB2514B (Multi-TT, 4 downstream) per Microchip DS00001692E. Changes vs the old carrier (REMAINING.md
+    item 3): no 1M crystal bias (internal, §7.1); CRFILT / PLLFILT 100 nF (Table 3-2); straps CFG_SEL0/1 and
+    NON_REM0/1 as four discrete 47k to GND (Table 3-3: 47-100k on LED-shared pins; discrete basic parts avoid
+    the extended 47k array); VBUS_DET 100k/100k from a detachable upstream, or tied to +3V3 for a permanently
+    attached one (Table 3-2). PRTPWR straps down (BC off), OCS_N up (PTCs protect the ports).
+    up: (dp, dn). dn: 4 x (dp, dn). vbus_det: net of the upstream VBUS, or None to tie to +3V3.
+    reset_rc: place the 10k / 100 nF RESET_N delay (once per reset net)."""
+    s = tag
+    nets = {'31': up[0], '30': up[1], '32': f'XO_{s}', '33': f'XI_{s}', '34': f'PLLF_{s}', '35': f'RBIAS_{s}',
+            '14': f'CRF_{s}', '26': reset, '27': f'VDET_{s}' if vbus_det else '+3V3', '11': 'GND', '37': 'GND',
+            '5': '+3V3', '10': '+3V3', '29': '+3V3', '36': '+3V3', '15': '+3V3', '23': '+3V3',
+            '24': f'CFG0_{s}', '25': f'CFG1_{s}', '22': f'NREM1_{s}', '28': f'NREM0_{s}'}
+    for (m, p_), (dp, dm) in zip([('1', '2'), ('3', '4'), ('6', '7'), ('8', '9')], dn):
+        nets[m], nets[p_] = dm, dp
+    for i, (pp, oc) in enumerate([('12', '13'), ('16', '17'), ('18', '19'), ('20', '21')]):
+        nets[pp], nets[oc] = f'PRTPWR{i+1}_{s}', f'OCS{i+1}_{s}'
+    e.part(None, 'U_USB2514B', nets, f'USB hub {s} (Multi-TT, 4 downstream). Copy the Microchip EVB layout: '
+                                     'decoupling at each VDD pin, crystal within 5 mm', sec)
+    e.part(None, 'Y_24MHz_3225', {'1': f'XI_{s}', '3': f'XO_{s}', '2': 'GND', '4': 'GND'},
+           'Hub clock: 24 MHz, 12 pF load (VERIFY CL against the Yangxing datasheet)', sec)
+    e.C(None, '18pF', f'XI_{s}', 'GND', 'Crystal load: C = 2 x CL - Cstray ~ 16-18 pF (Fig. 7-2, Note 7-2)', sec)
+    e.C(None, '18pF', f'XO_{s}', 'GND', 'Crystal load', sec)
+    e.R(None, '12k 1%', f'RBIAS_{s}', 'GND', 'USB PHY bias reference: 12.0k 1% (Table 3-2)', sec)
+    e.C(None, '100nF', f'CRF_{s}', 'GND', 'Core regulator filter, <= 0.1 uF low ESR (Table 3-2)', sec)
+    e.C(None, '100nF', f'PLLF_{s}', 'GND', 'PLL regulator filter, <= 0.1 uF low ESR (Table 3-2)', sec)
+    for _ in range(4):
+        e.C(None, '100nF', '+3V3', 'GND', 'VDD33 / VDDA33 decoupling: one per supply pin pair, at the pins', sec)
+    e.C(None, '4.7uF', '+3V3', 'GND', 'Hub 3.3 V bulk', sec, size='0805')
+    if reset_rc:
+        e.R(None, '10k', '+3V3', reset, 'RESET_N pull-up', sec)
+        e.C(None, '100nF', reset, 'GND', 'RESET_N delay: tau 1 ms, holds reset while 3V3 ramps (§5.5.1)', sec)
+    if vbus_det:
+        e.R(None, '100k', vbus_det, f'VDET_{s}', 'VBUS_DET divider top: 5 V -> 2.5 V (Table 3-2 suggests 2 x 100k)', sec)
+        e.R(None, '100k', f'VDET_{s}', 'GND', 'VBUS_DET divider bottom', sec)
+    for n, why in [(f'CFG0_{s}', 'CFG_SEL0'), (f'CFG1_{s}', 'CFG_SEL1'), (f'NREM0_{s}', 'NON_REM0 / LOCAL_PWR'),
+                   (f'NREM1_{s}', 'NON_REM1')]:
+        e.R(None, '47k', n, 'GND', f'{why} strap low: CFG_SEL=00 default config (self-powered), NON_REM=00 all '
+                                   'ports removable. 47k: pin is LED-shared (Table 3-3)', sec)
+    rn = lambda sigs, common, purpose: e.part(None, 'RN_10k_4x0603',
+                                              {**{str(1 + i): x for i, x in enumerate(sigs)},
+                                               **{str(8 - i): common for i in range(4)}}, purpose, sec)
+    rn([f'PRTPWR{i}_{s}' for i in range(1, 5)], 'GND',
+       'PRTPWR / BC_EN straps low = battery charging off; ports always powered through their own PTC')
+    rn([f'OCS{i}_{s}' for i in range(1, 5)], '+3V3', 'OCS_N held inactive: PTCs protect the ports instead')
+
+
+def usb_a_port_protected(e, sec, n, dp, dn, supply='+5V'):
+    """Downstream USB-A: PTC 0.75 A hold, 22 uF VBUS bulk behind it, USBLC6 at the connector. XKB U231 USB 3.0
+    receptacle (only USB-A with both a KiCad footprint and JLC stock): SuperSpeed pins left open."""
+    vb = f'P{n}_VBUS'
+    e.part(None, 'J_USB-A_XKB_U231', {'1': vb, '2': dn, '3': dp, '4': 'GND', '7': 'GND', '10': 'GND',
+                                      '5': None, '6': None, '8': None, '9': None},
+           f'Peripheral port {n}. USB 2.0 only: SuperSpeed pins unconnected', sec, value=f'USB-A {n}')
+    e.part(None, 'F_PTC_0.75A_1206', {'1': supply, '2': vb},
+           f'Port {n} current limit (0.75 A hold): a shorted device trips only its own port', sec)
+    e.C(None, '22uF', vb, 'GND', f'Port {n} VBUS bulk (hot-plug)', sec, size='0805')
+    e.part(None, 'U_USBLC6-2SC6', {'1': dp, '6': dp, '3': dn, '4': dn, '5': vb, '2': 'GND'},
+           f'Port {n} ESD, at the connector', sec)
+
+
+# ---------------------------------------------------------------- unit distal front end
+
+# Insole (WALFRONT 16-zone) tail, unit_board_plan.md §3.3: pins 7/15 common, 10 NC (-> GND), 20 NC (-> ID).
+FPC_ZONE_PINS = ['1', '2', '3', '4', '5', '6', '8', '9', '11', '12', '13', '14', '16', '17', '18', '19']
+FPC_GEO = [0, 1, 2, 3, 5, 6, 7, 4, 12, 13, 8, 9, 15, 14, 11, 10]   # geometric zone per FPC_ZONE_PINS entry (ss_v2)
+MUX_IN = ['9', '8', '7', '6', '5', '4', '3', '2', '23', '22', '21', '20', '19', '18', '17', '16']  # I0..I15 pins
+
+
+def distal_mux_read(e, sec, ch_of=None, pd=('10k', '47k', '220k'), fpc_ref=None):
+    """unit_board_plan.md §3.2: insole FPC -> CD74HC4067 -> COM with three firmware-switched pull-downs (R_A..R_C
+    to PD_A..PD_C: GPIO low = in, hi-Z = out) -> MCP6001 unity buffer -> DISTAL_ADC. Sensors are excited from
+    3V3_SNS, an AO3401A load switch (SNS_EN active low, 100k gate pull-up keeps it off through boot). ID pin to
+    ID_ADC with a DNP pull-up. ch_of: mux channel per FPC_ZONE_PINS entry (default: ss_v2 order). Pull-downs
+    are 0805 for hand-swapping (D7 starting values 10k / 47k / 220k). Returns CH_TO_ZONE for firmware."""
+    ch_of = ch_of or [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+    j = {p: f'Z{FPC_GEO[i]}' for i, p in enumerate(FPC_ZONE_PINS)}
+    j.update({'7': '3V3_SNS', '15': '3V3_SNS', '10': 'GND', '20': 'ID_ADC', 'MP': 'GND'})
+    e.part(fpc_ref, 'J_FPC20_1.0_LCSC', j,
+           'Distal FPC (insole tail plugs in directly). Double-sided contacts: tail works either way up, but a '
+           'flipped tail reverses pin order: silkscreen the contact side. Nets Zn = geometric zone', sec)
+    mux = {MUX_IN[ch_of[i]]: f'Z{FPC_GEO[i]}' for i in range(16)}
+    mux.update({'24': '+3V3', '12': 'GND', '15': 'GND', '1': 'MUX_COM', '10': 'S0', '11': 'S1', '14': 'S2', '13': 'S3'})
+    e.part(None, 'U_CD74HC4067', mux, '16:1 mux: selected zone -> COM. ~E tied low (always enabled)', sec)
+    e.C(None, '100nF', '+3V3', 'GND', 'Mux decoupling', sec)
+    for res, gpio in zip(pd, ('PD_A', 'PD_B', 'PD_C')):
+        e.R(None, res, 'MUX_COM', gpio, f'Switched pull-down {gpio[-1]}: GPIO low = in, hi-Z = out. '
+                                        'Hand-swappable 0805 (D7)', sec, size='0805')
+    e.part(None, 'U_MCP6001', {'3': 'MUX_COM', '4': 'DISTAL_ADC', '1': 'DISTAL_ADC', '5': '+3V3', '2': 'GND'},
+           'Unity-gain buffer: high source impedance never loads the ESP ADC sample cap', sec)
+    e.C(None, '100nF', '+3V3', 'GND', 'Op-amp decoupling', sec)
+    e.part(None, 'Q_AO3401A', {'1': 'SNS_EN', '2': '+3V3', '3': '3V3_SNS'},
+           '3V3_SNS load switch: on only during a scan (SNS_EN low = on)', sec)
+    e.R(None, '100k', '+3V3', 'SNS_EN', 'Gate pull-up: 3V3_SNS off through boot and while SNS_EN floats', sec)
+    e.C(None, '1uF', '3V3_SNS', 'GND', '3V3_SNS reservoir (small: limits switch-on inrush from +3V3)', sec)
+    e.C(None, '100nF', '3V3_SNS', 'GND', '3V3_SNS HF decoupling at the FPC', sec)
+    e.R(None, '10k', '3V3_SNS', 'ID_ADC', 'ID pull-up, DNP: fit if a breakout carries an ID resistor (§3.4)', sec,
+        dnp=True)
+    return [FPC_GEO[ch_of.index(c)] for c in range(16)]
+
+
+def fmg_channel(e, sec, excite='3V3_SNS', adc='FMG_ADC', pd='10k'):
+    """FMG FSR on GH-2 (pin 1 = FSR_A to the excitation rail, pin 2 = FSR_B to pull-down + ADC1).
+    10k 0805 pull-down (hand-swappable), 100 nF for the ADC sample."""
+    e.part(None, 'J_GH-2_SMD', {'1': excite, '2': adc, 'MP': 'GND'}, 'FMG FSR (strap on bicep / quad)', sec)
+    e.R(None, pd, adc, 'GND', 'FMG divider pull-down. Hand-swappable 0805', sec, size='0805')
+    e.C(None, '100nF', adc, 'GND', 'Steadies the FMG divider for ADC sampling', sec)
+
+
+def ir_led_driver(e, sec, gate='IR_GATE', led_k='LED_K'):
+    """Reserved active-marker driver (unit_board_plan.md §5.4), all DNP: low-side AO3400A sinks LED_K through a
+    10R 1206 current-set resistor (3.3 V - ~1.5 V Vf -> ~180 mA pulses, strobe only). 100R gate resistor,
+    100k gate pull-down keeps it off at boot."""
+    e.R(None, '100R', gate, 'IR_G', 'IR gate series resistor (DNP)', sec, dnp=True)
+    e.R(None, '100k', 'IR_G', 'GND', 'IR gate pull-down: off at boot (DNP)', sec, dnp=True)
+    e.part(None, 'Q_AO3400A', {'1': 'IR_G', '2': 'GND', '3': 'IR_D'}, 'IR LED low-side switch (DNP)', sec, dnp=True)
+    e.R(None, '10R', led_k, 'IR_D', 'IR LED current set, pulsed ~180 mA (DNP)', sec, size='1206', dnp=True)
+
+
+GH6_DORSAL = {'1': '+3V3', '2': 'GND', '3': 'SDA', '4': 'SCL', '5': 'IMU_INT', '6': 'LED_K', 'MP': 'GND'}
+
+
+def imu_dorsal_pod(e, sec):
+    """Dorsal pod board: LSM6DSO32 in I2C mode (CS high), address 0x6A (SA0 low), aux master pins grounded
+    (datasheet §5 / Table 2 'connect to GND if not used'), INT1 -> IMU_INT, INT2 open. 100 nF on VDD and VDDIO
+    (datasheet Fig. 'I2C connection'). Pull-ups live on the host. IR LED wire pads (anode +3V3, cathode
+    LED_K) for the reserved active marker."""
+    e.part(None, 'U_LSM6DSO32', {'1': 'GND', '2': 'GND', '3': 'GND', '4': 'IMU_INT', '5': '+3V3', '6': 'GND',
+                                 '7': 'GND', '8': '+3V3', '9': None, '10': None, '11': None, '12': '+3V3',
+                                 '13': 'SCL', '14': 'SDA'},
+           'IMU, +-32 g: orientation + strike transients. I2C 0x6A', sec)
+    e.C(None, '100nF', '+3V3', 'GND', 'VDD decoupling at pin 8', sec)
+    e.C(None, '100nF', '+3V3', 'GND', 'VDDIO decoupling at pin 5', sec)
+    e.part(None, 'J_GH-6_SMD', dict(GH6_DORSAL), 'Cable to the unit host (same pinout both ends)', sec)
+    e.PAD(None, '+3V3', 'IR LED anode (active marker, reserved)', sec)
+    e.PAD(None, 'LED_K', 'IR LED cathode (driver on the host, DNP)', sec)
+
+
+def i2c_pullups(e, sec, sda='SDA', scl='SCL', value='2.2k'):
+    """2.2k pull-ups for 400 kHz over a 10-20 cm cable (unit_board_plan.md §6)."""
+    e.R(None, value, '+3V3', sda, 'I2C SDA pull-up (cable to dorsal pod)', sec)
+    e.R(None, value, '+3V3', scl, 'I2C SCL pull-up (cable to dorsal pod)', sec)

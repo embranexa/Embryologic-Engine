@@ -1,0 +1,124 @@
+{
+ "name": "unit_frontend",
+ "board_host": "unit_host",
+ "board_module": "unit_frontend",
+ "doc": "Unit host <-> front-end module (distal FPC, mux, switched pull-down, buffer, 3V3_SNS switch). roadmap.md board 5.",
+ "host_part": "J_SKT_2x07_2.54",
+ "module_part": "J_HDR_2x07_2.54",
+ "mating": "Module header on the module's BACK side (pins down) into the host socket on the host's FRONT side. Both use KiCad's own pin numbering; the module footprint is flipped to B.Cu in the PCB, so pin n lands on pin n (checks.py verifies the layers). Never renumber a header to 'fix' mirroring.",
+ "pins": [
+  {
+   "pin": 1,
+   "net": "+3V3",
+   "kind": "rail",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 30,
+   "host_net": "FE_3V3"
+  },
+  {
+   "pin": 2,
+   "net": "GND",
+   "kind": "gnd"
+  },
+  {
+   "pin": 3,
+   "net": "3V3_SNS",
+   "kind": "rail",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 20,
+   "host_net": "FE_3V3_SNS",
+   "note": "Switched sensor rail, also excites the host FMG FSR"
+  },
+  {
+   "pin": 4,
+   "net": "SNS_EN",
+   "kind": "signal",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "Active low, 100k pull-up on the module"
+  },
+  {
+   "pin": 5,
+   "net": "S0",
+   "kind": "signal",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 1
+  },
+  {
+   "pin": 6,
+   "net": "S1",
+   "kind": "signal",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 1
+  },
+  {
+   "pin": 7,
+   "net": "S2",
+   "kind": "signal",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 1
+  },
+  {
+   "pin": 8,
+   "net": "S3",
+   "kind": "signal",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 1
+  },
+  {
+   "pin": 9,
+   "net": "PD_A",
+   "kind": "signal",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "GPIO low = pull-down in, hi-Z = out"
+  },
+  {
+   "pin": 10,
+   "net": "PD_B",
+   "kind": "signal",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 1
+  },
+  {
+   "pin": 11,
+   "net": "PD_C",
+   "kind": "signal",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 1
+  },
+  {
+   "pin": 12,
+   "net": "GND",
+   "kind": "gnd"
+  },
+  {
+   "pin": 13,
+   "net": "DISTAL_ADC",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "Buffered mux COM, ADC1 only"
+  },
+  {
+   "pin": 14,
+   "net": "ID_ADC",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "Distal ID pin, ADC1 only"
+  }
+ ]
+}

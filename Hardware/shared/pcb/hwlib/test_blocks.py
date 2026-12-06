@@ -106,6 +106,77 @@ def mini1():
     return not bad
 
 
+FP_DIRS = ['/usr/share/kicad/footprints', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'footprints')]
+
+
+def fp_pads(fp):
+    """Set of numbered pads in a footprint (lib:name), read from the .kicad_mod."""
+    import re
+    lib, name = fp.split(':', 1)
+    for d in FP_DIRS:
+        f = os.path.join(d, f'{lib}.pretty', f'{name}.kicad_mod')
+        if os.path.exists(f):
+            return {m for m in re.findall(r'\(pad "([^"]*)"', open(f).read()) if m}
+    raise FileNotFoundError(fp)
+
+
+def new_blocks():
+    """Phase 1 blocks have no proven board to compare against. Each is rendered through schematic.write (catches
+    unknown symbols, unassigned pins) and every part's symbol pins are checked against its footprint's pads."""
+    import tempfile
+    import schematic, interfaces as I
+    from sexp import get_symbol, pins
+    e = B.Emitter()
+    B.p12_input_protection(e, 'a')
+    B.buck_5v_tps565208(e, 'a')
+    B.ldo_ams1117(e, 'a')
+    B.usb_hub_usb2514b(e, 'b', 'A', ('HOST_DP', 'HOST_DN'), [(f'P{i}_DP', f'P{i}_DN') for i in range(1, 5)], 'HOST_VBUS')
+    B.usb_hub_usb2514b(e, 'b', 'B', ('P1_DP', 'P1_DN'), [(f'Q{i}_DP', f'Q{i}_DN') for i in range(1, 5)], None,
+                       reset_rc=False)
+    B.usb_a_port_protected(e, 'c', 1, 'P2_DP', 'P2_DN')
+    ch2z = B.distal_mux_read(e, 'c')
+    B.fmg_channel(e, 'c')
+    B.ir_led_driver(e, 'c')
+    B.imu_dorsal_pod(e, 'd')
+    B.i2c_pullups(e, 'd')
+    B.esp32_s3_mini1_core(e, {k: None for k in ('u', 'c_bulk', 'c_dec', 'r_en', 'c_en', 'r_boot', 'sw_reset', 'sw_boot')},
+                          'd', pins={})
+    for c in ('hub_module', 'unit_power', 'unit_frontend'):
+        I.host(e, c, 'e')
+        I.module(e, c, 'e')
+    bad = []
+    refs = [p['ref'] for p in e.P]
+    dup = {r for r in refs if refs.count(r) > 1}
+    if dup:
+        bad.append(f'duplicate refs {sorted(dup)}')
+    if sorted(ch2z) != list(range(16)):
+        bad.append(f'CH_TO_ZONE is not a permutation: {ch2z}')
+    seen = set()
+    for p in e.P:
+        k = (p['lib'], p['sym'], p['fp'])
+        if k in seen:
+            continue
+        seen.add(k)
+        sp = {q['number'] for q in pins(get_symbol(p['lib'], p['sym']))}
+        pads = fp_pads(p['fp'])
+        used = {n for n, net in p['nets'].items() if net}
+        if used - pads:
+            bad.append(f"{p['ref']} {p['sym']} / {p['fp']}: pins {sorted(used - pads)} have no pad")
+        if pads - sp:
+            bad.append(f"{p['ref']} {p['sym']} / {p['fp']}: pads {sorted(pads - sp)} have no symbol pin")
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            schematic.write(os.path.join(d, 't.kicad_sch'), 't', 'test', e.P,
+                            {k: (k, 0, 0, 2000, 2000) for k in 'abcde'}, power_nets=('GND', '+3V3', '+5V', '+12V'))
+        except SystemExit as ex:
+            bad.append(f'schematic.write: {ex}')
+    print(f'Phase 1 blocks (render + symbol/footprint pin coverage): {len(e.P)} parts, '
+          + ('MATCH' if not bad else f'{len(bad)} MISMATCH'))
+    for b in bad:
+        print('   ', b)
+    return not bad
+
+
 if __name__ == '__main__':
-    ok = [ss_v2(), carrier(), mini1()]
+    ok = [ss_v2(), carrier(), mini1(), new_blocks()]
     sys.exit(0 if all(ok) else 1)

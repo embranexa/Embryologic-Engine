@@ -8,6 +8,11 @@ Per board:
      GPIOs, and a report of everything attached to strapping pins.
   2. Single-pin nets (a label typo or a forgotten connection).
   3. BOM audit against parts.csv (bom.audit).
+  4. Interface contracts (boards.json "interfaces"): header pins carry exactly the contract nets; each host rail
+     with a host_net goes through a tier-A jumper with test pads on both sides; with a PCB, the module header is
+     on B.Cu and the host socket on F.Cu (pin n over pin n, no mirroring).
+  5. Tier-A boundaries: every solder jumper has a test pad on its block side.
+  6. JLC: every assembled part has an LCSC number; the extended (feeder-fee) part count is reported.
 
 Input is the generator's <board>.kicad_sch.expected.json (ref.pin -> net), so it runs without KiCad.
 Exit 1 if any ERROR. WARN/INFO lines are for review.
@@ -21,6 +26,8 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bom
+import interfaces
+import parts as PARTS
 
 HW = os.path.normpath(os.path.join(HERE, '..', '..', '..'))      # Hardware/
 BOARDS = os.path.join(HERE, '..', 'boards.json')
@@ -141,9 +148,101 @@ def check_board(name, cfg):
         if len(rps) == 1 and net not in nc_ok:
             out.append(('WARN', f'net {net} has only one pin ({rps[0]})'))
 
+    out += check_interfaces(cfg, netmap, by_net)
+    out += check_jumpers(netmap, by_net)
     if cfg.get('schematic'):
         for p in bom.audit(os.path.join(HW, cfg['schematic'])):
             out.append(('BOM', p))
+        out += check_jlc(os.path.join(HW, cfg['schematic']))
+    return out
+
+
+def _refs_on(by_net, net, prefix):
+    return {rp.split('.')[0] for rp in by_net.get(net, []) if rp.split('.')[0].rstrip('0123456789') == prefix}
+
+
+def pcb_layers(pcb_path):
+    """{ref: layer} from a .kicad_pcb, read as text (no pcbnew needed)."""
+    from sexp import parse, find, find1
+    tree = parse(open(pcb_path).read())
+    out = {}
+    for fp in find(tree, 'footprint'):
+        ref = next((str(e[2]) for e in find(fp, 'property') if str(e[1]) == 'Reference'), None)
+        lay = find1(fp, 'layer')
+        if ref and lay:
+            out[ref] = str(lay[1])
+    return out
+
+
+def check_interfaces(cfg, netmap, by_net):
+    out = []
+    layers = None
+    if cfg.get('pcb') and os.path.exists(os.path.join(HW, cfg['pcb'])):
+        layers = pcb_layers(os.path.join(HW, cfg['pcb']))
+    for itf in cfg.get('interfaces', []):
+        c = interfaces.load(itf['contract'])
+        ref, side = itf['ref'], itf['side']
+        want = interfaces.host_nets(c) if side == 'host' else interfaces.module_nets(c)
+        bad = [f'pin {pin}: {netmap.get(f"{ref}.{pin}")!r} (contract {net!r})' for pin, net in want.items()
+               if netmap.get(f'{ref}.{pin}') != net]
+        extra = [k for k in netmap if k.startswith(ref + '.') and k.split('.', 1)[1] not in want
+                 and k.split('.', 1)[1] != 'MP']
+        tag = f'{ref} = {itf["contract"]} {side}'
+        if bad or extra:
+            out.append(('ERROR', f'{tag}: pinout differs from the contract: ' + '; '.join(bad + [f'{x} not in contract' for x in extra])))
+        else:
+            out.append(('OK', f'{tag}: {len(want)} pins match the contract'))
+        if side == 'host':
+            for p in c['pins']:
+                hn = p.get('host_net')
+                if p['kind'] != 'rail' or not hn:
+                    continue
+                jp = _refs_on(by_net, hn, 'JP') & _refs_on(by_net, p['net'], 'JP')
+                if not jp:
+                    out.append(('ERROR', f'{tag}: rail {p["net"]} -> {hn} has no tier-A jumper'))
+                for n in (p['net'], hn):
+                    if not _refs_on(by_net, n, 'TP'):
+                        out.append(('ERROR', f'{tag}: boundary rail {n} has no test pad'))
+        if layers is not None:
+            want_layer = 'F.Cu' if side == 'host' else 'B.Cu'
+            got = layers.get(ref)
+            if got != want_layer:
+                out.append(('ERROR', f'{tag}: footprint on {got}, must be {want_layer} (header mating, no mirroring)'))
+    return out
+
+
+def check_jumpers(netmap, by_net):
+    out = []
+    jps = sorted({k.split('.')[0] for k in netmap if k.split('.')[0].rstrip('0123456789') == 'JP'})
+    for jp in jps:
+        inner = netmap.get(f'{jp}.2')
+        if inner and not _refs_on(by_net, inner, 'TP'):
+            out.append(('WARN', f'{jp}: tier-A jumper with no test pad on its block side ({inner})'))
+    if jps:
+        out.append(('INFO', f'{len(jps)} tier-A jumpers'))
+    return out
+
+
+def check_jlc(sch_path):
+    """Every SMT-assembled part needs an LCSC number; count unique extended parts (JLC feeder fee)."""
+    lib = PARTS.load()
+    out, ext, hand = [], set(), set()
+    for f in bom.symbols(sch_path):
+        hit = PARTS.match(lib, f.get('Value', ''), f.get('Footprint', ''), f.get('MPN', ''))
+        if hit is None:
+            continue
+        if f.get('dnp'):
+            continue
+        if hit.get('assembly') == 'hand':
+            hand.add(hit['key'])
+            continue
+        if not hit['lcsc']:
+            out.append(('ERROR', f'{f["Reference"]}: {hit["key"]} is SMT-assembled but has no LCSC number'))
+        if hit.get('jlc_class') not in ('basic', 'preferred'):
+            ext.add(hit['key'])
+    out.append(('INFO', f'JLC extended parts (feeder fee each): {len(ext)}: {", ".join(sorted(ext))}'))
+    if hand:
+        out.append(('INFO', f'hand-solder (not assembled): {", ".join(sorted(hand))}'))
     return out
 
 
