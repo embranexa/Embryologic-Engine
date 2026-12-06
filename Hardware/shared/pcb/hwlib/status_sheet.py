@@ -6,7 +6,7 @@ Automated columns (grey headers) are refreshed from the live checks on every run
 and the whole Items sheet are yours: their values are read back from the existing workbook and kept. Rows are only
 seeded the first time a board or the Items sheet appears.
 """
-import json, os, subprocess, sys
+import hashlib, json, os, subprocess, sys
 from openpyxl import Workbook, load_workbook
 from openpyxl.comments import Comment
 from openpyxl.formatting.rule import CellIsRule, FormulaRule
@@ -62,8 +62,9 @@ MANUAL = ['JLC DFM (PCB)', 'JLC DFM (SMT)', 'JLC assembly preview', 'KiCad revie
 HEAD = (['Board', 'Product', 'Kind', 'Contents', 'Layers', 'Size (mm)', 'Assembled placements', 'Hand-solder parts',
          'JLC extended parts'] + AUTO + MANUAL +
         ['Readiness', 'Open items', 'Open: your actions', 'Blocking open', 'Production ready?', 'Next action',
-         'Last PCB commit', 'Notes'])
-MANUAL_KEEP = MANUAL + ['Next action', 'Notes']
+         'Last PCB commit', 'Notes', 'DFM PCB fingerprint', 'DFM SMT fingerprint'])
+FP_COLS = {'JLC DFM (PCB)': 'DFM PCB fingerprint', 'JLC DFM (SMT)': 'DFM SMT fingerprint'}
+MANUAL_KEEP = MANUAL + ['Next action', 'Notes'] + list(FP_COLS.values())
 
 SEED_MANUAL = {   # first-time values; afterwards the workbook is the source
     'carrier':       ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: USB skew, hub/buck layout; then JLC DFM'],
@@ -344,6 +345,15 @@ def build_gate(wb, names, col, prev):
         Font(name=FONT, size=9, italic=True)
 
 
+def fingerprints(rec):
+    """Short hashes of what a JLC DFM run sees: the .kicad_pcb (gerbers) and the jlc/ BOM + CPL."""
+    pcb = os.path.join(HW, rec['pcb'])
+    d, n = os.path.join(os.path.dirname(pcb), 'jlc'), os.path.splitext(os.path.basename(pcb))[0]
+    h = lambda fs: hashlib.sha1(b''.join(open(f, 'rb').read() for f in fs if os.path.exists(f))).hexdigest()[:10]
+    return {'DFM PCB fingerprint': h([pcb]),
+            'DFM SMT fingerprint': h([os.path.join(d, f'{n}_bom_jlc.csv'), os.path.join(d, f'{n}_cpl_jlc.csv')])}
+
+
 def build(data, man, items, gate_prev=None):
     gate_prev = gate_prev or {}
     wb = Workbook()
@@ -356,7 +366,7 @@ def build(data, man, items, gate_prev=None):
     first_vv, last_vv = L(AUTO[0]), L(MANUAL[-1])
 
     fills = ([CALC_HDR] * 9 + [AUTO_HDR] * len(AUTO) + [MAN_HDR] * len(MANUAL) +
-             [CALC_HDR] * 5 + [MAN_HDR, CALC_HDR, MAN_HDR])
+             [CALC_HDR] * 5 + [MAN_HDR, CALC_HDR, MAN_HDR, AUTO_HDR, AUTO_HDR])
     for h, c in col.items():
         ws.cell(1, c, h)
     style_header(ws, 1, len(HEAD), fills)
@@ -371,13 +381,37 @@ def build(data, man, items, gate_prev=None):
                 'Size (mm)': f"{rec['w']:g} x {rec['h']:g}", 'Assembled placements': rec['jlc'].get('placements'),
                 'Hand-solder parts': len(rec['checks']['hand']), 'JLC extended parts': rec['checks']['extended'],
                 'Last PCB commit': rec['commit']['last'] + (' (uncommitted edits)' if rec['commit']['dirty'] else '')}
+        for k, v in zip(MANUAL + ['Next action'], seed):
+            vals[k] = norm(prev.get(k) if prev.get(k) not in (None, '') else v)
+        # DFM results are pinned to the files they ran on: the first regenerate after a PASS/WARN records a
+        # fingerprint; if the board (PCB) or the BOM/CPL (SMT) changes afterwards the result reads RERUN
+        fp = fingerprints(rec)
+        for dcol, fcol in FP_COLS.items():
+            st = str(vals[dcol] or '').split()[-1:] or ['']
+            old = prev.get(fcol)
+            if st[0] in ('PASS', 'WARN'):
+                if not old:
+                    vals[fcol] = fp[fcol]
+                elif old != fp[fcol]:
+                    vals[dcol], vals[fcol] = lab('RERUN'), None
+                    cm = Comment(f'Set to RERUN automatically: the files changed since the recorded {st[0]} '
+                                 f'(fingerprint {old} -> {fp[fcol]}).', 'status_sheet')
+                    cm.width, cm.height = 300, 90
+                    ws.cell(r, col[dcol]).comment = cm
+                else:
+                    vals[fcol] = old
+            else:
+                vals[fcol] = None
+        # parts the overlay has no footprint for are covered by a JLC SMT DFM that ran on these exact files
+        if (a['SMT overlay'][0] == 'WARN' and not rec['smt'].get('errors')
+                and str(vals['JLC DFM (SMT)']).split()[-1:] in (['PASS'], ['WARN'])):
+            a['SMT overlay'] = ('PASS', 'Uncached parts covered by JLC DFM (SMT) on these exact BOM/CPL files '
+                                        f'(fingerprint {vals["DFM SMT fingerprint"]}). Raw: {a["SMT overlay"][1]}')
         for k, (st, det) in a.items():
             vals[k] = lab(st)
             cm = Comment(det[:1500], 'status_collect')
             cm.width, cm.height = 420, 160
             ws.cell(r, col[k]).comment = cm
-        for k, v in zip(MANUAL + ['Next action'], seed):
-            vals[k] = norm(prev.get(k) if prev.get(k) not in (None, '') else v)
         vals['Notes'] = prev.get('Notes') if prev.get('Notes') else SEED_NOTES.get(n, '')
         for k, v in vals.items():
             ws.cell(r, col[k], v)
@@ -483,6 +517,8 @@ def build(data, man, items, gate_prev=None):
         ('Green headers', 'Formulas: Readiness, open/blocking item counts, Production ready?'),
         ('Status values', '🟢 PASS / 🟡 WARN (passes with known, accepted findings) / 🔴 FAIL / ⚪ TODO (not run yet) / 🟠 RERUN (ran on an older layout) / ➖ N/A. Pick from the cell dropdown; typing the bare word also works.'),
         ('Accepted findings', 'A reviewed WARN that is not a defect reads PASS, hover text "ACCEPTED <date>: reason" (ACCEPTED in status_sheet.py). Only that exact finding: anything new on the board shows WARN again.'),
+        ('DFM fingerprints', 'When a JLC DFM column is PASS/WARN, the next regenerate records a hash of the files it covers (.kicad_pcb for PCB, jlc/ BOM+CPL for SMT). If those files change later, that DFM column turns RERUN by itself. So: record the result, then regenerate before changing the board.'),
+        ('SMT overlay + JLC', 'Parts the overlay has no cached footprint for count as checked when JLC DFM (SMT) is PASS/WARN on the same BOM/CPL files.'),
         ('Readiness', '(PASS + 0.5 x WARN) / applicable checks, over every VV column (automated + manual).'),
         ('Verification Gate', 'Checklist rows x boards. Grey rows are live formulas from the Boards sheet; yellow cells are yours. Bottom row: 🟢 PASSED when no cell is FAIL, TODO or RERUN.'),
         ('Production ready?', 'READY only when no VV column is FAIL, TODO or RERUN and the board has no open blocking item (board rows + "all" rows).'),
