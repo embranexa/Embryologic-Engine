@@ -8,7 +8,7 @@ symbol for POWER_NETS), and every symbol carries hidden MPN / Manufacturer / LCS
     from schematic import write
     write(out_path, project, title, e.P, sections, power_nets={'GND', '+3V3'}, flags=['GND'], notes=[...])
 
-sections: {key: (title, x0, y0, x1, y1)} in mm on an A3 sheet (420 x 297). Parts go into the section named
+sections: {key: (title, x0, y0, x1, y1)} in mm on the sheet (A3 420 x 297 by default; paper='A2' / 'A1'). Parts go into the section named
 by their `section`. A section that overflows its box is reported, not silently clipped.
 """
 import json, math, os, uuid
@@ -23,7 +23,9 @@ def _snap(v):
 
 
 def write(out, project, title, P, sections, power_nets=('GND', '+3V3'), flags=(), notes=(), rev='0.1',
-          date='2026-12-05', paper='A3'):
+          date='2026-12-05', paper='A3', columns=None):
+    """columns: optional [[key, ...], ...]. Then sections may be {key: (title, width)} and each box's height is
+    measured from its parts; columns stack top to bottom, left to right."""
     power_nets = set(power_nets)
     U = lambda: Q(str(uuid.uuid4()))
     # keep root + per-reference UUIDs from an existing file so PCB footprints stay linked on regeneration
@@ -121,6 +123,27 @@ def write(out, project, title, P, sections, power_nets=('GND', '+3V3'), flags=()
         xs = [q['x'] for q in ps]; ys = [q['y'] for q in ps]
         return dict(x0=min(xs) - left - 2, x1=max(xs) + right + 2, y0=-max(ys) - up - 4, y1=-min(ys) + down + 4)
 
+    if columns:
+        X0, Y0, GAP = 15.0, 15.0, 5.0
+        boxed, cx = {}, X0
+        for col in columns:
+            y, wcol = Y0, 0
+            for key in col:
+                stitle, w = sections[key][0], sections[key][1]
+                ccx, ccy, rowh = cx + 3, y + 8, 0
+                for p in [q for q in P if q['section'] == key]:
+                    b = bbox(p)
+                    bw, bh = b['x1'] - b['x0'], b['y1'] - b['y0']
+                    if ccx + bw > cx + w - 2 and ccx > cx + 3:
+                        ccx, ccy, rowh = cx + 3, ccy + rowh + 2, 0
+                    ccx += bw + 3
+                    rowh = max(rowh, bh)
+                h = ccy + rowh + 3 - y
+                boxed[key] = (stitle, cx, y, cx + w, y + h)
+                y += h + GAP
+                wcol = max(wcol, w)
+            cx += wcol + GAP
+        sections = boxed
     unknown = {p['section'] for p in P} - set(sections)
     if unknown:
         raise SystemExit(f'parts in undefined sections: {unknown}')
@@ -172,15 +195,16 @@ def write(out, project, title, P, sections, power_nets=('GND', '+3V3'), flags=()
         raise SystemExit('section overflow (enlarge the box): ' + ', '.join(overflow))
 
     # notes + PWR_FLAGs along the bottom
-    ny = 297 - 10 - 6 - 5 * max(len(notes), 1) - 8
-    rect(15, ny, 405, 287)
+    PW, PH = {'A4': (297, 210), 'A3': (420, 297), 'A2': (594, 420), 'A1': (841, 594)}[paper]
+    ny = PH - 10 - 6 - 5 * max(len(notes), 1) - 8
+    rect(15, ny, PW - 15, PH - 10)
     text('NOTES', 17, ny + 4, size=2.0, bold=True)
     for i, n in enumerate(notes):
         text(n, 17, ny + 9 + i * 5)
     if flags:
-        text('PWR_FLAGs (ERC only):', 17, 284)
+        text('PWR_FLAGs (ERC only):', 17, PH - 13)
     for i, net in enumerate(flags):
-        x, y = 71.12 + i * 22.86, 284.48
+        x, y = 71.12 + i * 22.86, _snap(PH - 12.5)
         count['#FLG'] += 1
         place_symbol('power', 'PWR_FLAG', f"#FLG{count['#FLG']:02d}", 'PWR_FLAG', x, y - 2.54, in_bom=False, hide_ref=True)
         wire(x, y - 2.54, x, y)

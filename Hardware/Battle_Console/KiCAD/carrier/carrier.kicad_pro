@@ -117,7 +117,7 @@
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.15,
+        "min_clearance": 0.127,
         "min_connection": 0.0,
         "min_copper_edge_clearance": 0.3,
         "min_groove_width": 0.0,
@@ -130,7 +130,7 @@
         "min_text_height": 0.8,
         "min_text_thickness": 0.08,
         "min_through_hole_diameter": 0.2,
-        "min_track_width": 0.15,
+        "min_track_width": 0.127,
         "min_via_annular_width": 0.13,
         "min_via_diameter": 0.5,
         "solder_mask_to_copper_clearance": 0.0,
@@ -505,17 +505,17 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 3,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.5,
+        "track_width": 0.4,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
       },
       {
         "bus_width": 12,
-        "clearance": 0.15,
-        "diff_pair_gap": 0.2,
+        "clearance": 0.13,
+        "diff_pair_gap": 0.13,
         "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
+        "diff_pair_width": 0.19,
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
@@ -523,7 +523,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 1,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.2,
+        "track_width": 0.19,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
@@ -584,6 +584,22 @@
         "pattern": "/BUCK_SW"
       },
       {
+        "netclass": "Power",
+        "pattern": "BUCK_VIN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/BUCK_VIN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "BUCK_VOUT"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/BUCK_VOUT"
+      },
+      {
         "netclass": "Rail",
         "pattern": "+3V3"
       },
@@ -593,19 +609,27 @@
       },
       {
         "netclass": "Rail",
+        "pattern": "HUB_3V3"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "/HUB_3V3"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "ESP_3V3"
+      },
+      {
+        "netclass": "Rail",
+        "pattern": "/ESP_3V3"
+      },
+      {
+        "netclass": "Rail",
         "pattern": "P?_VBUS"
       },
       {
         "netclass": "Rail",
         "pattern": "/P?_VBUS"
-      },
-      {
-        "netclass": "Rail",
-        "pattern": "HOST_VBUS"
-      },
-      {
-        "netclass": "Rail",
-        "pattern": "/HOST_VBUS"
       }
     ]
   },

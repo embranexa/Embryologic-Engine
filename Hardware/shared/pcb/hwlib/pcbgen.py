@@ -1,0 +1,635 @@
+"""Shared PCB generation: board setup, placement helpers, zones, autorouting, post-route clean-up and DRC.
+Needs KiCad's pcbnew module, so run board generators with /usr/bin/python3.
+
+Lifted from Battle_Console/KiCAD/carrier/tools/gen_carrier_pcb.py and post_route.py so every board is built the
+same way:
+
+    from pcbgen import Board, route, post_route, drc
+    b = Board(sch, pcb, w=60, l=40, layers=2, classes=CLASSES)
+    b.add('U1', 20, 15, rot=90)            # mm from the board's top-left corner
+    b.pack(['C1', 'C2'], x0, y0, x1, y1)   # shelf-pack the rest into a region
+    b.outline(); b.gnd_pours(); b.save()
+    route(pcb); post_route(pcb); print(drc(pcb))
+
+Board frame: x right, y down (KiCad's), origin at the board's top-left corner (ORIGIN offset on the sheet).
+Footprints from the 'hwlib' library resolve to Hardware/shared/pcb/footprints/hwlib.pretty, and write_fp_lib_table
+registers that path in the project so KiCad finds it too.
+"""
+import collections, json, os, re, subprocess, tempfile
+
+import pcbnew
+from sexp import parse, find, find1
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FPLIB = '/usr/share/kicad/footprints'
+HWLIB_FP = os.path.normpath(os.path.join(HERE, '..', 'footprints'))
+FREEROUTING = os.path.expanduser('~/.local/share/kicad/9.0/3rdparty/plugins/app_freerouting_kicad-plugin/jar/'
+                                 'freerouting-2.6.0.jar')
+ORIGIN = (100.0, 100.0)
+mm, MM = pcbnew.FromMM, pcbnew.ToMM
+
+# name, track, clearance, via_d, via_drill, diff_w, diff_gap, patterns. USB: 90 ohm on JLC04161H-7628 outer layer
+# (~0.19 / 0.13 mm, roadmap JLC capabilities: confirm in JLC's impedance calculator before ordering).
+DEFAULT_CLASSES = [
+    ('Default', 0.2, 0.15, 0.6, 0.3, 0.2, 0.2, []),
+    ('USB', 0.19, 0.13, 0.6, 0.3, 0.19, 0.13, ['*_DP', '*_DN']),
+    ('Power', 0.8, 0.2, 0.8, 0.4, 0.2, 0.2, []),
+    ('Rail', 0.5, 0.2, 0.6, 0.3, 0.2, 0.2, ['+3V3']),
+]
+
+
+def fp_path(lib):
+    return os.path.join(HWLIB_FP if lib == 'hwlib' else FPLIB, lib + '.pretty')
+
+
+def write_project(pro_path, classes):
+    """Net classes into <board>.kicad_pro (kept if the file exists; only net_settings is replaced)."""
+    pro = json.load(open(pro_path)) if os.path.exists(pro_path) else {}
+    pro.setdefault('meta', {'filename': os.path.basename(pro_path), 'version': 3})
+    base = {"bus_width": 12, "line_style": 0, "microvia_diameter": 0.3, "microvia_drill": 0.1,
+            "pcb_color": "rgba(0, 0, 0, 0.000)", "schematic_color": "rgba(0, 0, 0, 0.000)", "wire_width": 6,
+            "diff_pair_via_gap": 0.25}
+    cl = []
+    for i, (n, tw, c, vd, vdr, dw, dg, _) in enumerate(classes):
+        cl.append(dict(base, name=n, track_width=tw, clearance=c, via_diameter=vd, via_drill=vdr,
+                       diff_pair_width=dw, diff_pair_gap=dg, priority=2147483647 if n == 'Default' else i))
+    pro['net_settings'] = {'classes': cl, 'meta': {'version': 4}, 'net_colors': None, 'netclass_assignments': None,
+                           'netclass_patterns': [{'netclass': n, 'pattern': q} for n, *_, ps in classes for p in ps
+                                                 for q in ([p] if p.startswith('*') else [p, '/' + p])]}
+    json.dump(pro, open(pro_path, 'w'), indent=2)
+
+
+def write_fp_lib_table(project_dir):
+    rel = os.path.relpath(os.path.join(HWLIB_FP, 'hwlib.pretty'), project_dir)
+    open(os.path.join(project_dir, 'fp-lib-table'), 'w').write(
+        '(fp_lib_table\n  (version 7)\n  (lib (name "hwlib")(type "KiCad")(uri "${KIPRJMOD}/' + rel +
+        '")(options "")(descr "Hardware/shared/pcb/footprints"))\n)\n')
+
+
+def netlist(sch):
+    """(comps {ref: dict(value, fp, uuid)}, pinnet {(ref, pin): net}, net names) via kicad-cli."""
+    path = os.path.join(tempfile.gettempdir(), os.path.basename(sch) + '.net')
+    subprocess.run(['kicad-cli', 'sch', 'export', 'netlist', '--format', 'kicadsexpr', '-o', path, sch],
+                   check=True, capture_output=True)
+    net = parse(open(path).read())
+    comps = {}
+    for c in find(find1(net, 'components'), 'comp'):
+        ref = str(find1(c, 'ref')[1])
+        dnp = any(find1(p, 'name') and str(find1(p, 'name')[1]) == 'dnp' for p in find(c, 'property'))
+        comps[ref] = dict(value=str(find1(c, 'value')[1]), fp=str(find1(c, 'footprint')[1]),
+                          uuid=str(find1(c, 'tstamps')[1]), dnp=dnp)
+    pinnet, names = {}, []
+    for n in find(find1(net, 'nets'), 'net'):
+        name = str(find1(n, 'name')[1])
+        names.append(name)
+        for node in find(n, 'node'):
+            pinnet[(str(find1(node, 'ref')[1]), str(find1(node, 'pin')[1]))] = name
+    return comps, pinnet, names
+
+
+class Board:
+    def __init__(self, sch, out, w, l, layers=2, classes=DEFAULT_CLASSES, planes=True):
+        self.sch, self.out, self.w, self.l = sch, out, w, l
+        self.dir = os.path.dirname(os.path.abspath(out))
+        write_project(os.path.splitext(out)[0] + '.kicad_pro', classes)
+        self.comps, self.pinnet, names = netlist(sch)
+        open(out, 'w').write('(kicad_pcb (version 20241229) (generator "pcbnew") (generator_version "9.0"))\n')
+        self.b = b = pcbnew.LoadBoard(out)
+        b.SetCopperLayerCount(layers)
+        self.layers = layers
+        if layers == 4 and planes:     # inner layers are GND planes: the autorouter keeps signals outside
+            b.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
+            b.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_POWER)
+        ds = b.GetDesignSettings()
+        ds.m_MinClearance = mm(0.127)
+        ds.m_TrackMinWidth = mm(0.127)
+        ds.m_ViasMinSize = mm(0.5)
+        ds.m_ViasMinAnnularWidth = mm(0.13)
+        ds.m_MinThroughDrill = mm(0.2)
+        ds.m_CopperEdgeClearance = mm(0.3)
+        ds.m_HoleClearance = mm(0.25)
+        ds.m_HoleToHoleMin = mm(0.5)
+        ds.m_SilkClearance = mm(0.0)
+        ds.SetBoardThickness(mm(1.6))
+        self.nets = {}
+        for n in names:
+            ni = pcbnew.NETINFO_ITEM(b, n)
+            b.Add(ni)
+            self.nets[n] = ni
+        self.FP, self.holes = {}, []
+        self.overhang_ok = set()       # refs allowed past the outline (e.g. a module's off-board antenna keep-out)
+        self.body = {}                 # ref -> (x0, y0, x1, y1): packing obstacle instead of the courtyard
+        self.sheetfile = os.path.basename(sch)
+
+    # ------------------------------------------------------------ geometry
+    def P(self, x, y):
+        return pcbnew.VECTOR2I(mm(ORIGIN[0] + x), mm(ORIGIN[1] + y))
+
+    def bx(self, fp):
+        c = fp.GetCourtyard(pcbnew.B_CrtYd if fp.IsFlipped() else pcbnew.F_CrtYd)
+        bb = c.BBox() if c.OutlineCount() else fp.GetBoundingBox(False)
+        return (MM(bb.GetLeft()) - ORIGIN[0], MM(bb.GetTop()) - ORIGIN[1],
+                MM(bb.GetRight()) - ORIGIN[0], MM(bb.GetBottom()) - ORIGIN[1])
+
+    def load_fp(self, ref):
+        lib, name = self.comps[ref]['fp'].split(':')
+        fp = pcbnew.FootprintLoad(fp_path(lib), name)
+        if fp is None:
+            raise SystemExit(f'{ref}: footprint {lib}:{name} not found')
+        fp.SetFPID(pcbnew.LIB_ID(lib, name))
+        return fp
+
+    def add(self, ref, x, y, rot=0, back=False, center=False):
+        """Place ref at (x, y) mm (footprint origin, or courtyard centre with center=True)."""
+        if ref in self.FP:
+            raise SystemExit(f'{ref} placed twice')
+        c = self.comps[ref]
+        fp = self.load_fp(ref)
+        self.b.Add(fp)
+        fp.SetReference(ref)
+        fp.SetValue(c['value'])
+        fp.SetPath(pcbnew.KIID_PATH('/' + c['uuid']))
+        fp.SetSheetname('/')
+        fp.SetSheetfile(self.sheetfile)
+        if back:
+            fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+        fp.SetOrientationDegrees(rot)
+        fp.SetPosition(self.P(x, y))
+        if center:
+            x0, y0, x1, y1 = self.bx(fp)
+            fp.SetPosition(self.P(2 * x - (x0 + x1) / 2, 2 * y - (y0 + y1) / 2))
+        for pad in fp.Pads():
+            n = self.pinnet.get((ref, pad.GetNumber()))
+            if n:
+                pad.SetNet(self.nets[n])
+        t = fp.Reference()
+        t.SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8)))
+        t.SetTextThickness(mm(0.12))
+        fp.Value().SetVisible(False)
+        if re.match(r'^(R|C|D|TP|RN|F|Y|JP|L|Q)\d', ref):
+            t.SetVisible(False)
+        if c.get('dnp'):
+            fp.SetDNP(True)
+        self.FP[ref] = fp
+        return fp
+
+    def place_box(self, ref, x0, y0, rot=0, back=False):
+        """Put a footprint's courtyard top-left corner at (x0, y0). Returns its courtyard box."""
+        fp = self.add(ref, 0, 0, rot, back)
+        bx0, by0, _, _ = self.bx(fp)
+        fp.SetPosition(self.P(-bx0 + x0, -by0 + y0))
+        return self.bx(fp)
+
+    def pack(self, refs, x0, y0, x1, y1, gap=0.5, rot=0, back=False):
+        """Shelf-pack refs into the region, stepping around mounting holes and already-placed parts."""
+        cx, cy, rowh = x0, y0, 0.0
+        for ref in refs:
+            fp = self.add(ref, 0, 0, rot, back)
+            bx0, by0, bx1, by1 = self.bx(fp)
+            w, h = bx1 - bx0, by1 - by0
+            while True:
+                if cx + w > x1 and cx > x0:
+                    cx, cy, rowh = x0, cy + rowh + gap, 0.0
+                if cy + h > y1 + 1e-6:
+                    raise SystemExit(f'pack overflow at {ref} in ({x0},{y0})-({x1},{y1})')
+                blk = self._blocked(cx, cy, cx + w, cy + h, back, skip=ref)
+                if blk is None:
+                    break
+                cx = blk + gap
+            fp.SetPosition(self.P(cx - bx0, cy - by0))
+            cx += w + gap
+            rowh = max(rowh, h)
+
+    def _blocked(self, x0, y0, x1, y1, back, skip):
+        """Right edge of the first obstacle overlapping the box, or None."""
+        for hx, hy, r in self.holes:
+            if x0 - r < hx < x1 + r and y0 - r < hy < y1 + r:
+                return hx + r
+        for ref, fp in self.FP.items():
+            if ref == skip or (fp.IsFlipped() != back and not self._tht(fp)):
+                continue
+            a = self.body.get(ref) or self.bx(fp)
+            if a[0] < x1 and x0 < a[2] and a[1] < y1 and y0 < a[3]:
+                return a[2]
+        return None
+
+    @staticmethod
+    def _tht(fp):
+        return any(p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH for p in fp.Pads())
+
+    def place_rest(self, x0, y0, x1, y1, gap=0.5, back=False):
+        """Pack every component not yet placed."""
+        rest = [r for r in self.comps if r not in self.FP]
+        key = lambda r: (''.join(c for c in r if c.isalpha()), int(''.join(c for c in r if c.isdigit()) or 0))
+        self.pack(sorted(rest, key=key), x0, y0, x1, y1, gap, back=back)
+
+    # ------------------------------------------------------------ board items
+    def outline(self, r=1.0):
+        W, L, b = self.w, self.l, self.b
+
+        def seg(x1, y1, x2, y2):
+            s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT)
+            s.SetStart(self.P(x1, y1)); s.SetEnd(self.P(x2, y2)); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(mm(0.1))
+            b.Add(s)
+        seg(r, 0, W - r, 0); seg(W, r, W, L - r); seg(W - r, L, r, L); seg(0, L - r, 0, r)
+        k = r * (1 - 0.5 ** 0.5)
+        for (sx, sy), (mx, my), (ex, ey) in [((0, r), (k, k), (r, 0)), ((W - r, 0), (W - k, k), (W, r)),
+                                             ((W, L - r), (W - k, L - k), (W - r, L)), ((r, L), (k, L - k), (0, L - r))]:
+            a = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_ARC)
+            a.SetArcGeometry(self.P(sx, sy), self.P(mx, my), self.P(ex, ey))
+            a.SetLayer(pcbnew.Edge_Cuts); a.SetWidth(mm(0.1)); b.Add(a)
+
+    def mounting_holes(self, pts, size='M3'):
+        name, d = {'M3': ('MountingHole_3.2mm_M3', 3.2), 'M2': ('MountingHole_2.2mm_M2', 2.2)}[size]
+        for i, (hx, hy) in enumerate(pts):
+            fp = pcbnew.FootprintLoad(fp_path('MountingHole'), name)
+            fp.SetFPID(pcbnew.LIB_ID('MountingHole', name))
+            self.b.Add(fp)
+            fp.SetPosition(self.P(hx, hy))
+            fp.SetReference(f'H{i + 1}')
+            fp.Reference().SetVisible(False)
+            fp.Value().SetVisible(False)
+            fp.SetBoardOnly(True)
+            self.holes.append((hx, hy, d / 2 + 2.0))
+
+    def text(self, s, x, y, layer=pcbnew.F_SilkS, size=1.0, rot=0):
+        t = pcbnew.PCB_TEXT(self.b)
+        t.SetText(s); t.SetPosition(self.P(x, y)); t.SetLayer(layer)
+        t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size))); t.SetTextThickness(mm(size * 0.15))
+        t.SetTextAngleDegrees(rot)
+        if layer in (pcbnew.B_SilkS, pcbnew.B_Fab):
+            t.SetMirrored(True)
+        self.b.Add(t)
+
+    def line(self, x1, y1, x2, y2, layer=pcbnew.Dwgs_User, w=0.15):
+        s = pcbnew.PCB_SHAPE(self.b, pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(self.P(x1, y1)); s.SetEnd(self.P(x2, y2)); s.SetLayer(layer); s.SetWidth(mm(w))
+        self.b.Add(s)
+
+    def zone(self, pts, layer, net, name, prio=0):
+        z = pcbnew.ZONE(self.b)
+        z.SetLayer(layer)
+        o = z.Outline(); o.NewOutline()
+        for px, py in pts:
+            o.Append(mm(ORIGIN[0] + px), mm(ORIGIN[1] + py))
+        z.SetNet(self.nets[net])
+        z.SetLocalClearance(mm(0.25)); z.SetMinThickness(mm(0.2))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        z.SetAssignedPriority(prio)
+        z.SetZoneName(name)
+        self.b.Add(z)
+        return z
+
+    def keepout(self, pts, name, layers=('F.Cu', 'B.Cu')):
+        z = pcbnew.ZONE(self.b)
+        z.SetIsRuleArea(True)
+        z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowZoneFills(True); z.SetDoNotAllowFootprints(False)
+        ls = pcbnew.LSET()
+        for l in layers:
+            ls.AddLayer(self.b.GetLayerID(l))
+        z.SetLayerSet(ls)
+        o = z.Outline(); o.NewOutline()
+        for px, py in pts:
+            o.Append(mm(ORIGIN[0] + px), mm(ORIGIN[1] + py))
+        z.SetZoneName(name)
+        self.b.Add(z)
+
+    def gnd_pours(self, net='GND'):
+        box = [(0, 0), (self.w, 0), (self.w, self.l), (0, self.l)]
+        layers = [pcbnew.F_Cu, pcbnew.B_Cu] + ([pcbnew.In1_Cu, pcbnew.In2_Cu] if self.layers == 4 else [])
+        for l in layers:
+            self.zone(box, l, net, f'GND_{pcbnew.LayerName(l).replace(".", "")}')
+
+    def via_grid(self, ref, pad, n=3, pitch=1.2, net='GND'):
+        """Locked via grid under an exposed pad (QFN thermal / only ground)."""
+        p = next(p for p in self.FP[ref].Pads() if p.GetNumber() == pad)
+        c = p.GetPosition()
+        k = (n - 1) / 2
+        for i in range(n):
+            for j in range(n):
+                v = pcbnew.PCB_VIA(self.b)
+                v.SetPosition(pcbnew.VECTOR2I(c.x + mm(pitch * (i - k)), c.y + mm(pitch * (j - k))))
+                v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3)); v.SetNet(self.nets[net])
+                v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLocked(True)
+                self.b.Add(v)
+
+    def tie(self, ref, pin, to_pin, width=0.25):
+        """Locked stub from a pad to the nearest point of another pad of the same part and net, laid before
+        autorouting (e.g. QFN TEST/GND pin -> exposed pad), so the router can't wall it in."""
+        fp = self.FP[ref]
+        a = next(p for p in fp.Pads() if p.GetNumber() == pin)
+        q = next(p for p in fp.Pads() if p.GetNumber() == to_pin and p.IsOnLayer(pcbnew.F_Cu if not fp.IsFlipped() else pcbnew.B_Cu))
+        c, qb = a.GetPosition(), q.GetBoundingBox()
+        e = pcbnew.VECTOR2I(min(max(c.x, qb.GetLeft() + mm(0.3)), qb.GetRight() - mm(0.3)),
+                            min(max(c.y, qb.GetTop() + mm(0.3)), qb.GetBottom() - mm(0.3)))
+        t = pcbnew.PCB_TRACK(self.b)
+        t.SetStart(c); t.SetEnd(e); t.SetWidth(mm(width)); t.SetNet(a.GetNet())
+        t.SetLayer(pcbnew.B_Cu if fp.IsFlipped() else pcbnew.F_Cu); t.SetLocked(True)
+        self.b.Add(t)
+
+    def check_placed(self):
+        missing = set(self.comps) - set(self.FP)
+        if missing:
+            raise SystemExit(f'unplaced: {sorted(missing)}')
+        x = [r for r, fp in self.FP.items() if r not in self.overhang_ok and not self._inside(fp)]
+        if x:
+            raise SystemExit(f'off the board: {x}')
+
+    def _inside(self, fp, tol=1.0):
+        x0, y0, x1, y1 = self.bx(fp)
+        return x0 > -tol and y0 > -tol and x1 < self.w + tol and y1 < self.l + tol
+
+    def save(self, fill=True):
+        self.check_placed()
+        self.b.BuildConnectivity()
+        pcbnew.SaveBoard(self.out, self.b)
+        if fill:     # fill from a fresh load: in-session fills miss knock-outs around flipped THT pads
+            b2 = pcbnew.LoadBoard(self.out)
+            pcbnew.ZONE_FILLER(b2).Fill(b2.Zones())
+            pcbnew.SaveBoard(self.out, b2)
+
+
+# ---------------------------------------------------------------- routing
+def route(pcb, passes=40, timeout=1800):
+    """Freerouting, headless: DSN export -> route -> SES import -> save. Returns the router's last log lines."""
+    b = pcbnew.LoadBoard(pcb)
+    base = os.path.splitext(pcb)[0]
+    dsn, ses = base + '.dsn', base + '.ses'
+    if not pcbnew.ExportSpecctraDSN(b, dsn):
+        raise SystemExit('DSN export failed')
+    # analytics off for every run (overrides only, the user's freerouting.json is left alone); optimizer off:
+    # it spends minutes for ~1 % and the USB pairs get hand-tuned in KiCad anyway
+    r = subprocess.run(['java', '-Djava.awt.headless=true', '-jar', FREEROUTING, '--gui.enabled=false',
+                        '--usage_and_diagnostic_data.disable_analytics=true', '--profile.allow_telemetry=false',
+                        '--profile.allow_contact=false', '--router.optimizer.enabled=false',
+                        '-de', dsn, '-do', ses, '-mp', str(passes)],
+                       capture_output=True, text=True, timeout=timeout)
+    if not os.path.exists(ses):
+        raise SystemExit('freerouting produced no session:\n' + (r.stdout + r.stderr)[-3000:])
+    b = pcbnew.LoadBoard(pcb)
+    if not pcbnew.ImportSpecctraSES(b, ses):
+        raise SystemExit('SES import failed')
+    pcbnew.SaveBoard(pcb, b)
+    for f in (dsn, ses):
+        os.remove(f)
+    return '\n'.join(l for l in (r.stdout + r.stderr).splitlines() if 'pass' in l.lower() or 'unrouted' in l.lower())[-1500:]
+
+
+# ---------------------------------------------------------------- post-route
+def post_route(pcb, check_only=False, pitch=4.0):
+    """Widen necked-down Power/Rail tracks, stitch the GND pours, refill, save; then report.
+    check_only: report without modifying the file."""
+    b = pcbnew.LoadBoard(pcb)
+    gnd = b.FindNet('GND')
+    out = []
+
+    def fill():
+        pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+
+    def classes():
+        return {str(n): ni.GetNetClassName() for n, ni in b.GetNetsByName().items()}
+
+    def widen():
+        CLR_W = mm(0.2)
+        edge = b.GetBoardEdgesBoundingBox(); edge.Inflate(-mm(0.3))
+        targets = {'Power': 0.8, 'Rail': 0.5}
+        others = [(t, t.GetNetCode(), None) for t in b.GetTracks()]
+        for fp in b.GetFootprints():
+            others += [(p, p.GetNetCode(), 'pad') for p in fp.Pads()]
+        changed = 0
+        for t in list(b.GetTracks()):
+            if t.GetClass() == 'PCB_VIA':
+                continue
+            cls = t.GetNet().GetNetClassName()
+            if cls not in targets or MM(t.GetWidth()) >= targets[cls] - 0.01:
+                continue
+            layer, net, w0, best = t.GetLayer(), t.GetNetCode(), t.GetWidth(), None
+            for wmm in [w for w in (0.8, 0.6, 0.5, 0.4, 0.3, 0.25) if w <= targets[cls] and mm(w) > w0]:
+                t.SetWidth(mm(wmm))
+                bb = t.GetBoundingBox()
+                if not (edge.Contains(bb.GetOrigin()) and edge.Contains(bb.GetEnd())):
+                    continue
+                sh = t.GetEffectiveShape()
+                bb.Inflate(CLR_W)
+                hit = False
+                for o, onet, kind in others:
+                    if onet == net or o is t or not bb.Intersects(o.GetBoundingBox()):
+                        continue
+                    if kind == 'pad':
+                        if not o.IsOnLayer(layer):
+                            continue
+                        osh = o.GetEffectiveShape(layer)
+                    elif o.GetClass() == 'PCB_VIA':
+                        osh = o.GetEffectiveShape(layer)
+                    else:
+                        if o.GetLayer() != layer:
+                            continue
+                        osh = o.GetEffectiveShape()
+                    if sh.Collide(osh, CLR_W):
+                        hit = True; break
+                if not hit:
+                    best = wmm; break
+            t.SetWidth(mm(best) if best else w0)
+            changed += bool(best)
+        return changed
+
+    def stitch():
+        fill()
+        VIA_D, CLR = 0.6, 0.25
+        edge = b.GetBoardEdgesBoundingBox()
+        keepouts = [z for z in b.Zones() if z.GetIsRuleArea()]
+        blockers = []
+        for t in b.GetTracks():
+            if t.GetNetCode() != gnd.GetNetCode() or t.GetClass() == 'PCB_VIA':
+                bb = t.GetBoundingBox()
+                if t.GetClass() == 'PCB_VIA':
+                    bb.Inflate(mm(0.2))
+                blockers.append(bb)
+        for fp in b.GetFootprints():
+            for p in fp.Pads():
+                if p.GetNetCode() != gnd.GetNetCode() or p.GetDrillSize().x > 0 or p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+                    blockers.append(p.GetBoundingBox())
+            if fp.GetReference().startswith('H'):
+                blockers.append(fp.GetBoundingBox())
+        gz = {z.GetLayer(): z for z in b.Zones() if not z.GetIsRuleArea() and z.GetNetCode() == gnd.GetNetCode()
+              and z.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu)}
+        if len(gz) < 2:
+            return 0
+        r = mm(VIA_D / 2 + CLR)
+        added = 0
+        y = edge.GetTop() + mm(2.0)
+        while y < edge.GetBottom() - mm(2.0):
+            x = edge.GetLeft() + mm(2.0)
+            while x < edge.GetRight() - mm(2.0):
+                pt = pcbnew.VECTOR2I(x, y)
+                ok = all(z.HitTestFilledArea(l, pt) for l, z in gz.items())
+                ok = ok and not any(k.Outline().Contains(pt) for k in keepouts)
+                if ok:
+                    for bb in blockers:
+                        if bb.GetLeft() - r < x < bb.GetRight() + r and bb.GetTop() - r < y < bb.GetBottom() + r:
+                            ok = False; break
+                if ok:
+                    v = pcbnew.PCB_VIA(b)
+                    v.SetPosition(pt); v.SetWidth(mm(VIA_D)); v.SetDrill(mm(0.3)); v.SetNet(gnd)
+                    v.SetViaType(pcbnew.VIATYPE_THROUGH)
+                    b.Add(v); added += 1
+                    blockers.append(v.GetBoundingBox())
+                x += mm(pitch)
+            y += mm(pitch)
+        fill()
+        return added
+
+    def hits(pt, r=mm(0.3 + 0.2), via=True):
+        for t in b.GetTracks():
+            if t.GetNetCode() != gnd.GetNetCode() and t.GetEffectiveShape(t.GetLayer() if t.GetClass() != 'PCB_VIA'
+                                                                           else pcbnew.F_Cu).Collide(pt, r):
+                return True
+            if via and t.GetClass() == 'PCB_VIA' and (t.GetPosition() - pt).EuclideanNorm() < mm(0.6 + 0.5):
+                return True              # hole-to-hole
+        for fp in b.GetFootprints():
+            for p in fp.Pads():
+                if p.GetNetCode() == gnd.GetNetCode() and p.GetDrillSize().x == 0:
+                    continue
+                for l in (pcbnew.F_Cu, pcbnew.B_Cu):
+                    if p.IsOnLayer(l) and p.GetEffectiveShape(l).Collide(pt, r):
+                        return True
+        return False
+
+    def islands():
+        """Every outer-layer GND pour fragment gets a via into the planes, if none of its copper reaches one."""
+        fill()
+        vias = [t.GetPosition() for t in b.GetTracks() if t.GetClass() == 'PCB_VIA' and t.GetNetCode() == gnd.GetNetCode()]
+        vias += [p.GetPosition() for fp in b.GetFootprints() for p in fp.Pads()
+                 if p.GetNetCode() == gnd.GetNetCode() and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
+        added = 0
+        for z in b.Zones():
+            if z.GetIsRuleArea() or z.GetNetCode() != gnd.GetNetCode() or z.GetLayer() not in (pcbnew.F_Cu, pcbnew.B_Cu):
+                continue
+            polys = z.GetFilledPolysList(z.GetLayer())
+            for i in range(polys.OutlineCount()):
+                if any(polys.Contains(v, i) for v in vias):
+                    continue
+                bb = polys.Outline(i).BBox()
+                done = False
+                for step in (0.5, 0.25):
+                    y = bb.GetTop()
+                    while y < bb.GetBottom() and not done:
+                        x = bb.GetLeft()
+                        while x < bb.GetRight() and not done:
+                            pt = pcbnew.VECTOR2I(x, y)
+                            v = pcbnew.PCB_VIA(b)
+                            v.SetPosition(pt); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3)); v.SetNet(gnd)
+                            v.SetViaType(pcbnew.VIATYPE_THROUGH)
+                            # the via pad must sit inside this fragment, and clear every non-GND item on any layer
+                            ring = [pcbnew.VECTOR2I(x + dx, y + dy) for dx in (-mm(0.3), 0, mm(0.3))
+                                    for dy in (-mm(0.3), 0, mm(0.3))]
+                            if all(polys.Contains(q, i) for q in ring) and not hits(pt):
+                                b.Add(v); vias.append(pt); added += 1; done = True
+                            x += mm(step)
+                        y += mm(step)
+                    if done:
+                        break
+                if not done:
+                    added += fanout(polys, i, z.GetLayer(), vias)
+        fill()
+        return added
+
+    def fanout(polys, i, layer, vias):
+        """Fragment too small for a via: give each GND SMD pad in it a short track to a new via."""
+        import math
+        n = 0
+        for fp in b.GetFootprints():
+            for p in fp.Pads():
+                if p.GetNetCode() != gnd.GetNetCode() or p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH \
+                        or not p.IsOnLayer(layer):
+                    continue
+                pb = p.GetBoundingBox(); pb.Inflate(mm(0.05))
+                probe = [pcbnew.VECTOR2I(int(pb.GetLeft() + pb.GetWidth() * fx), int(pb.GetTop() + pb.GetHeight() * fy))
+                         for fx in (0, 0.5, 1) for fy in (0, 0.5, 1)]
+                if not any(polys.Contains(q, i) for q in probe):
+                    continue
+                c = p.GetPosition()
+                # first choice: a straight track to another GND pad of the same part (QFN pin -> exposed pad)
+                mates = sorted([q for q in fp.Pads() if q.GetNumber() != p.GetNumber() and q.GetNetCode() == gnd.GetNetCode()
+                                and q.IsOnLayer(layer)], key=lambda q: (q.GetPosition() - c).EuclideanNorm())
+                linked = False
+                for q in mates[:2]:
+                    qb = q.GetBoundingBox()      # aim at the nearest point of the mate pad, not its centre
+                    e = pcbnew.VECTOR2I(min(max(c.x, qb.GetLeft() + mm(0.2)), qb.GetRight() - mm(0.2)),
+                                        min(max(c.y, qb.GetTop() + mm(0.2)), qb.GetBottom() - mm(0.2)))
+                    steps = [pcbnew.VECTOR2I(int(c.x + (e.x - c.x) * f), int(c.y + (e.y - c.y) * f))
+                             for f in (0.15, 0.3, 0.45, 0.6, 0.75, 0.9)]
+                    if any(hits(s_, mm(0.1 + 0.15), via=False) for s_ in steps):
+                        continue
+                    t = pcbnew.PCB_TRACK(b)
+                    t.SetStart(c); t.SetEnd(e); t.SetWidth(mm(0.2)); t.SetLayer(layer); t.SetNet(gnd)
+                    b.Add(t); n += 1; linked = True
+                    break
+                if linked:
+                    continue
+                for rad in (0.9, 1.2, 1.5, 1.8):
+                    for k in range(16):
+                        a = 2 * math.pi * k / 16
+                        pt = pcbnew.VECTOR2I(int(c.x + mm(rad) * math.cos(a)), int(c.y + mm(rad) * math.sin(a)))
+                        steps = [pcbnew.VECTOR2I(int(c.x + (pt.x - c.x) * f), int(c.y + (pt.y - c.y) * f))
+                                 for f in (0.35, 0.5, 0.65, 0.8)]
+                        if hits(pt) or any(hits(q, mm(0.1 + 0.2), via=False) for q in steps):
+                            continue
+                        t = pcbnew.PCB_TRACK(b)
+                        t.SetStart(c); t.SetEnd(pt); t.SetWidth(mm(0.2)); t.SetLayer(layer); t.SetNet(gnd)
+                        b.Add(t)
+                        v = pcbnew.PCB_VIA(b)
+                        v.SetPosition(pt); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3)); v.SetNet(gnd)
+                        v.SetViaType(pcbnew.VIATYPE_THROUGH)
+                        b.Add(v); vias.append(pt); n += 1
+                        break
+                    else:
+                        continue
+                    break
+        return n
+
+    if not check_only:
+        out.append(f'thin power segments widened: {widen()}')
+        out.append(f'stitching vias added: {stitch()}')
+        out.append(f'island vias added: {islands()}')
+        pcbnew.SaveBoard(pcb, b)
+    out += usb_skew(b)
+    return '\n'.join(out)
+
+
+def usb_skew(b):
+    lens = collections.Counter()
+    for t in b.GetTracks():
+        if t.GetClass() != 'PCB_VIA':
+            lens[str(t.GetNetname()).lstrip('/')] += MM(t.GetLength())
+    out = []
+    for n in sorted(lens):
+        if n.endswith('_DP') and n[:-3] + '_DN' in lens:
+            m = n[:-3] + '_DN'
+            sk = abs(lens[n] - lens[m])
+            out.append(f'   USB {n[:-3]:6s} {lens[n]:5.1f} / {lens[m]:5.1f} mm  skew {sk:4.1f}' + ('  <-- tune' if sk > 1.25 else ''))
+    return (['USB pairs (length DP / DN, skew; HS wants < 1.25 mm):'] + out) if out else []
+
+
+def drc(pcb, parity=True):
+    """kicad-cli DRC -> {'errors': {type: n}, 'warnings': {...}, 'unconnected': n, 'parity': n}."""
+    path = os.path.join(tempfile.gettempdir(), os.path.basename(pcb) + '.drc.json')
+    cmd = ['kicad-cli', 'pcb', 'drc', '--format', 'json', '--severity-all', '-o', path, pcb]
+    if parity:
+        cmd.insert(3, '--schematic-parity')
+    subprocess.run(cmd, capture_output=True)
+    d = json.load(open(path))
+    res = {'errors': collections.Counter(), 'warnings': collections.Counter()}
+    for v in d.get('violations', []):
+        res['errors' if v['severity'] == 'error' else 'warnings'][v['type']] += 1
+    res['unconnected'] = len(d.get('unconnected_items', []))
+    res['parity'] = len(d.get('schematic_parity', []))
+    res['raw'] = d
+    return res
+
+
+def drc_summary(res):
+    return (f"DRC errors {dict(res['errors'])} | warnings {dict(res['warnings'])} | unconnected {res['unconnected']}"
+            f" | parity {res['parity']}")

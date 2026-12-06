@@ -93,13 +93,13 @@ Rules:
 
 The MCU swap and hub split change most of the board, so **regenerate and re-route** rather than edit the routed board. Archive the current `carrier.kicad_pcb` as a placement and routing reference first.
 
-- [ ] Port `gen_carrier.py` to `hwlib` blocks. Swap WROOM-1 → MINI-1 and redo the pin assignment through `checks.py`.
-- [ ] Split into backplane and hub module schematics from the hub contract.
-- [ ] Power: TPS565208 inline, COTS buck bypass pads (D5), tier-A jumpers on +12 V in and +5 V out.
-- [ ] Tier-A jumpers and test pads at the power, hub and ESP boundaries.
-- [ ] Layout: backplane outline and mounting stay compatible with `carrier_mount.json` and the chassis. Hub module on the JLC impedance stackup, copying the USB2514B reference layout. Buck copies the TPS565208 reference layout.
-- [ ] Route, run `post_route.py`, length-match every pair under 1.25 mm, DRC to zero.
-- [ ] Mechanical: re-run the chassis fit (`build_lower.py`, after fixing its `legacy/` import), check the hub stack height (D6), USB-A test fit.
+- [x] Port `gen_carrier.py` to `hwlib` blocks (2026-12-05). MINI-1 pins: GPIO5/6 LEDs, GPIO8/9 + UART0 expansion, GPIO19/20 USB; `checks.py` clean.
+- [x] Split into backplane and hub module (2026-12-05). **Choice:** hub header order reworked to follow the backplane (pin 1 = ESP end, P1–P6 left to right, HOST at the USB-C end); hub A serves HOST → P4–P6 + hub B, hub B serves P1–P3 + ESP.
+- [x] Power: TPS565208 inline, COTS bypass pads, tier-A jumpers in/out (2026-12-05).
+- [x] Tier-A jumpers and test pads at the power, hub and ESP boundaries (2026-12-05).
+- [x] Layout, first pass (2026-12-05): `hwlib/pcbgen.py` places both boards; backplane outline, holes and rear row unchanged (`carrier_mount.json` regenerated, plus the hub module footprint). Hub module 60 × 38 mm, header on B.Cu, mating verified pad by pad. **Still yours in KiCad:** tighten hub decoupling/crystal and the buck loop to the reference layouts (`carrier/REMAINING.md`).
+- [ ] Route, post-route, DRC: **done** (Freerouting headless, 0 errors, 0 unconnected on both boards, 2026-12-05). **Length matching is yours**: 16 of 17 pair segments are over 1.25 mm skew (`carrier/REMAINING.md` item 1).
+- [ ] Mechanical: re-run the chassis fit (`build_lower.py`, after fixing its `legacy/` import), check the hub stack height (D6), USB-A test fit. Blocked on the Battle Console `.venv` (`build123d` missing). Hub stack ≈ 12 mm over the backplane (8.5 mm socket + 1.6 mm board + parts).
 
 ## Phase 3: Unit Sensor Rev A
 

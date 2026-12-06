@@ -26,6 +26,12 @@ class Emitter:
         self.lib = parts.by_key(lib)
         self._n = {}
 
+    def _push(self, d):
+        if any(p['ref'] == d['ref'] for p in self.P):
+            raise ValueError(f"duplicate reference {d['ref']}: give explicit refs before auto-allocated ones")
+        self.P.append(d)
+        return d
+
     def ref(self, prefix):
         """Next free reference for a prefix (R -> R1, R2, ...). Skips refs already placed by hand."""
         used = {p['ref'] for p in self.P}
@@ -46,20 +52,19 @@ class Emitter:
         if r['status'] == 'candidate':
             raise ValueError(f'{ref}: {key} is a candidate (unverified); approve it in parts.csv before use')
         lib, sym = r['symbol'].split(':', 1)
-        self.P.append(dict(ref=ref, lib=lib, sym=sym, value=value or r['value'], fp=r['footprint'], nets=nets,
-                           purpose=purpose, section=section, mpn=r['mpn'], mfr=r['manufacturer'],
-                           lcsc=r['lcsc'], dnp=dnp, key=key, assembly=r.get('assembly', 'smt')))
-        return self.P[-1]
+        return self._push(dict(ref=ref, lib=lib, sym=sym, value=value or r['value'], fp=r['footprint'], nets=nets,
+                               purpose=purpose, section=section, mpn=r['mpn'], mfr=r['manufacturer'],
+                               lcsc=r['lcsc'], dnp=dnp, key=key, assembly=r.get('assembly', 'smt')))
 
     def SJ(self, ref, a, b, purpose, section):
         """Normally-closed solder jumper (tier A): copper only, not a BOM part. Cut the bridge to isolate."""
-        self.P.append(dict(ref=ref or self.ref('JP'), lib='Jumper', sym='SolderJumper_2_Bridged', value='NC',
+        self._push(dict(ref=ref or self.ref('JP'), lib='Jumper', sym='SolderJumper_2_Bridged', value='NC',
                            fp=SJ_FP, nets={'1': a, '2': b}, purpose=f'Tier-A isolation jumper: {purpose}',
                            section=section, mpn='', mfr='-', lcsc='', dnp=False, key=None))
 
     def PAD(self, ref, net, why, section):
         """Through-hole wire pad (2.0 mm, 1.0 mm drill): flying leads, COTS modules. Not a BOM part."""
-        self.P.append(dict(ref=ref or self.ref('TP'), lib='Connector', sym='TestPoint', value=net, fp=WIREPAD_FP,
+        self._push(dict(ref=ref or self.ref('TP'), lib='Connector', sym='TestPoint', value=net, fp=WIREPAD_FP,
                            nets={'1': net}, purpose=f'Wire pad: {why}', section=section, mpn='', mfr='-',
                            lcsc='', dnp=False, key=None))
 
@@ -90,7 +95,7 @@ class Emitter:
 
     def TP(self, ref, net, why, section):
         """Test pad: not a BOM part (no parts.csv entry)."""
-        self.P.append(dict(ref=ref or self.ref('TP'), lib='Connector', sym='TestPoint', value=net, fp=TP_FP, nets={'1': net},
+        self._push(dict(ref=ref or self.ref('TP'), lib='Connector', sym='TestPoint', value=net, fp=TP_FP, nets={'1': net},
                            purpose=f'Test pad: {why}', section=section, mpn='', mfr='-', lcsc='', dnp=False,
                            key=None))
 
@@ -159,12 +164,12 @@ def battery_divider(e, r, sec, bat='+BATT', sense='VBAT_SENSE'):
 
 # ---------------------------------------------------------------- ESP32 cores
 
-def _esp_support(e, r, sec, boot_net, bulk_size, buttons):
-    e.C(r['c_bulk'], '10uF', '+3V3', 'GND', 'ESP32 bulk decoupling (Espressif guide)', sec, size=bulk_size)
-    e.C(r['c_dec'], '100nF', '+3V3', 'GND', 'ESP32 decoupling, place at 3V3 pin (Espressif guide)', sec)
-    e.R(r['r_en'], '10k', '+3V3', 'EN', 'EN pull-up (Espressif guide)', sec)
+def _esp_support(e, r, sec, boot_net, bulk_size, buttons, vcc='+3V3'):
+    e.C(r['c_bulk'], '10uF', vcc, 'GND', 'ESP32 bulk decoupling (Espressif guide)', sec, size=bulk_size)
+    e.C(r['c_dec'], '100nF', vcc, 'GND', 'ESP32 decoupling, place at 3V3 pin (Espressif guide)', sec)
+    e.R(r['r_en'], '10k', vcc, 'EN', 'EN pull-up (Espressif guide)', sec)
     e.C(r['c_en'], '1uF', 'EN', 'GND', 'EN delay: holds reset until 3V3 is stable (Espressif guide)', sec)
-    e.R(r['r_boot'], '10k', '+3V3', boot_net, 'Boot strap pull-up: normal boot', sec)
+    e.R(r['r_boot'], '10k', vcc, boot_net, 'Boot strap pull-up: normal boot', sec)
     if buttons:
         e.part(r['sw_reset'], 'SW_TS-1187A', {'1': 'EN', '2': 'GND'}, 'Reset button', sec, value='RESET')
         e.part(r['sw_boot'], 'SW_TS-1187A', {'1': boot_net, '2': 'GND'},
@@ -200,18 +205,18 @@ def esp32_s3_wroom1_core(e, r, sec, pins, usb=('ESP_DP', 'ESP_DN'), bulk_size='0
 MINI1_GND = ('1', '2', '42', '43') + tuple(str(n) for n in range(46, 66))   # 46-65: centre thermal pads
 
 
-def esp32_s3_mini1_core(e, r, sec, pins, usb=('ESP_DP', 'ESP_DN'), bulk_size='0805', buttons=True):
+def esp32_s3_mini1_core(e, r, sec, pins, usb=('ESP_DP', 'ESP_DN'), bulk_size='0805', buttons=True, vcc='+3V3'):
     """ESP32-S3-MINI-1 + Espressif-guide support: decoupling, EN RC, IO0 boot strap, BOOT/RESET.
     Datasheet v1.7 Table 3-1: GND 1, 2, 42, 43, 46-65; 3V3 = 3; EN = 45; IO0 = 4; native USB on pins
     23 (D-, GPIO19) / 24 (D+, GPIO20). pins: {module pin: net}. Unused GPIO pins are left unconnected.
     Not yet validated on hardware (blocks.csv). r: u, c_bulk, c_dec, r_en, c_en, r_boot, sw_reset, sw_boot."""
     nets = {p: 'GND' for p in MINI1_GND}
-    nets.update({'3': '+3V3', '45': 'EN', '4': 'IO0', '23': usb[1], '24': usb[0]})
+    nets.update({'3': vcc, '45': 'EN', '4': 'IO0', '23': usb[1], '24': usb[0]})
     nets.update(pins)
     for n in range(4, 45):
         nets.setdefault(str(n), None)
     e.part(r['u'], 'U_ESP32-S3-MINI-1', nets, 'MCU: Wi-Fi / ESP-NOW, native USB', sec)
-    _esp_support(e, r, sec, 'IO0', bulk_size, buttons)
+    _esp_support(e, r, sec, 'IO0', bulk_size, buttons, vcc)
 
 
 # ---------------------------------------------------------------- indicators
@@ -345,11 +350,11 @@ def usb_hub_usb2514b(e, sec, tag, up, dn, vbus_det, reset='HUB_RESET_N', reset_r
     rn([f'OCS{i}_{s}' for i in range(1, 5)], '+3V3', 'OCS_N held inactive: PTCs protect the ports instead')
 
 
-def usb_a_port_protected(e, sec, n, dp, dn, supply='+5V'):
+def usb_a_port_protected(e, sec, n, dp, dn, supply='+5V', j_ref=None):
     """Downstream USB-A: PTC 0.75 A hold, 22 uF VBUS bulk behind it, USBLC6 at the connector. XKB U231 USB 3.0
     receptacle (only USB-A with both a KiCad footprint and JLC stock): SuperSpeed pins left open."""
     vb = f'P{n}_VBUS'
-    e.part(None, 'J_USB-A_XKB_U231', {'1': vb, '2': dn, '3': dp, '4': 'GND', '7': 'GND', '10': 'GND',
+    e.part(j_ref, 'J_USB-A_XKB_U231', {'1': vb, '2': dn, '3': dp, '4': 'GND', '7': 'GND', '10': 'GND',
                                       '5': None, '6': None, '8': None, '9': None},
            f'Peripheral port {n}. USB 2.0 only: SuperSpeed pins unconnected', sec, value=f'USB-A {n}')
     e.part(None, 'F_PTC_0.75A_1206', {'1': supply, '2': vb},

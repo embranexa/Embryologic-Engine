@@ -2,7 +2,7 @@
  "name": "hub_module",
  "board_host": "carrier",
  "board_module": "hub_module",
- "doc": "Carrier backplane <-> hub module (2x USB2514B). roadmap.md board 2.",
+ "doc": "Carrier backplane <-> hub module (2x USB2514B). roadmap.md board 2. Order follows the backplane: pin 1 end faces the ESP (left edge), P1-P6 run left to right like the USB-A row, HOST at the end nearest the host USB-C. Hub A (upstream = HOST) serves P4-P6 + hub B; hub B serves P1-P3 + ESP.",
  "host_part": "J_SKT_2x13_2.54",
  "module_part": "J_HDR_2x13_2.54",
  "mating": "Module header on the module's BACK side (pins down) into the host socket on the host's FRONT side. Both use KiCad's own pin numbering; the module footprint is flipped to B.Cu in the PCB, so pin n lands on pin n (checks.py verifies the layers). Never renumber a header to 'fix' mirroring.",
@@ -19,15 +19,15 @@
   },
   {
    "pin": 3,
-   "net": "HOST_DP",
+   "net": "ESP_DP",
    "kind": "usb_hs",
-   "dir": "host->module"
+   "dir": "module->host"
   },
   {
    "pin": 4,
-   "net": "HOST_DN",
+   "net": "ESP_DN",
    "kind": "usb_hs",
-   "dir": "host->module"
+   "dir": "module->host"
   },
   {
    "pin": 5,
@@ -123,15 +123,15 @@
   },
   {
    "pin": 21,
-   "net": "ESP_DP",
+   "net": "HOST_DP",
    "kind": "usb_hs",
-   "dir": "module->host"
+   "dir": "host->module"
   },
   {
    "pin": 22,
-   "net": "ESP_DN",
+   "net": "HOST_DN",
    "kind": "usb_hs",
-   "dir": "module->host"
+   "dir": "host->module"
   },
   {
    "pin": 23,
