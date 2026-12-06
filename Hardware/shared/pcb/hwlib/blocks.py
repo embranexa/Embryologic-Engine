@@ -156,6 +156,23 @@ def esp32_s3_wroom1_core(e, r, sec, pins, usb=('ESP_DP', 'ESP_DN'), bulk_size='0
     _esp_support(e, r, sec, 'IO0', bulk_size, buttons)
 
 
+MINI1_GND = ('1', '2', '42', '43') + tuple(str(n) for n in range(46, 66))   # 46-65: centre thermal pads
+
+
+def esp32_s3_mini1_core(e, r, sec, pins, usb=('ESP_DP', 'ESP_DN'), bulk_size='0805', buttons=True):
+    """ESP32-S3-MINI-1 + Espressif-guide support: decoupling, EN RC, IO0 boot strap, BOOT/RESET.
+    Datasheet v1.7 Table 3-1: GND 1, 2, 42, 43, 46-65; 3V3 = 3; EN = 45; IO0 = 4; native USB on pins
+    23 (D-, GPIO19) / 24 (D+, GPIO20). pins: {module pin: net}. Unused GPIO pins are left unconnected.
+    Not yet validated on hardware (blocks.csv). r: u, c_bulk, c_dec, r_en, c_en, r_boot, sw_reset, sw_boot."""
+    nets = {p: 'GND' for p in MINI1_GND}
+    nets.update({'3': '+3V3', '45': 'EN', '4': 'IO0', '23': usb[1], '24': usb[0]})
+    nets.update(pins)
+    for n in range(4, 45):
+        nets.setdefault(str(n), None)
+    e.part(r['u'], 'U_ESP32-S3-MINI-1', nets, 'MCU: Wi-Fi / ESP-NOW, native USB', sec)
+    _esp_support(e, r, sec, 'IO0', bulk_size, buttons)
+
+
 # ---------------------------------------------------------------- indicators
 
 def status_led(e, r_ref, d_ref, color, src, sink, mid, r_val, purpose, sec):

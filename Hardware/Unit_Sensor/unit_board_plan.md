@@ -1,10 +1,10 @@
 # Unit Sensor — Board Plan (v1 draft)
 
-2026-12-04. Status: architecture agreed, no schematic yet.
+2026-12-04, revised 2026-12-05 (switched pull-down front end, no insole adapter, Rev A partition, ss_v2 dropped). Status: architecture agreed, no schematic yet. Build order and tasks: `Hardware/shared/docs/roadmap.md`.
 
 ## 1. Goal
 
-The VR suit has **4 unit sensors**: left hand, right hand, left foot, right foot. Each unit is **1 PCB + 1 LiPo**. All four use the **same PCB design** and run the **same firmware binary**. Differences between units live in the transducers and their adapter cables, never in the main board.
+The VR suit has **4 unit sensors**: left hand, right hand, left foot, right foot. Each unit is **1 PCB + 1 LiPo**. All four use the **same PCB design** and run the **same firmware binary**. Differences between units live in the transducers (and the glove breakout) and in each unit's stored firmware profile, never in the main board or its fitted parts.
 
 Mocap targets per unit:
 
@@ -14,7 +14,7 @@ Mocap targets per unit:
 | Inertial transients (strikes, stomps) | Same IMU | Dorsal pod | Same cable |
 | World space (X, Y, Z) | Stereo IR cameras + marker (see §5) | Dorsal pod / wearable | None (passive) or LED drive line (active) |
 | Muscle flex | Force myography: 1 FSR under a strap on bicep / quad | Upper arm / thigh | 1 analog channel, detachable JST |
-| Distal array (step / finger flexion) | Feet: COTS smart insole (16 zones). Hands: 5 flexion + 5 fingertip-pressure | Sole / glove | 16-ch mux via per-transducer adapter |
+| Distal array (step / finger flexion) | Feet: COTS smart insole (16 zones). Hands: 5 flexion + 5 fingertip-pressure | Sole / glove | 16-ch mux with firmware-switched pull-down; insole plugs in directly, glove via a breakout |
 
 The main PCB is worn on the **wrist / ankle**.
 
@@ -23,24 +23,39 @@ The main PCB is worn on the **wrist / ankle**.
 ## 2. System architecture
 
 ```
-                    ┌──────────────── main PCB (wrist / ankle) ────────────────┐
-  LiPo ── JST-PH-2 ─┤ charger · power path · LDO · ESP32-S3-MINI-1 · ID ADC     │
-                    │                                                           │
-  dorsal pod ─ GH-6 ┤ I2C + INT (+ reserved LED line)                           │
-  (IMU [+ IR LED])  │                                                           │
-                    │                                                           │
-  FMG FSR ──── GH-2 ┤ on-board pull-down → ADC                                  │
-                    │                                                           │
-  distal adapter ───┤ 16 analog lines + 3V3_SNS + GND + ID → mux → buffer → ADC │
-  (insole / glove)  └───────────────────────────────────────────────────────────┘
+                    ┌──────────────── main PCB (wrist / ankle) ─────────────────┐
+  LiPo ── JST-PH-2 ─┤ charger · power path · LDO · ESP32-S3-MINI-1               │
+                    │                                                            │
+  dorsal pod ─ GH-6 ┤ I2C + INT (+ reserved LED line)                            │
+  (IMU [+ IR LED])  │                                                            │
+                    │                                                            │
+  FMG FSR ──── GH-2 ┤ on-board pull-down → ADC                                   │
+                    │                                                            │
+  insole ── 20p FPC ┤ 16 analog + 3V3_SNS + GND (+ ID, reserved)                 │
+  (glove: breakout) │   → mux → switched pull-down (3 GPIOs) → buffer → ADC      │
+                    └────────────────────────────────────────────────────────────┘
 ```
 
 Four physical blocks:
 
-1. **Main PCB.** Identical on all 4 units.
+1. **Main PCB.** Identical on all 4 units, with identical parts fitted.
 2. **Dorsal pod.** Small board or COTS breakout with the IMU (plus the IR LED if active markers are chosen). Identical on all 4 units.
 3. **FMG sensor.** FSR on a strap with a GH-2 pigtail. Identical on all 4 units.
-4. **Distal adapter.** One design per transducer type (insole, glove). It carries the per-channel pull-downs and the ID resistor, and converts the transducer's own connector into the common distal connector.
+4. **Distal transducer.** The insole's FPC tail plugs **straight into the distal connector**: there's no adapter board. Transducers without that connector (the glove) use a **breakout**: a small board that collects their wires onto the same connector pinout. It carries no resistors, because sensitivity is set by firmware (§3.2).
+
+### 2.1 Rev A partition (validation build)
+
+Rev A is a bench board, not worn, split so that a failed block costs only a small reprint (`design_principles.md` ★4):
+
+| Board | Kind | Mount | Contents | In Rev B (wearable) |
+|---|---|---|---|---|
+| Unit host | Host | — | ESP32-S3-MINI-1, USB-C + ESD, power switch, PH-2 / GH-6 / GH-2 connectors, FMG pull-down, battery divider, IR driver (DNP), LEDs, test pads | Becomes the wearable board |
+| Power module | Daughterboard | 2.54 mm header + socket | MCP73831 charger, power path, LDO. Pins: VBUS, +BATT, VSYS, +3V3, GND, EN | Merged into the host |
+| Front-end module | Daughterboard | 2.54 mm header + socket | Distal connector, CD74HC4067, switched pull-down, unity buffer, `3V3_SNS` load switch. Pins: S0–S3, SNS_EN, PD_A–PD_C, DISTAL_ADC, ID_ADC, +3V3, GND | Merged into the host, same connector and pinout |
+| Dorsal pod | Cable peripheral | GH-6 cable | IMU | Unchanged |
+| Loopback adapter | Bench test fixture | Distal connector | Known resistors on every channel (§3.5) | Unchanged |
+
+Daughterboards are separate because they are **unproven**; cable peripherals are separate because of **where they sit on the body**. Rev B keeps NC solder jumpers at the old daughterboard boundaries.
 
 ## 3. Distal array front end
 
@@ -53,23 +68,54 @@ One front end has to accept, in any mix across the 16 channels:
 
 ss_v2's front end (mux COM drives 3V3 into one zone, shared SENSE return, single 200 k pull-down) only handles 2-wire sensors, and only one type per board. It can't be reused as-is.
 
-### 3.2 Chosen topology: every channel delivers a voltage; mux reads
+### 3.2 Chosen topology: shared switched pull-down after the mux
 
-- **Mux** (CD74HC4067 or equivalent, 16:1): its COM pin feeds the ADC through a **unity-gain buffer** (rail-to-rail op-amp, e.g. MCP6001). The buffer keeps 100–200 k source impedances from corrupting the ESP ADC sample.
-- **2-wire sensor:** `3V3_SNS ── sensor ──┬── mux input` with a pull-down `R ── GND` at the junction. **R sits on the distal adapter**, so each transducer type gets its own value (fingertip grams vs foot kilograms vs bend-sensor range) and the main board stays identical.
-- **3-wire pot:** ends to `3V3_SNS` / `GND`, wiper straight to a mux input, no pull-down.
-- **Insole:** its shared return pin ties to `3V3_SNS`; each zone pin gets its own pull-down on the adapter. This replaces the ss_v2 scheme.
-- **`3V3_SNS`** is a load-switched rail (GPIO-enabled), turned on only during a scan. Pots and dividers would otherwise draw current continuously.
+```
+3V3_SNS ── sensor ── mux in 0  ┐
+3V3_SNS ── sensor ── mux in 1  ├─ CD74HC4067 ─ COM ─┬──► unity buffer ──► ADC1
+   ...                         ┘                    ├── R_A ── GPIO PD_A
+pot: 3V3_SNS ─[ ]─ GND,                             ├── R_B ── GPIO PD_B
+     wiper ── mux in n                              └── R_C ── GPIO PD_C
+```
+
+- **Mux** (CD74HC4067 or equivalent, 16:1): only the selected input connects to COM, so **one pull-down network serves all 16 channels.** COM feeds the ADC through a **unity-gain buffer** (rail-to-rail op-amp, MCP6001-class) so high source impedances don't corrupt the ESP ADC sample.
+- **Switched pull-down:** three resistors from COM, each to its own ESP GPIO. A GPIO **driven low** switches its resistor in; a GPIO in **high-impedance input** mode switches it out. All three out = **off**. That gives **7 pull-down values plus off**, chosen by firmware **per channel, on every mux step**. No FETs are needed. PD_A–PD_C must not be strapping pins, and need no ADC.
+- **Starting values:** R_A ≈ 10 k, R_B ≈ 47 k, R_C ≈ 220 k (roughly logarithmic, so the 7 parallel combinations span about 6 k to 220 k). Final values come from the insole, fingertip-FSR and bend-sensor ranges at schematic time. Use hand-swappable 0805 footprints.
+- **2-wire sensor** (FSR, bend sensor): `3V3_SNS ── sensor ── mux input`. With the channel selected, the sensor and the active pull-down form the divider. Firmware picks the pull-down that suits that sensor's range (kilograms under a foot vs grams at a fingertip).
+- **3-wire pot** (draw-wire flexion): ends to `3V3_SNS` / `GND`, wiper to a mux input. Firmware sets the pull-down to **off**, so the wiper isn't loaded.
+- **Insole:** its shared common pins tie to `3V3_SNS`. Each zone goes straight to a mux input. This is a single common line, not a row/column matrix, so there's no ghosting between zones. Unselected zones float and are isolated by the mux.
+- **`3V3_SNS`** is a load-switched rail (GPIO-enabled), turned on only during a scan.
+- **Errors:** mux on-resistance (~70–200 Ω at 3.3 V) adds a systematic error of up to ~2 % at the 10 k setting, which calibration absorbs. Mux leakage (nA) is negligible at these impedances.
+- **Settling:** after each channel or pull-down change, wait a few RC time constants (mux + buffer input capacitance against the source impedance: µs to tens of µs) before sampling. Tune the delay at bring-up.
 
 Hand budget: 5 flexion + 5 fingertip = 10 channels, leaving 6 spare. Foot: 16 of 16.
 
+Why not per-channel pull-downs (the earlier plan): 16 resistors per transducer type, an adapter board to hold them, and a soldering iron to retune. The shared switched pull-down removes all three, at the cost of choosing from 7 values rather than any value.
+
 ### 3.3 Distal connector (main board side)
 
-Pins: 16 analog, `3V3_SNS`, `GND` (×2), `ID`. Exact connector TBD. A 20-pin 1 mm FPC like ss_v2 keeps the insole cable direct; a latching wire-to-board connector is more robust for the glove. The adapter absorbs the difference either way.
+**20-pin 1.0 mm FPC, bottom contact, LCSC-stocked**, matching the insole's tail so the insole plugs in directly. The insole fixes the pinout:
+
+| FPC pins | Signal |
+|---|---|
+| 7, 15 (insole common) | `3V3_SNS` |
+| 10 (insole NC) | GND |
+| 20 (insole NC) | ID (reserved, §3.4) |
+| Remaining 16 | Zone / channel inputs. The zone → mux-channel mapping is a firmware table (as `CH_TO_ZONE` was on ss_v2), so route for clean copper and remap in software |
+
+Confirm the insole's contact side and pin 1 against the real cable with a 1:1 paper print. Transducers without this tail (the glove) use a breakout with the same pinout.
 
 ### 3.4 Unit identification
 
-Each distal adapter carries an **ID resistor** (to GND, with a fixed pull-up on the main board) that is read on an ADC pin. It encodes transducer type and side, e.g. insole-L, insole-R, glove-L, glove-R. On boot the firmware reads it and selects the channel map (e.g. `CH_TO_ZONE`), IMU axis remap, network ID and calibration set. No unit-specific firmware or flashing needed.
+Each unit stores its **profile** in flash (NVS): transducer type and side (insole-L/R, glove-L/R), channel map, per-channel pull-down setting, IMU axis remap, network ID and calibration. It's written once over USB at setup.
+
+At boot, firmware sanity-checks the profile against what it reads: pots sit mid-rail, idle FSRs read near zero, empty channels float. A mismatch is reported (USB serial, and the diagnostics endpoint later) rather than silently accepted.
+
+The **ID pin** on the distal connector stays routed to an ADC1 pin with a **DNP pull-up**. If a breakout ever carries an ID resistor, fitting the pull-up enables automatic identification with no board change.
+
+### 3.5 Loopback adapter (bench fixture)
+
+A board with the distal connector carrying known resistors from `3V3_SNS` to each channel, spread so that every pull-down setting gets exercised, plus one fixed divider to GND that stands in for a pot (tests the **off** setting). The bring-up self-test steps through all 16 channels × relevant pull-down settings and compares each reading against its expected value.
 
 ## 4. MCU: ESP32-S3-MINI-1
 
@@ -81,14 +127,15 @@ Each distal adapter carries an **ID resistor** (to GND, with a fixed pull-up on 
 | Distal ADC (buffered mux COM) | 1 | yes |
 | FMG ADC | 1 | yes |
 | Battery voltage divider | 1 | yes |
-| Distal ID resistor | 1 | yes |
+| Distal ID (reserved, DNP pull-up) | 1 | yes |
+| Pull-down select PD_A–PD_C | 3 | |
 | IMU I2C SDA / SCL | 2 | |
 | IMU interrupt | 1 | |
 | `3V3_SNS` load-switch enable | 1 | |
 | Status LEDs (TX, spare) | 2 | |
 | Native USB D+ / D− | 2 | |
 | *Reserved: IR LED gate (active marker option)* | *1* | |
-| **Total** | **~17** | **4** |
+| **Total** | **~20** | **4** |
 
 All analog inputs must be on **ADC1**: ADC2 can't be used while Wi-Fi / ESP-NOW is running.
 
@@ -164,7 +211,7 @@ All off-board cables use **JST-GH (1.25 mm, latching)**. JST-SH has too little r
 | Dorsal pod | GH-6 | 3V3, GND, SDA, SCL, IMU_INT, LED_K (reserved) |
 | FMG | GH-2 | FSR_A (to `3V3_SNS`), FSR_B (to on-board pull-down + ADC) |
 | Battery | JST-PH-2 | +BATT, GND (Adafruit/SparkFun polarity, as on ss_v2) |
-| Distal | TBD (§3.3) | 16 analog, 3V3_SNS, GND×2, ID |
+| Distal | 20-pin 1.0 mm FPC (§3.3) | 16 analog, 3V3_SNS ×2, GND, ID (reserved) |
 
 The FMG port uses GH (1.25 mm) and the battery uses PH (2.0 mm), so the two can't be cross-mated.
 
@@ -179,31 +226,27 @@ USB-C (native USB for flashing and 5 V charging), MCP73831 charger, ideal-diode 
 
 ## 8. Firmware outline
 
-- One binary. On boot: read ID resistor → select profile (channel map, IMU axis remap, network ID, calibration).
-- Scan loop: enable `3V3_SNS` → step mux 0–15 (only populated channels) → read buffered ADC → disable rail. Read FMG on the same rail window.
+- One binary. On boot: load the profile from NVS (channel map, per-channel pull-down, IMU axis remap, network ID, calibration) and sanity-check it against live readings (§3.4).
+- Scan loop: enable `3V3_SNS` → for each populated channel: set mux address and that channel's pull-down (PD_A–PD_C), wait the settling delay, read buffered ADC → disable rail. Read FMG on the same rail window.
 - IMU: FIFO at 250–500 Hz, driven by interrupt.
 - Transport: ESP-NOW to host, timestamped packets, target < 5 ms end to end.
 - Host fusion: IMU (high rate) + stereo IR position (absolute) in a complementary / Kalman filter. The IMU bridges marker occlusions and the optics correct IMU drift (§5.2).
-- Active-marker option: lock the LED strobe phase to a host ESP-NOW frame beacon, with a per-unit time slot taken from the ID profile (§5.3).
+- Active-marker option: lock the LED strobe phase to a host ESP-NOW frame beacon, with a per-unit time slot taken from the profile (§5.3).
 
 ## 9. Relationship to ss_v2
 
-ss_v2 (`Hardware/Step_Sensor/KiCAD/ss/ss_v2`, ESP32-C3, sent to PCBWay 2026-12-02) was designed for a narrower scope: distal array only. It stays in use as the **front-end prototype**: check FSR scan rate, crosstalk, insole zone mapping and pull-down sizing on it. Its power section and USB block carry over directly. Its MCU, sensor front end and connector set do not.
+ss_v2 (`Hardware/Step_Sensor/KiCAD/ss/ss_v2`, ESP32-C3) **will never be printed** (decided 2026-12-05). It remains a design reference: its power section and USB block carry over as hwlib blocks, its insole zone order sets the distal pinout (§3.3), and its generator is the template for `gen_unit.py`. Nothing on this board counts as validated by ss_v2. Rev A is the first real test of every block.
 
 ## 10. Open decisions
 
 1. Finger flexion transducer: **bend sensor vs draw-wire.** The board supports both, so this can be decided later.
 2. Marker: passive patch first; switch to active (strobed diffused sphere) depending on identity-tracking and stage-light results (§5.4). Decide marker placement on the wearable from occlusion testing.
-3. Distal connector part (§3.3).
+3. Exact distal FPC part: 20-pin 1.0 mm bottom contact is fixed by the insole (§3.3). Pick the LCSC-stocked part.
 4. Battery capacity for hand units.
-5. Dorsal pod: custom board vs COTS breakout for v1.
+5. ~~Dorsal pod: custom board vs COTS breakout~~ Decided 2026-12-05: **custom** pod in Rev A; Adafruit LSM6DSO32 breakout as fallback.
+7. Pull-down values R_A–R_C (§3.2), from the transducer ranges.
 6. IMU part: LSM6DSO32 is the reference choice (±32 g covers strikes/stomps); confirm against the host fusion stack.
 
 ## 11. Next steps
 
-1. Bring up ss_v2 and validate the insole front end (scan rate, pull-down value).
-2. Bench-test the §3.2 front end on a breadboard: buffered mux, an FSR, a bend sensor and a pot on adjacent channels.
-3. Order an LSM6DSO32 breakout plus a GH cable and test I2C over ~20 cm through repeated flexing.
-4. Write the unit-board schematic (ESP32-S3-MINI-1), reusing the ss_v2 power section and the `gen_ss_v2.py` generator approach.
-5. Design the insole adapter (first distal adapter) and its ID resistor table.
-6. Occlusion test: wear a marker and record typical occlusion durations during real moves. That decides whether one marker per unit is enough (§5.2).
+Tracked in `Hardware/shared/docs/roadmap.md` (Phase 3 for this board). One step outside it: the occlusion test. Wear a marker and record typical occlusion durations during real moves. That decides whether one marker per unit is enough (§5.2).

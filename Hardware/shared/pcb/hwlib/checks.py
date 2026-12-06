@@ -56,7 +56,23 @@ MODULES = {
         usb_dn=19, usb_dp=20,
         warn={39: 'JTAG MTCK by default', 40: 'JTAG MTDO by default', 41: 'JTAG MTDI by default',
               42: 'JTAG MTMS by default'}),
-    # ESP32-S3-MINI-1: NOT YET ENTERED. Add its pin table from the datasheet before the unit board schematic.
+    # ESP32-S3-MINI-1 (datasheet v1.7, Table 3-1). Checked against KiCad RF_Module:ESP32-S3-MINI-1: all 65
+    # pins match (pins 23/24 are named USB_D-/USB_D+ there). GND = 1, 2, 42, 43, 46-65; 3V3 = 3; EN = 45.
+    'ESP32-S3-MINI-1': dict(
+        pins=_gpio_map([(4, 0), (5, 1), (6, 2), (7, 3), (8, 4), (9, 5), (10, 6), (11, 7), (12, 8), (13, 9),
+                        (14, 10), (15, 11), (16, 12), (17, 13), (18, 14), (19, 15), (20, 16), (21, 17),
+                        (22, 18), (23, 19), (24, 20), (25, 21), (26, 26), (27, 47), (28, 33), (29, 34),
+                        (30, 48), (31, 35), (32, 36), (33, 37), (34, 38), (35, 39), (36, 40), (37, 41),
+                        (38, 42), (39, 43), (40, 44), (41, 45), (44, 46)]),
+        adc1=set(range(1, 11)), adc2=set(range(11, 21)),
+        strap={0: 'BOOT: low = download mode', 3: 'JTAG signal source select',
+               45: 'VDD_SPI voltage select: must match the flash', 46: 'boot mode / ROM log: keep low or floating'},
+        # -N4R2 (quad PSRAM) uses GPIO26 as PSRAM CS (Table 3-1 note b). Set variant_quad_psram in boards.json.
+        internal_quad_psram={26: 'PSRAM CS on -N4R2'},
+        internal={},
+        usb_dn=19, usb_dp=20,
+        warn={39: 'JTAG MTCK by default', 40: 'JTAG MTDO by default', 41: 'JTAG MTDI by default',
+              42: 'JTAG MTMS by default'}),
 }
 
 PASSIVE_OK_ON_STRAP = ('R', 'SW', 'C', 'TP')     # pull resistors, BOOT button, RC delay, test pad
@@ -84,6 +100,8 @@ def check_board(name, cfg):
         internal = dict(mod['internal'])
         if cfg.get('variant_octal_psram'):
             internal.update(mod.get('internal_octal', {}))
+        if cfg.get('variant_quad_psram'):
+            internal.update(mod.get('internal_quad_psram', {}))
         seen_analog = set()
         for pin, g in sorted(mod['pins'].items(), key=lambda kv: kv[1]):
             net = netmap.get(f'{ref}.{pin}')

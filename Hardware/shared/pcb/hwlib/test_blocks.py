@@ -68,6 +68,44 @@ def carrier():
                    'Battle_Console/KiCAD/carrier/carrier.kicad_sch.expected.json')
 
 
+def mini1():
+    """No board uses the MINI-1 core yet, so check it against the KiCad symbol and the checks.py pin rules."""
+    import re
+    from checks import MODULES
+    e = B.Emitter()
+    B.esp32_s3_mini1_core(e, dict(u='U1', c_bulk='C1', c_dec='C2', r_en='R1', c_en='C3', r_boot='R2',
+                                  sw_reset='SW1', sw_boot='SW2'), 'mcu', pins={'5': 'DISTAL_ADC'})
+    u = e.P[0]
+    sym = open('/usr/share/kicad/symbols/RF_Module.kicad_sym').read()
+    i = sym.index('(symbol "ESP32-S3-MINI-1"')
+    blk = sym[i:sym.find('\n\t(symbol "', i + 10)]
+    names = dict((num, n) for n, num in re.findall(r'\(pin \w+ \w+.*?\(name "([^"]*)".*?\(number "([^"]*)"', blk, re.S))
+    mod = MODULES['ESP32-S3-MINI-1']
+    bad = []
+    if set(u['nets']) != set(names):
+        bad.append(f'pin set differs from symbol: {sorted(set(u["nets"]) ^ set(names), key=int)}')
+    for pin, net in u['nets'].items():
+        nm = names.get(pin, '')
+        if nm == 'GND' and net != 'GND':
+            bad.append(f'pin {pin} is GND on the symbol, block has {net!r}')
+        if net == 'GND' and nm != 'GND':
+            bad.append(f'pin {pin} tied to GND but symbol calls it {nm}')
+        if pin in mod['pins']:
+            g = mod['pins'][pin]
+            want = {19: 'USB_D-', 20: 'USB_D+', 43: 'TXD0', 44: 'RXD0'}.get(g, f'IO{g}')
+            if nm != want:
+                bad.append(f'pin {pin}: checks.py says GPIO{g}, symbol says {nm}')
+    for pin, nm in names.items():
+        if nm.startswith('IO') and pin not in mod['pins']:
+            bad.append(f'symbol pin {pin} ({nm}) missing from checks.py table')
+    if u['nets']['23'] != 'ESP_DN' or u['nets']['24'] != 'ESP_DP' or u['nets']['3'] != '+3V3' or u['nets']['45'] != 'EN':
+        bad.append('power / EN / USB pin assignment wrong')
+    print(f'ESP32-S3-MINI-1 core vs KiCad symbol + checks.py: {len(e.P)} parts, ' + ('MATCH' if not bad else f'{len(bad)} MISMATCH'))
+    for b in bad:
+        print('   ', b)
+    return not bad
+
+
 if __name__ == '__main__':
-    ok = [ss_v2(), carrier()]
+    ok = [ss_v2(), carrier(), mini1()]
     sys.exit(0 if all(ok) else 1)

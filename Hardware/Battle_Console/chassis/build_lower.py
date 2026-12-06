@@ -59,7 +59,7 @@ class P:
     L_STAGGER: float = 8.0               # base pocket and wall pocket offset along the brace
     FRONT_X: tuple = (-75.0, 75.0)       # front_clip centres (quarter points of the keyboard)
     # keyboard + bays (placeholders until the keyboard is chosen)
-    KB: tuple = (300.0, 120.0, 18.0)     # keyboard w, d, top-of-keycaps h
+    KB: tuple = (285.0, 120.0, 20.0)     # keyboard w, d, top-of-keycaps h (measured 2026-12-05, measurements.md)
     KB_FRAME_H: float = 8.0              # height of the keyboard case edge the clip grips
     CLIP_LIP: float = 4.0                # clip reach over the keyboard frame
     CLIP_LIP_T: float = 2.0

@@ -7,6 +7,8 @@ parts.csv columns:
   value         schematic Value field (what the generator writes)
   footprint     KiCad footprint (lib:name)
   mpn, manufacturer, lcsc
+  jlc_class     basic | preferred | extended (JLC assembly library; basic and preferred carry no feeder fee)
+  stock_jlc     JLC stock and the date it was read, e.g. "24277749 @2026-10-15" (from the jlcparts database)
   status        approved | candidate (proposed, unverified) | replace (works but too expensive /
                 long lead) | verify (values or part unconfirmed)
   price_ref_usd last known unit price + source, e.g. "3.612 PCBWay q2 2026-12"

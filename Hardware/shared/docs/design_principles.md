@@ -91,8 +91,8 @@ Swapping in a COTS module only works for some blocks. The general fix is **repri
 ### 4.1 Mechanism
 
 - **Each risky block is its own sub-board** with its own KiCad project, or its own region of a KiKit panel. A failed block becomes a small reprint, with the other blocks' parts and assembly untouched.
-- **Fab all blocks together as one panel** (KiKit, mouse bites or V-score), so the first order has one PCB and one assembly setup. Check the panel fee: fabs charge extra for several distinct designs on one panel, usually still less than separate orders.
-- **Every block boundary has severing points:** normally-closed solder jumpers in series with each power rail and key signal entering the block. Cut a jumper to isolate the block, measure its current, or feed it from the bench supply.
+- **Order all blocks together in one cart and one shipment.** Panelize (KiKit) only boards that share a stackup, e.g. the 4-layer carrier and hub module; 2-layer boards go in as separate designs. JLC charges $8.18 per extra design in one PCBA panel (`roadmap.md`, JLC capabilities).
+- **Every block boundary has severing points (tier A in `roadmap.md`):** normally-closed solder jumpers in series with each power rail and key signal entering the block. Cut a jumper to isolate the block, measure its current, or feed it from the bench supply.
 - **Every boundary has a standard pin-out.** A reprinted block, a COTS stand-in (where one exists), or flying leads all land on the same pads.
 
 ### 4.2 Interconnect options
@@ -113,30 +113,32 @@ A reprint still pays one PCB minimum (~$5) and one assembly setup. What partitio
 
 ### 4.4 Proposed partitions
 
-**Battle Console carrier** (profile allows headers):
+Decided 2026-12-05; `roadmap.md` (Modularity tiers, Boards in this order) is the authoritative list.
+
+**Battle Console carrier** (headers, D6):
 
 | Block | Contents | Risk | Replacement path |
 |---|---|---|---|
-| Backplane + MCU | USB-A ×6 (PTC + ESD each), barrel jacks, host USB-C, ESP32-S3 module | Low | Holds the other blocks |
-| Power | 12 V input protection, TPS565208 buck, 3V3 LDO | **High** (values unverified, layout-sensitive) | COTS 12→5 V buck module fits the same pads, **or** reprint the block |
-| USB hub | 2× USB2514B + crystals + straps | **High** (values unverified, HS routing) | COTS hub board possible but clumsy; **reprint the block** |
+| Backplane + MCU | USB-A ×6 (PTC + ESD each), barrel jacks, host USB-C, ESP32-S3-MINI-1 | Low | Holds the other blocks |
+| Power (inline) | 12 V input protection, TPS565208 buck, AMS1117 3V3 LDO | **High** (layout-sensitive; values datasheet-checked 2026-12-05) | Tier B: wire pads for any COTS 12→5 V module (D5), behind tier-A jumpers |
+| USB hub (daughterboard) | 2× USB2514B + crystals + straps, 4-layer, on 2.54 mm headers | **High** (HS routing, first build) | Tier C: reprint the hub module only |
 
-Interface sketch: power block = VIN12, GND (×several), +5V, +3V3. Hub block = host D±, 7 downstream D± pairs, VBUS-detect, +3V3, GND, about 22 pins.
+Hub module interface: host D±, 7 downstream D± pairs, VBUS-detect, RESET_N, +3V3, GND ×n, about 22–26 pins.
 
-**Unit Sensor:** profile rules out headers on the wearable. Use **two stages:**
-- **Rev A, validation board:** larger, not worn, built from separable blocks (power/charger, MCU core, distal front end) with headers and severing jumpers. Pins match the wearable design. It's where every block gets validated.
+**Unit Sensor:** headers are fine on the bench but not on the wearable, so **two stages:**
+- **Rev A, validation build:** a unit host board plus header-mounted daughterboards for the unproven blocks (power module: charger, power path, LDO; front-end module: distal FPC, mux, switched pull-down, buffer). Pins match the wearable design.
 - **Rev B, wearable:** compact and monolithic, built only from blocks marked `validated` in `blocks.csv`. It keeps NC solder jumpers at the old block boundaries for diagnosis.
-- Off-board pieces (distal adapter, dorsal pod, FMG) are already separate sub-boards and get reprinted independently.
+- Off-board pieces (custom dorsal pod, FMG sensor) and the loopback test adapter are separate boards and get reprinted independently. There is no distal adapter: the insole plugs straight into the front-end module.
 
 **Principle: modular while unproven, monolithic once validated.**
 
 ## 5. Ordering strategy
 
-1. **Quantity.** At 2 units, assembly ($14.50/unit) is almost all setup. The standardized unit sensor gives **one design at quantity 6–8** (4 units + spares). Quote at 2, 5 and 10 to see how the price falls.
+1. **Quantity.** At 2 units, assembly is almost all setup (PCBWay quoted $14.50/unit for ss_v2). The standardized unit sensor gives **one design at quantity 6–8** (4 units + spares). Quote at 2, 5 and 10 to see how the price falls.
 2. **Batch orders into one shipment.** Unit boards, adapters, dorsal pods and carrier blocks go into one order so shipping and duties are paid once.
 3. **Partial turnkey is the default.** The fab places hard parts (modules, SSOP/QFN, USB-C, small SOT packages). We hand-solder connectors, switches, LEDs and buttons. That removes expensive or long-lead parts and JLC extended-part fees. Full self-assembly (stencil + hot plate for everything) is possible but **not the default**: too much effort and risk for now.
 4. **Stock first.** Prefer parts the fab stocks (LCSC for JLC; check PCBWay stock) over parts that need global sourcing. **The slowest part to source sets the lead time**, not the part count. J1 (7–10 workdays) set ss_v2's schedule.
-5. **Quote both fabs.** PCBWay's price penalizes low quantity; JLC charges about $3 per unique "extended" part (anything outside its basic parts list). ss_v2 has about 10 extended parts, so partial turnkey and fewer unique parts matter more at JLC.
+5. **Fab is JLCPCB** (decided 2026-12-05). JLC charges a per-unique-part fee for "extended" parts on Economic PCBA (~$1.50–3; basic and preferred-extended parts are free), so partial turnkey and fewer unique parts keep the cost down. LCSC numbers are mandatory on every part.
 6. **Standard specs:** 2-layer (4-layer for carrier), 1.6 mm, 1 oz, green, HASL/ENIG as default.
 
 ## 6. Copy proven reference circuits
@@ -153,7 +155,7 @@ Where no validated block of our own exists, copy a proven one: an Espressif DevK
 |---|---|---|
 | Generator assertions (`hwlib/checks.py`) | High | Pin rules (★2), MPN present (★1), every net has ≥2 pins |
 | Devkit pin-map test | High | ★2 |
-| Datasheet pin-by-pin audit | High | Every VERIFY tag cleared. Carrier USB2514B/TPS565208 values were written from memory and are still open (`Hardware/Battle_Console/KiCAD/carrier/REMAINING.md`) |
+| Datasheet pin-by-pin audit | High | Every VERIFY tag cleared. Carrier USB2514B/TPS565208 checked 2026-12-05; value changes listed in `Hardware/Battle_Console/KiCAD/carrier/REMAINING.md` item 3 |
 | Breadboard / COTS breakouts | High | Distal front end: buffered mux, FSR + bend sensor + pot on adjacent channels |
 | 1:1 paper footprint print | High | Fine-pitch connectors, pin 1, contact side |
 | ERC / DRC to zero | Medium | Necessary, not sufficient: they prove internal consistency, not correctness |
@@ -182,13 +184,6 @@ Two related jobs that share firmware:
 
 Shared firmware: one `health` component that probes each subsystem and produces a status record. The self-test prints it; the field mode sends it over ESP-NOW. Location: `Hardware/shared/firmware/components/` (to write).
 
-## 10. Action list (priority order)
+## 10. Action list
 
-1. ★1: Add MPN and LCSC to every `parts.csv` entry, and replace the expensive lines above.
-2. ★2: Run `hwlib/checks.py` on every board (done for ss_v2 and carrier). Run the devkit pin-map test before ordering.
-3. Identify the ~$57 outside the PCBWay quote.
-4. ★4: Split the carrier into backplane + power + hub blocks before ordering. Plan Unit Sensor rev A as a modular validation board.
-5. Bring up ss_v2: validates the power/charger block and the insole front end.
-6. ★3: Build the unit board generator from `hwlib/blocks.py`.
-7. Quote the next order at quantity 6–8, partial turnkey, batched with the carrier and adapters.
-8. Write the `health` firmware component and the loopback adapter.
+Superseded 2026-12-05 by `roadmap.md`, which tracks the phased plan (decisions, shared library, carrier, Unit Sensor Rev A, verification, order, firmware, bring-up). Tick items off there.
