@@ -48,7 +48,7 @@ Close KiCad before re-running a generator: each PCB generator rebuilds its board
 8. Header pin 1 at (1.61, 1.7) mm from the corner, 0.5 mm corner radius (the header spans 20.6 of 21 mm). Pin names one per pin on the front.
 
 ### Adapters (`adapters/`)
-9. **Left foot adapter mirror wiring:** pin k carries the right adapter's pin 21−k net, so **+3V3 on FPC pins 6/14, GND on 11, pin 1 NC** (right: 7/15, 10, 20). That's the plan (§5.2: the insoles mirror completely). **Meter the real left insole tail before ordering.** If its commons sit on 7/15 like the right one, the left adapter needs a different spec, not this mirror.
+9. ~~Foot adapter tail pinout~~ **Resolved 2026-12-06:** left tail commons on 7/15 (foot_adapter_l is the base spec, 11k), right is the mirror (foot_adapter_r: +3V3 on 6/14, pins 1/11 NC, 33k). Both regenerated, DRC clean.
 10. **FPC contact side and pin 1** vs the XUNPU datasheet section A-A (double-sided contacts: the tail works either way up; a flipped tail shows as a zone permutation).
 11. **Surrogate values:** the fitted R_top / R_bot pairs and `surrogate_expected.json` (code per CH, ±24 window). CH7 and CH15 carry R_bot only (an unplugged sensor: reads 0).
 

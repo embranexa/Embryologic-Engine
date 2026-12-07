@@ -19,36 +19,18 @@ Quantities are the roadmap's (Phase 5). The carrier and hub_module both changed 
 
 ---
 
-## 1. Meter the left insole tail (blocks foot_adapter_l)
+## 1. Insole tail pinout ✅ done 2026-12-06
 
-**Why:** `foot_adapter_l` is mirror-wired. It assumes the left insole's tail arrives at the adapter with its pinout reversed relative to the right one: sensor commons on FPC pins **6 and 14**, GND on **11**, pin 1 unused (right adapter: 7/15, 10, 20). If that assumption is wrong, the left foot's commons land on zone inputs and the foot reads nothing useful.
+Read visually (the insoles are transparent). Pin 1 is the leftmost contact viewed from outside the ankle, with the tail entering the adapter's bottom edge.
 
-**You need:** both insoles, a multimeter on its 2 MΩ (or auto) resistance range, fine probe tips (or two sewing needles taped to the probes), and good light or a loupe. The contacts are at 1.0 mm pitch.
+| Foot | Sensor commons (+3V3) | Unused | Adapter |
+|---|---|---|---|
+| Left | 7, 15 | 10, 20 (NC on the adapter) | `foot_adapter_l`, base wiring, ID 11k |
+| Right | 6, 14 | 1, 11 (NC on the adapter) | `foot_adapter_r`, mirror of the left, ID 33k |
 
-**The numbering frame.** Pin order depends on how the tail reaches the connector, because the connector has contacts on both faces: a flipped tail reverses the order. So number the contacts in the position the tail will actually be in:
+The 7/15 pinout had first been booked as the right insole's. The specs were swapped and both adapters regenerated (DRC clean, header mating 24/24, checks.py OK, JLC BOM/CPL refreshed). Both feet share one channel map.
 
-1. Put the insole in the shoe, or lay it out as worn.
-2. Bring the tail up its natural path to the lateral ankle bone (outer side), where the pod sits: components facing out, GH-6 cable going up, adapter below the pod, FPC entering the adapter's bottom edge from below. Don't add twists the tail wouldn't take on its own.
-3. Look at that spot from outside the leg (you're looking at the adapter's front, its component side). In this view, connector **pin 1 is the leftmost contact and pin 20 the rightmost** (the generated footprint has pad 1 at x = 10.5 mm, pad 20 at x = 29.5 mm on the 40 mm adapter).
-4. Number the tail's contacts 1-20 from left to right in that view. Which face of the tail carries the exposed contacts doesn't change the numbering: it's position-based.
-
-**Calibrate on the right insole first** (proves your frame):
-
-1. Right insole in its frame. Press the whole insole firmly (stand on it, or lean on it with both hands on a table) and keep the pressure on.
-2. Probe contact **7** against contacts 1, 2, 3 ... 20 one by one. Expect finite readings (kΩ up to a few hundred kΩ) on the 16 zone contacts (1-6, 8, 9, 11-14, 16-19), and open or near 0 Ω on 15 (the other common: tied or separate, either is fine). Contact 10 and 20 should read open.
-3. Release the pressure: the zone readings should climb toward open. That confirms 7 is a common.
-4. If this works, your frame matches the right adapter's wiring. If the commons show up at 6/14 instead, you counted from the wrong end: flip your left/right convention and redo it.
-
-**Then the left insole,** in its own frame (left ankle, viewed from outside the left leg):
-
-1. Press it as before and probe contact **6** against all the others.
-2. **Commons at 6 and 14** (zones respond, 11 and 1 open): the mirror assumption holds. **Order foot_adapter_l as generated.**
-3. **Commons at 7 and 15** (same as the right): the left tail arrives un-mirrored. Don't order foot_adapter_l as it is. Tell Claude. The fix is small: the left adapter becomes the right adapter's wiring with the 11k ID, and the zone order goes into the left foot's NVS profile instead of the copper.
-4. **Anything else:** write down which contacts respond to which (press one zone at a time: heel, toes, outer edge) and send it to Claude.
-
-**Optional, while you're there:** press single zones on the right insole and note which contact responds. That checks the v1 zone map (`archive_v1/unit_frontend/channel_map.json`), which the adapters reuse. Zone n should land on the contact listed for it there.
-
-**Done when:** the left insole's commons are known and the Items row "Meter the LEFT insole tail" is `Done` (or Claude has updated the spec).
+**Optional, at bring-up:** press single zones and check that zone n reads on the CH that `archive_v1/unit_frontend/channel_map.json` gives for it.
 
 ---
 

@@ -116,8 +116,10 @@ An adapter may:
 
 | Adapter | ID | Contents |
 |---|---|---|
-| `foot_adapter_r` | 0x12 (33k) | XUNPU FPC-1.0HF-20PWAR-H20 (double-sided contacts) on the **bottom edge**; insole pins 7/15 → +3V3, pin 10 → GND, pin 20 NC; 16 zone lines → CH0-15, each with a **200k** 0805 pull-down (hand-swappable to 470k) |
-| `foot_adapter_l` | 0x11 (11k) | The same board **mirror-wired**: FPC pin *k* takes the net of the right adapter's FPC pin *21−k*. The insoles mirror completely, so left zone *n* lands on the same CH as right zone *n*, and both feet share one channel map |
+| `foot_adapter_l` | 0x11 (11k) | XUNPU FPC-1.0HF-20PWAR-H20 (double-sided contacts) on the **bottom edge**; left insole pins 7/15 → +3V3 (sensor commons), pins 10/20 NC (unused on the insole); 16 zone lines → CH0-15, each with a **200k** 0805 pull-down (hand-swappable to 470k) |
+| `foot_adapter_r` | 0x12 (33k) | The same board **mirror-wired**: FPC pin *k* takes the net of the left adapter's FPC pin *21−k* (commons 6/14, pins 1/11 NC). The insoles mirror completely, so right zone *n* lands on the same CH as left zone *n*, and both feet share one channel map |
+
+Tail pinout confirmed by the user 2026-12-06 (transparent insoles, traces visible): left commons on 7/15 and unused 10/20; right is the reverse (commons 6/14, unused 1/11). Pin 1 = leftmost contact viewed from outside the ankle, tail entering the adapter's bottom edge. (Until then the 7/15 pinout had been booked as the right insole's.)
 | `surrogate_adapter` | 0x13 (100k) | Per channel, two 0805 footprints, R_top (+3V3 → CH) and R_bot (CH → GND), plus a header pin per channel and +3V3 / GND / SDA / SCL / AUX_INT pins. **Self-test:** fit known R_top / R_bot values (spread across the range, one 10k/10k divider standing in for a pot, two channels open) with an expected-readings JSON. **Glove prototyping:** fit only R_bot and wire sensors to the pins |
 
 One generator (`gen_adapter.py`) takes a per-adapter spec (connector, pin → CH map, per-channel conditioning, ID, mirror flag) and emits the board around a frozen template: header, holes, outline datum. `checks.py` validates every adapter against `distal_port.json`.

@@ -12,7 +12,7 @@ Run commands from `Hardware/`. Close a board in KiCad before running any tool on
 
 The wearable Rev A replaced the v1 unit boards (archived in `Unit_Sensor/KiCAD/archive_v1/`, don't order them). New or regenerated boards: **carrier rev 0.3** (no ESP), **unit_hub**, **unit_pod**, **imu_module**, **foot_adapter_r**, **foot_adapter_l**, **surrogate_adapter**. The hub module is unchanged.
 
-1. **Meter the left insole tail** (blocking for `foot_adapter_l`). The left adapter is mirror-wired: it expects the sensor commons on FPC pins **6 and 14** and GND on **11** (the right insole: 7/15 and 10). If the left tail has its commons on 7/15 too, don't order the left adapter. Tell Claude, and the spec changes.
+1. ~~Meter the left insole tail~~ **Done 2026-12-06** (read visually): left commons on 7/15, right on 6/14. The specs were swapped to match (foot_adapter_l = base wiring, foot_adapter_r = mirror) and both adapters regenerated.
 2. **KiCad review pass:** `Unit_Sensor/KiCAD/REMAINING.md` (hub silkscreen, antenna, pod keying) and `Battle_Console/KiCAD/carrier/REMAINING.md` (USB skew, buck loop).
 3. **Re-export and DFM** (section C) for every board above. The JLC BOM/CPL files are already in each board's `jlc/` folder (regenerated 2026-12-06).
 4. **Assembly preview** (D2): check the rotations JLC's footprints corrected: **unit_pod U1/U2 (TLA2528) 0 → 90**, **unit_hub D3 0 → 180**, **hub_module RN1-4 90 → 270**.

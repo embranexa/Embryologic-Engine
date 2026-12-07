@@ -50,8 +50,8 @@ META = {
     'unit_hub':          ('Unit Sensor A', 'Wearable hub', 'ESP32-S3-MINI-1, USB-C, LiPo charger + LDO, FMG, switch port, limb GH-6'),
     'unit_pod':          ('Unit Sensor A', 'Limb pod', '2x TLA2528 (16 ch), input RCs, IMU socket, distal 2x12 socket, GH-6 to the hub'),
     'imu_module':        ('Unit Sensor A', 'Plug-in module', 'LSM6DSO32 on a GY-521 outline (drop-in for the MPU6050 GY-521)'),
-    'foot_adapter_r':    ('Unit Sensor A', 'Distal adapter', 'Right insole FPC-20, 16 x 200k pull-downs, ID 33k (0x12)'),
-    'foot_adapter_l':    ('Unit Sensor A', 'Distal adapter', 'Left insole (mirror-wired FPC-20), 16 x 200k pull-downs, ID 11k (0x11)'),
+    'foot_adapter_r':    ('Unit Sensor A', 'Distal adapter', 'Right insole (mirror-wired FPC-20), 16 x 200k pull-downs, ID 33k (0x12)'),
+    'foot_adapter_l':    ('Unit Sensor A', 'Distal adapter', 'Left insole FPC-20, 16 x 200k pull-downs, ID 11k (0x11)'),
     'surrogate_adapter': ('Unit Sensor A', 'Distal adapter / bench', '16 R_top/R_bot dividers, CH + power/I2C breakouts, ID 100k (0x13)'),
 }
 
@@ -74,7 +74,7 @@ SEED_MANUAL = {   # first-time values; afterwards the workbook is the source
     'unit_pod':          ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review (Unit REMAINING.md); first JLC DFM; TLA2528 stock'],
     'imu_module':        ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'First JLC DFM; LSM6DSO32 stock (12 in Oct 2026)'],
     'foot_adapter_r':    ['TODO', 'TODO', 'TODO', 'TODO', 'N/A', 'TODO', 'First JLC DFM'],
-    'foot_adapter_l':    ['TODO', 'TODO', 'TODO', 'TODO', 'N/A', 'TODO', 'Confirm the left insole tail pinout (mirror wiring), then JLC DFM'],
+    'foot_adapter_l':    ['TODO', 'TODO', 'TODO', 'TODO', 'N/A', 'TODO', 'First JLC DFM'],
     'surrogate_adapter': ['TODO', 'TODO', 'TODO', 'TODO', 'N/A', 'TODO', 'First JLC DFM'],
 }
 SEED_NOTES = {
@@ -109,7 +109,7 @@ SEED_ITEMS = [
     ('unit_pod', 'TLA2528IRTER (C2866175) stock at the order quantity (IRTET was 30 on 2026-12-06)', 'Sourcing', 'You', 'Y', 'Open', 'rev_a_run_progress M1'),
     ('unit_pod', 'Stack height: 8.5 mm distal socket (no low-profile 2x12 stocked)', 'Mechanical', 'You', 'N', 'Open', 'rev_a_run_progress M1'),
     ('imu_module', 'LSM6DSO32 stock (12 at JLC in Oct 2026); the GY-521 (MPU6050) is the drop-in fallback', 'Sourcing', 'You', 'Y', 'Open', 'unit_board_plan 4.1'),
-    ('foot_adapter_l', 'Meter the LEFT insole tail: commons should be on pins 6/14 and GND on 11 (mirror of the right); else fix the spec', 'Design', 'You', 'Y', 'Open', 'rev_a_run_progress M6'),
+    ('foot_adapter_l', 'Insole tail pinout: left commons 7/15, right 6/14 (read visually 2026-12-06); specs swapped and adapters regenerated', 'Design', 'You', 'Y', 'Done', 'rev_a_run_progress M6'),
     ('foot_adapter_r', 'Insole tail orientation in J2 (double-sided contacts): a flipped tail shows as a zone permutation', 'Bring-up', 'You', 'N', 'Open', 'manual_items.md F'),
     ('surrogate_adapter', 'Self-test: readings within surrogate_expected.json (+-24 codes)', 'Bring-up', 'You', 'N', 'Open', 'rev_a_run_progress M6'),
 ]
@@ -271,7 +271,7 @@ GATE = [
     ('Polarity', 'Polarised parts (LEDs, diodes) correct in the JLC preview', 'JLC preview', only({'carrier', 'unit_hub'}, 'TODO')),
     ('Connectors', 'Module headers mate pin by pin (B.Cu module over F.Cu socket)', 'pcbgen mating()', only(MODS)),
     ('Connectors', 'FPC contact side and pin 1 vs datasheet section A-A', 'datasheet + JLC preview', only({'foot_adapter_r', 'foot_adapter_l'}, 'TODO')),
-    ('Connectors', 'Left insole tail pinout matches the mirror wiring (commons on 6/14)', 'meter', only({'foot_adapter_l'}, 'TODO')),
+    ('Connectors', 'Insole tail pinout matches the wiring (left commons 7/15, right 6/14)', 'visual', only({'foot_adapter_r', 'foot_adapter_l'}, 'PASS')),
     ('Connectors', 'GH-6 cable 1:1 (prebuilt GH cables are often reversed)', 'meter', only({'unit_hub', 'unit_pod'}, 'TODO')),
     ('Connectors', '1:1 paper print vs real parts', 'print', '1:1 paper print'),
     ('Layout review', 'KiCad review list done (REMAINING.md)', 'KiCad', 'KiCad review pass'),
