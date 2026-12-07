@@ -48,6 +48,23 @@ General rules:
 
 ### 2.0 USB pairs (carrier + hub_module), blocking
 
+**Progress (2026-12-07):**
+
+| Pair | State | Effective D+ / D− (mm, via = +1.6) | Skew |
+|---|---|---|---|
+| carrier P1 | ✅ done, D+ via crossing | 43.67 / 43.56 | 0.11 |
+| carrier P2 | ✅ done, D+ via crossing | 29.85 / 29.74 | 0.11 |
+| carrier P3 | ✅ done | 17.58 / 17.65 | 0.07 |
+| carrier P4 | ✅ done | 22.69 / 22.69 | 0.00 |
+| carrier P5 | ✅ done, D− via hop under P6 | 39.06 / 39.10 | 0.04 |
+| carrier P6 | ✅ done | 49.21 / 49.21 | 0.00 |
+| carrier HOST | ❌ **redo**, plan under "Carrier HOST" below | | |
+| hub_module (all 8) | not started | | |
+
+Carrier leftovers besides HOST:
+- Delete the dangling P5_VBUS stub from (185.79, 117.70) to (187.70, 117.70).
+- *Optional:* P5 runs 1 mm apart (D+ y 124.0, D− y 125.0) for about 7 mm near x 166-173. That's about 100 Ω, at the top of the allowed range. Pull them to 0.32 pitch if you're in there anyway.
+
 All 15 High Speed pairs are **ripped up**: carrier HOST + P1-P6 (7), hub_module HOST + HUBB + P1-P6 (8). The autorouter had routed every pair as two independent nets (0-14 % coupled, so ≈ 150 Ω instead of 90, and up to 14 mm of real skew), and meanders on top of that wouldn't fix it. Each board opens with only these pairs' ratsnest lines missing (carrier 44 unconnected items, hub_module 16) and no new DRC errors.
 
 **Not these:** hub_module `ESP_DP/DN` (hub B port 4, open on the backplane since rev 0.3: kept as routed) and the unit hub's USB-C (the ESP32-S3 is Full Speed, 12 Mb/s, where impedance and skew don't matter).
@@ -58,20 +75,29 @@ All 15 High Speed pairs are **ripped up**: carrier HOST + P1-P6 (7), hub_module 
 
 **Per pair:**
 1. **F.Cu** (`PgUp`), **Route → Differential Pair** (`6`). Toolbar: track and gap set to "use netclass values". Click either pad of the pair. KiCad pairs `X_DP` with `X_DN` from the names; if it says the net isn't part of a pair, tell Claude.
-2. Route the pair coupled the whole way: 45° bends, **no vias**, ≥ 0.5 mm from other signals. The router separates the lines only at the pins. Narrowing to fit QFN pads (hub_module) is fine.
-3. If something truly blocks F.Cu: one via per line, side by side, with a GND via right next to them. Avoid B.Cu runs: In2 under them has a +5V island, and a pair over a plane split loses its impedance.
-4. Each board's half of a pair is a segment of its own (skew adds across the header): route and tune each board on its own.
+2. Route the pair coupled the whole way: 45° bends, ≥ 0.5 mm from other signals. The router separates the lines only at the pins. Narrowing to fit QFN pads (hub_module) is fine.
+3. **Vias: as few as possible, and keep B.Cu hops short (a few mm).** In2 under B.Cu has a +5V island at y 116-124.5, and a pair over a plane split loses its impedance. Two cases need vias:
+   - **The lines have to swap sides.** Travelling from connector to header, D+ is the right-hand line. When the pair reaches J12's stacked pins heading east (P1, P2), D+ ends up on the bottom, but D+ goes to the top pin. Fix it by taking one line under the other with two vias (P1/P2 do this just below the ESD chip). Pairs that reach J12 heading west or from directly above (P3, P4, P6) need no crossing.
+   - **Another pair is in the way.** P5's D− dives under P6's tail.
+4. **Each via adds about 1.6 mm** (the board thickness) of electrical length. When you tune skew, give the line *without* the vias that much extra track.
+5. If the diff pair router won't start on the ESD pads, that's the GND trace from ESD pin 2 down to its via, which sits between the two lines. Run each line with `X` past that via first (to about 1.5 mm below the chip, ends 0.5 mm apart), then start `6` from those ends.
+6. Each board's half of a pair is a segment of its own (skew adds across the header): route and tune each board on its own.
 
-**Carrier HOST (the USB-C), connector end**, about 5 mm of copper, with the single-track router (`X`) at 0.20 mm:
-- J4 pads alternate at 0.5 mm pitch, all at y = 107.6: **B6 D+ (x 214.1), A7 D− (214.6), A6 D+ (215.1), B7 D− (215.6)**.
-- **D+:** join A6 to B6 just **above** the pad row (toward the mouth); leave from B6 going down.
-- **D−:** join A7 to B7 **below** the pad row (clear of D+, which leaves from B6); leave going down, right of D+.
-- Down to the ESD chip U4 (USBLC6-2SC6), **west** column: **D− to pin 4 (216.1 / 110.3), D+ to pin 6 (216.1 / 112.2)**. VBUS pin 5 sits between them.
-- Each A-B join under about 2 mm (the USB-C flip stubs: unavoidable and harmless at that size).
+**Carrier HOST (the USB-C): redo.** The current route (2026-12-07 check) splits the pair: D+ goes north of the header, partly on B.Cu with five vias (two of them stacked duplicates at (207.5, 114.0) and (203.0, 119.5)), and stops 0.2 mm short of J12.21. D− goes south of the header. That leaves the lines up to 5 mm apart (≈ 110 Ω) with about 9.6 mm of skew. P5 and P6 now box J12.21 in on F.Cu (P6's tail runs between J12.21 and J12.22), so HOST has to reach J12.21 on B.Cu from below.
 
-**Carrier HOST, long run:** from J12 pins 21 (D+, top) / 22 (D−) with the diff pair router, east, under U4, up its east side to **pin 1 (D+, 218.4 / 112.2) and pin 3 (D−, 218.4 / 110.3)**. Inside the USBLC6, 1 = 6 and 3 = 4, so the ESD sits in line (connector into the west pins, header out of the east), and with D+ on top at J12 the lines never cross.
+*Connector end:* J4 pads alternate at 0.5 mm pitch, all at y = 107.64: **B6 D+ (x 214.14), A7 D− (214.64), A6 D+ (215.14), B7 D− (215.64)**.
+- **D+ (keep):** B6 and A6 are already joined **below** the pad row, then run down to U4 pin 6 (216.09, 112.20) → pin 1 (218.36, 112.20).
+- **D−, missing join:** A7 isn't connected to B7, and the D+ join below fences A7 in. Join it **above** the pad row: up from A7 to about y 106.5, east over A6, then down to B7. The space between the J4 holes at x 212.0 and 217.8 is clear. If DRC objects, use a short B.Cu hop with two vias instead.
+- **D−, missing ESD link:** B7 reaches U4 pin 4 (216.09, 110.31), and pin 3 (218.36, 110.31) carries on to the long run, but pins 4 and 3 aren't joined. Add a straight track along y 110.31 from pin 4 to pin 3, mirroring D+'s pin 6 → pin 1. No other pads sit in that gap.
 
-**Carrier P1-P6 (USB-A):** the ESD chips U5-U10 were rotated 90° and moved 0.8 mm toward the header (2026-12-06), so each line runs straight through its own two ESD pins:
+*Long run:*
+1. Delete D+ from U4 pin 1 onward: the whole northern route and all five vias.
+2. With the diff pair router, take the pair from U4 pins 1 / 3 along D−'s existing southern path, D+ on the north side. Under the header row, run it at **D+ y ≈ 130.98, D− y ≈ 131.30**; D−'s current y 130.69 is too close for D+ to fit above it. Re-route D−'s tail to match.
+3. **D+ end:** a short jog up to a via at **(167.67, 130.75)**. On B.Cu, go straight up x 167.67 (between J12.22 and J12.24, 0.32 mm clear of each) to y 128.27, then 45° up-left onto **J12.21 (166.40, 127.00)**. J12 is through-hole, so B.Cu lands on it. The B.Cu HOST_VBUS track leaves J12.23 heading east, out of the way.
+4. **D− end:** west at y 131.30 to x ≈ 167.0 (0.15 mm clear of the via), 45° up-left to (166.40, 130.70), then up onto **J12.22 (166.40, 129.54)**.
+5. Tune Skew on D−: target D− ≈ D+ track + 1.6 mm (one via).
+
+**Carrier P1-P6 (USB-A), ✅ done 2026-12-07; kept as the record of how.** The ESD chips U5-U10 were rotated 90° and moved 0.8 mm toward the header (2026-12-06), so each line runs straight through its own two ESD pins. What worked: `X` from the connector through both ESD pads to below the GND via, a via crossing where needed (rule 3), then `6` to the header, `X` onto the stacked pins, and finally Tune Skew.
 - **D+:** USB-A pin 3 straight down into ESD **pin 6** (top row, left), on to **pin 1** (bottom row, left), then on toward the header.
 - **D−:** USB-A pin 2 straight down into **pin 4** (top row, right), on to **pin 3** (bottom row, right).
 - Already done, leave alone: VBUS (pin 5, top middle) has its via between the lines, and GND (pin 2, bottom middle) has its via below the chip. The pair splits around those for about 4 mm; that's the USBLC6 datasheet layout.
