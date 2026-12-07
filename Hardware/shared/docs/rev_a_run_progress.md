@@ -3,7 +3,47 @@
 Plan: `rev_a_run_plan.md`. Branch: `unit-rev-a-wearable` (one commit per milestone, no push). Started 2026-12-06.
 
 ## Summary
-_(written at the end of the run)_
+
+Run M0-M7 done on `unit-rev-a-wearable` (2026-12-06), one commit per milestone, nothing pushed. M8 (enclosure drafts) not started: it's the plan's stretch item.
+
+**Boards** (all regenerated from `hwlib` + contracts, autorouted):
+
+| Board | Size, layers | ERC | DRC err / unconn / parity | DRC warnings | checks.py | SMT overlay | JLC extended |
+|---|---|---|---|---|---|---|---|
+| carrier rev 0.3 (no ESP) | 150 × 62, 4 | 0 | 0 / 0 / 0 | 26 silk | 0 / 0 | 51/51 | 8 |
+| hub_module (unchanged) | 60 × 38, 4 | 0 | 0 / 0 / 0 | 4 hole-to-hole | 0 / 0 | 41/41 | 2 |
+| unit_hub | 52 × 37, 2 | 0 | 0 / 0 / 0 | 30 silk | 0 / 0 | 38/38 | 8 |
+| unit_pod | 40 × 30.5, 2 | 0 | 0 / 0 / 0 | 0 | 0 / 0 | 43/43 | 2 |
+| imu_module | 21 × 16, 2 | 1 warning (accepted) | 0 / 0 / 0 | 0 | 0 / 0 | 3/3 | 1 |
+| foot_adapter_r | 40 × 19, 2 | 0 | 0 / 0 / 0 | 0 | 0 / 0 | 18/18 | 1 |
+| foot_adapter_l | 40 × 19, 2 | 0 | 0 / 0 / 0 | 0 | 0 / 0 | 18/18 | 2 |
+| surrogate_adapter | 40 × 33, 2 | 0 | 0 / 0 / 0 | 0 | 0 / 0 | 31/31 | 0 |
+
+`test_blocks.py` 5/5 MATCH. `pcb_status.xlsx`: every automated column PASS on all 8 boards.
+
+**Open user items** (details in `manual_items.md` → "Rev A", and in each board's `REMAINING.md`):
+1. **Meter the left insole tail** before ordering `foot_adapter_l`. Its mirror wiring expects the commons on FPC 6/14 and GND on 11.
+2. KiCad review pass: hub silkscreen and antenna, carrier USB skew and buck loop, hub_module decoupling/crystals.
+3. Gerbers + JLC DFM for every new board. The BOM/CPL files are already in each `jlc/` folder.
+4. Assembly preview, especially the fitted rotations: pod U1/U2 0 → 90, hub D3 0 → 180, hub_module RN1-4 90 → 270.
+5. Stock: TLA2528IRTER (C2866175), LSM6DSO32. Accept the extended counts.
+6. Buy the GH-6 / GH-3 / GH-2 leads, the switches, the LiPos and the M2 screws.
+7. Firmware: run the TLA2528s at OSR ≥ 8 (1.2 % sample kick otherwise).
+
+**Deviations from the plan:**
+- TLA2528 order code IRTER instead of IRTET (stock).
+- 8.5 mm distal socket (no low-profile part stocked).
+- Hub at 52 × 37 mm (inside the plan's ≤ 55 × 40 limit).
+- Pod at 40 × 30.5 mm instead of ≈ 36 × 28 mm (inside the ≤ 40 × 32 done-criterion).
+- ADC A at 0x17 via a DECAP trace instead of a 0 Ω part.
+- Surrogate "open" channels are R_bot-only (read 0) instead of floating.
+- The adapter template lives in `gen_adapter.py`, not in a `distal_adapter_template` block.
+- The run was paused mid-M5 for the chassis PETG walls (c75c574, fe4f2bf).
+
+**Tooling fixes found on the way:**
+- The schematic writer had shorted a hub net through a crossing PWR_FLAG wire. It's now refused, and `checks.py` compares netlists.
+- Via drills under 0.5 mm apart: DSN `via_via` rule plus a post-route nudge.
+- TLA2528 datasheet citation corrected (Table 2), and the input-RC kick documented.
 
 ## Log
 
@@ -79,3 +119,16 @@ _(written at the end of the run)_
 - `checks.py`: new adapter-ID rule on every board with the distal_port module side: ADDR_B may only reach header pin 24 and one fitted resistor to GND, whose value must match `"adapter_id"` in boards.json (11k/33k/100k). Tried on mutated copies: wrong ID, a pull-up on ADDR_B and a second ID resistor all fire. (Not yet a permanent case in `test_blocks.py`.)
 - Results: ERC 0 on all three; DRC 0 errors / 0 warnings / 0 unconnected / parity 0 on all three; `checks.py` 0/0 on all 8 boards.
 - JLC: the 11k ID resistor (C25950) is the only extended part besides the FPC (left adapter: 2 extended, right: 1, surrogate: 0).
+
+### M7. Verification, status, docs (done)
+- `checks.py` 0 errors / 0 warnings on all 8 boards; `test_blocks.py` 5/5 MATCH.
+- JLC BOM/CPL regenerated for every assembled board (`<board>/jlc/`). `smt_check.py`: every placement lands on its pads in JLC's own footprints (the cache was filled for 12 LCSC numbers with `--fetch`; public part numbers only). Rotations JLC's footprints corrected: pod U1/U2 0 → 90, hub D3 0 → 180, hub_module RN1-4 90 → 270. No package is left unchecked.
+- `status_sheet.py`: boards = carrier, hub_module, unit_hub, unit_pod, imu_module, 3 adapters (v1 dropped). New gate rows for TLA2528 ADDR, IMU_INT, LDO_EN and the left-insole check. The Items sheet keeps your rows, drops those of boards that left `boards.json`, and seeds the new boards. The imu_module ERC warning is accepted. Your manual columns (hub_module's DFM entries included) are kept.
+- `Unit_Sensor/KiCAD/REMAINING.md` written (status table, KiCad review list per board, bring-up order). The carrier `REMAINING.md` notes that the chassis rebuild is done.
+- `datasheet_audit.md`: Rev A section (TLA2528 against SBAS961A, input RC, IMU socket/module, power-switch port vs the AP2112 EN levels, limb port). Two corrections: the address table is **Table 2** (blocks.py cited Table 3), and the input-RC docstring's "< 1 % kick" is really **1.2 % of the previous channel's step** → firmware OSR ≥ 8. `surrogate_expected.json` now carries `kick_codes` per channel.
+- `verification_gate.md`: Rev A run table. `manual_items.md`: a "Rev A" section with your steps; stale v1 references and the `jlc.py` command line fixed.
+- `feature_status.xlsx`:
+  - to `3 Implemented`: US-01/02/04/05/06/20/31/33 and BC-14 (chassis CAD);
+  - to `2 Designed` (hardware routed, firmware pending): US-03/10/11/16;
+  - Realized-by updated (SH-02, SH-04 and the rows above).
+- `roadmap.md`: Phase 2 ESP removal and Phase 3 items ticked; the chassis line updated.

@@ -114,6 +114,44 @@ Lifted from ss_v2 unchanged (test_blocks.py proves the copy). Values per the MCP
 
 ESP32-S3-MINI-1 datasheet v1.7 Table 3-1 + ESP32-S3 Hardware Design Guidelines: 10 µF + 100 nF at 3V3, EN 10k / 1 µF RC, IO0 10k pull-up. **OK.** Antenna: module at the board edge, no copper under the antenna on any layer (guidelines §2.6 / module datasheet Fig. "PCB layout").
 
+## Rev A blocks (2026-12-06)
+
+### tla2528_adc (limb pod, U1 / U2)
+
+Checked against TI SBAS961A (TLA2528, April 2020), `shared/datasheets/tla2528.pdf`.
+
+| Item | Value | Verdict | Basis |
+|---|---|---|---|
+| AVDD | +3V3, 1 µF at pin 7 | OK | 2.35–5.5 V (§6.3); AVDD is the reference: 1 µF low-ESR ceramic (§7.3.2). Codes are ratiometric to the sensor supply |
+| DVDD | +3V3, 1 µF at pin 10 | OK | 1.65–5.5 V; 1 µF (pin table) |
+| DECAP | 1 µF at pin 8 | OK | CDECAP 0.1–4.7 µF, 1.8 V output at 1 µF (§6.5) |
+| ADDR, ADC A | tied to DECAP (R1 = 0 Ω as a trace) → 0x17 | OK | Table 2: R1 0 Ω, R2 DNP → 001 0111b |
+| ADDR, ADC B | distal pin 24; the adapter fits R2 to GND: 11k / 33k / 100k → 0x11 / 0x12 / 0x13, open → 0x10 | OK | Table 2; tolerance ≤ 5 % (ID parts are 1 %); ADDR abs max 2.1 V (§6.1): `checks.py` refuses anything but GND/DECAP resistors on ADDR |
+| Address sampled | at power-up only | OK, **constraint** | §7.3.5: an adapter swapped while powered keeps the old address until a power cycle, a reset or a general call 04h (§7.3.10.3). Firmware: re-scan after a general call when an adapter change is suspected |
+| NC pin 12, EP 17 | open, GND | OK | Pin table |
+| **Citation fix** | "Table 3" → **Table 2** | CHANGED | Table 3 is the channel configuration; the address table is Table 2 (blocks.py docstrings; no generated text affected) |
+
+### adc_input_rc (limb pod, 16 ×)
+
+1k series + 1 nF at the ADC pin. CSH = 12 pF, RSW ≈ 150 Ω, tACQ ≥ 300 ns (§6.5, §7.3.1).
+
+- The 1 nF reservoir charges CSH almost at once, so a conversion reads the shared charge: **the error is CSH / (C + CSH) = 1.2 % of the step from the previous channel**, because CSH still holds that channel in the auto-sequence. The block's docstring claimed "< 1 %": **CHANGED** to the real figure.
+- Mitigation, firmware: **OSR ≥ 8**. The averaging filter (§7.3.6) converts the same channel repeatedly, so only the first sample carries the kick (< 0.15 %, about 6 codes worst case).
+- Between scans the reservoir recovers through the source. 200k insole pull-down: τ = 0.2 ms against a 5 ms scan.
+- `surrogate_expected.json` lists the kick per channel (up to 44 codes without averaging, from its alternating pattern) and specifies the ±24 code window for OSR ≥ 8.
+
+### imu_socket_gy521 / imu_module_lsm6dso32
+
+The circuit is the v1 `imu_dorsal_pod` audit above, with new pin assignments. GY-521 order: VCC, GND, SCL, SDA, XDA, XCL, AD0, INT. The pod ties AD0 (pin 7) to GND through the contract (→ 0x6A; 0x68 on a GY-521). XDA/XCL are open on both sides. 10k IMU_INT pull-down on the pod: exactly one in the system (`checks.py` rule 7). It keeps INT1 low at power-up, so the LSM6DSO32 doesn't latch I3C-only (§5.3). **OK.**
+
+### power_switch_port (hub)
+
+GH-3: pin 1 LDO_VIN, pin 2 LDO_EN, pin 3 GND, with a 100k pull-down on LDO_EN. AP2112 EN: VIH ≥ 1.5 V, VIL ≤ 0.4 V, max 6 V (AP2112 datasheet, electrical characteristics). The switch ties EN to LDO_VIN (≤ 4.2 V LiPo or 5 V USB), so EN never exceeds the LDO's own input, even with the tier-A jumper cut. An unplugged switch reads 0 V = off. **OK.**
+
+### limb_port_host (hub)
+
+GH-6 contract `limb_port.json`. I2C pull-ups 2.2k to +3V3 (hub only, `"i2c_pullups": true`): about 1.5 mA sink at 3.3 V, within fast mode's 3 mA, and with the GY-521's 4.7k in parallel about 2.2 mA. USBLC6-2SC6 on SDA/SCL at the connector (VBUS pin to +3V3). AUX_INT 10k pull-up (open-drain, active low). POD_3V3 tier-A jumper. **OK.**
+
 ## Still OPEN
 
 - ~~Crystal CL~~: 20 pF, load caps changed to 33 pF (2026-12-05).

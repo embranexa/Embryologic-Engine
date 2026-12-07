@@ -5,103 +5,120 @@
  "bits": 12,
  "full_scale": "AVDD (+3V3)",
  "tolerance_codes": 24,
- "note": "Ideal = 4096 * R_bot / (R_top + R_bot), clamped to 4095; 1 % resistors move a reading by <= 20 codes, the pod RC and ADC offset by a few more. R_top DNP -> 0 (pull-down only).",
+ "firmware": "OSR >= 8 (TLA2528 averaging)",
+ "note": "Ideal = 4096 * R_bot / (R_top + R_bot), clamped to 4095; 1 % resistors move a reading by <= 20 codes, ADC offset/gain a few more: +-24 with OSR >= 8. Without averaging add kick_codes: each conversion reads the 1 nF pod reservoir shared with the 12 pF sample cap, still holding the previous channel in the auto-sequence (1.2 % of the step). R_top DNP -> 0 (pull-down only).",
  "channels": {
   "CH0": {
    "r_top": "220k",
    "r_bot": "10k",
    "code": 178,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 2
   },
   "CH1": {
    "r_top": "10k",
    "r_bot": "200k",
    "code": 3901,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 44
   },
   "CH2": {
    "r_top": "100k",
    "r_bot": "10k",
    "code": 372,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 42
   },
   "CH3": {
    "r_top": "10k",
    "r_bot": "100k",
    "code": 3724,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 40
   },
   "CH4": {
    "r_top": "47k",
    "r_bot": "10k",
    "code": 719,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 36
   },
   "CH5": {
    "r_top": "10k",
    "r_bot": "10k",
    "code": 2048,
-   "role": "pot stand-in (mid-rail)"
+   "role": "pot stand-in (mid-rail)",
+   "kick_codes": 16
   },
   "CH6": {
    "r_top": "10k",
    "r_bot": "47k",
    "code": 3377,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 16
   },
   "CH7": {
    "r_top": null,
    "r_bot": "100k",
    "code": 0,
-   "role": "open (pull-down only)"
+   "role": "open (pull-down only)",
+   "kick_codes": 40
   },
   "CH8": {
    "r_top": "220k",
    "r_bot": "100k",
    "code": 1280,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 15
   },
   "CH9": {
    "r_top": "47k",
    "r_bot": "200k",
    "code": 3317,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 24
   },
   "CH10": {
    "r_top": "200k",
    "r_bot": "100k",
    "code": 1365,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 23
   },
   "CH11": {
    "r_top": "100k",
    "r_bot": "220k",
    "code": 2816,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 17
   },
   "CH12": {
    "r_top": "220k",
    "r_bot": "200k",
    "code": 1950,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 10
   },
   "CH13": {
    "r_top": "100k",
    "r_bot": "200k",
    "code": 2731,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 9
   },
   "CH14": {
    "r_top": "200k",
    "r_bot": "220k",
    "code": 2146,
-   "role": "divider"
+   "role": "divider",
+   "kick_codes": 7
   },
   "CH15": {
    "r_top": null,
    "r_bot": "100k",
    "code": 0,
-   "role": "open (pull-down only)"
+   "role": "open (pull-down only)",
+   "kick_codes": 25
   }
  },
  "min_gap_codes": 60

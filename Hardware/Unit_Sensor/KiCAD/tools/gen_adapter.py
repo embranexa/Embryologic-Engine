@@ -124,8 +124,11 @@ def write_sch(s, e):
 def expected(s):
     """Surrogate self-test: code per CH at 12 bits (AVDD = +3V3 = full scale), ideal and the 1 % window."""
     out = {'adapter': s['name'], 'id': s['id'], 'adc_b_addr': IDS[s['id']], 'bits': 12, 'full_scale': 'AVDD (+3V3)',
-           'tolerance_codes': 24, 'note': 'Ideal = 4096 * R_bot / (R_top + R_bot), clamped to 4095; 1 % resistors move '
-           'a reading by <= 20 codes, the pod RC and ADC offset by a few more. R_top DNP -> 0 (pull-down only).',
+           'tolerance_codes': 24, 'firmware': 'OSR >= 8 (TLA2528 averaging)',
+           'note': 'Ideal = 4096 * R_bot / (R_top + R_bot), clamped to 4095; 1 % resistors move a reading by <= 20 '
+           'codes, ADC offset/gain a few more: +-24 with OSR >= 8. Without averaging add kick_codes: each conversion '
+           'reads the 1 nF pod reservoir shared with the 12 pF sample cap, still holding the previous channel in the '
+           'auto-sequence (1.2 % of the step). R_top DNP -> 0 (pull-down only).',
            'channels': {}}
     for i in range(16):
         top, bot = s['dividers'][f'CH{i}']
@@ -133,6 +136,10 @@ def expected(s):
         out['channels'][f'CH{i}'] = {'r_top': top, 'r_bot': bot, 'code': min(4095, round(4096 * r)),
                                      'role': 'open (pull-down only)' if not top else ('pot stand-in (mid-rail)'
                                                                                        if top == bot else 'divider')}
+    ch = out['channels']
+    for i in range(16):                  # auto-sequence per ADC: CH0..7 on A, CH8..15 on B, wrapping
+        prev = ch[f'CH{(i - 1) % 8 + 8 * (i // 8)}']['code']
+        ch[f'CH{i}']['kick_codes'] = round(abs(ch[f'CH{i}']['code'] - prev) * 12 / 1012)
     codes = sorted(v['code'] for v in out['channels'].values() if v['r_top'])
     out['min_gap_codes'] = min(b - a for a, b in zip(codes, codes[1:]))
     return out

@@ -466,7 +466,7 @@ def tla2528_adc(e, sec, tag, ain, addr=0x17, addr_net=None, ref=None, sda='SDA',
     ratiometric to the sensor supply); 1 uF on AVDD, DVDD and DECAP (section 9.1 / 11.1). NC pin 12 floats; the
     exposed pad goes to GND.
     tag: suffix for this chip's private nets (DECAP_<tag>, ADDR_<tag>). ain: 8 nets for AIN0..AIN7 (None = NC).
-    addr: on-board strap per Table 3; addr=0x17 ties ADDR straight to this chip's DECAP (a 0 ohm link: a trace).
+    addr: on-board strap per Table 2 (SBAS961A: R1 ADDR-DECAP or R2 ADDR-GND, 5 %); addr=0x17 ties ADDR straight to this chip's DECAP (a 0 ohm link: a trace).
     addr_net: instead of an on-board strap, ADDR goes to this net (e.g. the distal port's ADDR_B: the adapter
     fits the resistor to GND). ADDR abs max is 2.1 V: it must only ever see DECAP or GND through a resistor."""
     decap = f'DECAP_{tag}'
@@ -477,7 +477,7 @@ def tla2528_adc(e, sec, tag, ain, addr=0x17, addr_net=None, ref=None, sda='SDA',
         a = decap if (to == 'DECAP' and val is None) else f'ADDR_{tag}'
         if val:
             e.R(None, val, a, decap if to == 'DECAP' else 'GND',
-                f'ADC {tag} address strap -> 0x{addr:02X} (TLA2528 Table 3)', sec)
+                f'ADC {tag} address strap -> 0x{addr:02X} (TLA2528 Table 2)', sec)
     nets = {'7': vdd, '8': decap, '9': 'GND', '10': vdd, '11': a, '12': None, '13': scl, '14': sda, '17': 'GND'}
     nets.update({p: n for p, n in zip(TLA2528_AIN, ain)})
     where = f'0x{addr:02X}' if not addr_net else f'address set on {addr_net}'
@@ -488,8 +488,13 @@ def tla2528_adc(e, sec, tag, ain, addr=0x17, addr_net=None, ref=None, sda='SDA',
 
 
 def adc_input_rc(e, sec, ch, ain, r='1k', c='1nF'):
-    """1k series + 1 nF to GND at the ADC pin: the cap recharges the TLA2528's 12 pF sample cap with < 1 % kick,
-    the 1k isolates the cap from the adapter's source. ch: port-side net, ain: ADC-side net."""
+    """1k series + 1 nF to GND at the ADC pin, the 1k isolating the cap from the adapter's source. The 1 nF is the
+    charge reservoir for the TLA2528's 12 pF sample cap (CSH, SBAS961A 6.5): a conversion reads the shared charge, so
+    it is off by CSH / (C + CSH) = 1.2 % of the step from the previous channel's voltage (tACQ 300 ns is too short
+    for a high-impedance source to top the cap up). Firmware runs OSR >= 8 (section 7.3.6 averages repeated samples
+    of the SAME channel, so only the first carries the kick: < 0.15 %, ~6 codes worst case). Between scans the cap
+    recovers through the source (200k insole pull-down: tau 0.2 ms vs a 5 ms scan). ch: port-side net, ain: ADC-side
+    net."""
     e.R(None, r, ch, ain, f'{ch} input series resistor', sec)
     e.C(None, c, ain, 'GND', f'{ch} charge reservoir at the ADC pin (TLA2528 CSH 12 pF)', sec)
 

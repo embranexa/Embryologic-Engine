@@ -6,6 +6,24 @@ automatable is done by the generators and tools. The live list is the **Items** 
 
 Run commands from `Hardware/`. Close a board in KiCad before running any tool on it, and reopen it afterwards.
 
+## Rev A (2026-12-06): your steps for the new boards
+
+The wearable Rev A replaced the v1 unit boards (archived in `Unit_Sensor/KiCAD/archive_v1/`, don't order them). New or regenerated boards: **carrier rev 0.3** (no ESP), **unit_hub**, **unit_pod**, **imu_module**, **foot_adapter_r**, **foot_adapter_l**, **surrogate_adapter**. The hub module is unchanged.
+
+1. **Meter the left insole tail** (blocking for `foot_adapter_l`). The left adapter is mirror-wired: it expects the sensor commons on FPC pins **6 and 14** and GND on **11** (the right insole: 7/15 and 10). If the left tail has its commons on 7/15 too, don't order the left adapter. Tell Claude, and the spec changes.
+2. **KiCad review pass:** `Unit_Sensor/KiCAD/REMAINING.md` (hub silkscreen, antenna, pod keying) and `Battle_Console/KiCAD/carrier/REMAINING.md` (USB skew, buck loop).
+3. **Re-export and DFM** (section C) for every board above. The JLC BOM/CPL files are already in each board's `jlc/` folder (regenerated 2026-12-06).
+4. **Assembly preview** (D2): check the rotations JLC's footprints corrected: **unit_pod U1/U2 (TLA2528) 0 → 90**, **unit_hub D3 0 → 180**, **hub_module RN1-4 90 → 270**.
+5. **Stock** (D3): TLA2528IRTER C2866175 (2 per pod), LSM6DSO32 (1 per IMU module; the GY-521 you have is the fallback), and the extended-part counts: hub 8, pod 2, IMU 1, foot R 1, foot L 2, surrogate 0.
+6. **Buy (not on the JLC BOM):**
+   - GH-6 cables, 1:1, ≤ 30 cm (hub ↔ pod);
+   - a GH-3 lead plus an SPST switch for each hub;
+   - GH-2 leads for the FMG FSRs;
+   - PH-2 LiPo packs;
+   - M2 screws (pod + adapter stack: about 14 mm plus the enclosure).
+   The 2x12 sockets/headers and the 1x8 / 1x6 headers are hand-solder parts on the BOMs.
+7. **Firmware note:** run the TLA2528s with **OSR ≥ 8**. Without averaging, each reading carries 1.2 % of the step from the previous channel (`datasheet_audit.md`, adc_input_rc).
+
 **Order:**
 1. Decisions (section A).
 2. Layout touch-ups in KiCad (B).
@@ -81,7 +99,7 @@ USB 2.0 high speed wants each D+/D− pair matched to about 1.25 mm (roughly 7 p
 The HOST pair is about 80 mm. That's fine for USB 2.0 (the limit is far longer), so only shorten it if you're moving
 parts anyway. Use the same tool as B1, but tune the pair length instead: **Route → Tune Length of a Differential Pair** (`8`).
 
-### B3. Silkscreen polish (carrier, unit_host)
+### B3. Silkscreen polish (carrier, unit_hub; the unit_host notes below are v1, archived)
 Claude's automatic pass moves reference designators off pads and holes, and hides any that can't fit. Your part:
 - **unit_host:**
   - SW3 (BOOT) sits too close to SW2 for its reference, so the pass hid it. Add a `BOOT` text next to it, and `RST`
@@ -98,7 +116,7 @@ Claude's automatic pass moves reference designators off pads and holes, and hide
    lands on pads, so it's cosmetic, not fatal.
 3. To move a reference instead: select it, press **M**, and place it. To rotate it, press **R**.
 
-### B4. Hole-to-hole DRC warnings (carrier, unit_host), optional
+### B4. Hole-to-hole DRC warnings (hub_module: 4 USB via pairs at 0.44-0.49 mm), optional
 Each of these is a router via about 0.4–0.5 mm from another hole. JLC's limit is 0.5 mm wall to wall for PTH, so they pass DFM.
 
 **To clear one:**
@@ -110,13 +128,14 @@ Each of these is a router via about 0.4–0.5 mm from another hole. JLC's limit 
 
 ## C. Re-export and DFM (after any change to a board)
 
-This applies to every board Claude's batch touched: **carrier, hub_module, unit_frontend**. It also applies to any board you edit in B.
+This applies to every board Claude's runs touched: **carrier, unit_hub, unit_pod, imu_module and the three adapters** (2026-12-06). It also applies to any board you edit in B.
 
 1. Regenerate the JLC files:
    ```
-   /usr/bin/python3 shared/pcb/hwlib/jlc.py Battle_Console/KiCAD/carrier/carrier.kicad_pcb
+   /usr/bin/python3 shared/pcb/hwlib/jlc.py Battle_Console/KiCAD/carrier/carrier.kicad_sch Battle_Console/KiCAD/carrier/carrier.kicad_pcb Battle_Console/KiCAD/carrier/jlc
+   /usr/bin/python3 shared/pcb/hwlib/smt_check.py Battle_Console/KiCAD/carrier/carrier.kicad_pcb Battle_Console/KiCAD/carrier/jlc
    ```
-   Use the matching path for each board. Outputs: `jlc/<board>_bom_jlc.csv` and `_cpl_jlc.csv`.
+   Use the matching paths for each board. Outputs: `jlc/<board>_bom_jlc.csv` and `_cpl_jlc.csv`.
 2. Export gerbers and the drill file with the Fabrication Toolkit plugin, as you did before (it writes `production/`).
 3. In JLC's DFM tool, upload:
    - the gerber zip;

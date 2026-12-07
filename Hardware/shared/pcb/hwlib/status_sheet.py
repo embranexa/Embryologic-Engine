@@ -45,13 +45,14 @@ def cnt(rng, word):
 
 # ---------------------------------------------------------------- board metadata (static)
 META = {
-    'carrier':       ('Battle Console', 'Host backplane', 'USB-A x6, barrels, buck, LDO, ESP32-S3, hub socket'),
-    'hub_module':    ('Battle Console', 'Daughterboard (tier C)', '2x USB2514B cascaded on a 2x13 header'),
-    'unit_host':     ('Unit Sensor A', 'Host (bench)', 'ESP32-S3, USB-C, battery, dorsal/FMG connectors, module sockets'),
-    'unit_power':    ('Unit Sensor A', 'Daughterboard (tier C)', 'MCP73831 charger, power path, AP2112K LDO'),
-    'unit_frontend': ('Unit Sensor A', 'Daughterboard (tier C)', 'Distal FPC, CD74HC4067 mux, switched pull-down, buffer'),
-    'loopback':      ('Unit Sensor A', 'Bench fixture', 'Known resistors on all 16 channels for the self-test'),
-    'dorsal_pod':    ('Unit Sensor A', 'Cable peripheral', 'LSM6DSO32 IMU on GH-6, IR LED (DNP)'),
+    'carrier':           ('Battle Console', 'Host backplane', 'USB-A x6, barrels, buck, LDO, hub socket (rev 0.3: no ESP)'),
+    'hub_module':        ('Battle Console', 'Daughterboard (tier C)', '2x USB2514B cascaded on a 2x13 header'),
+    'unit_hub':          ('Unit Sensor A', 'Wearable hub', 'ESP32-S3-MINI-1, USB-C, LiPo charger + LDO, FMG, switch port, limb GH-6'),
+    'unit_pod':          ('Unit Sensor A', 'Limb pod', '2x TLA2528 (16 ch), input RCs, IMU socket, distal 2x12 socket, GH-6 to the hub'),
+    'imu_module':        ('Unit Sensor A', 'Plug-in module', 'LSM6DSO32 on a GY-521 outline (drop-in for the MPU6050 GY-521)'),
+    'foot_adapter_r':    ('Unit Sensor A', 'Distal adapter', 'Right insole FPC-20, 16 x 200k pull-downs, ID 33k (0x12)'),
+    'foot_adapter_l':    ('Unit Sensor A', 'Distal adapter', 'Left insole (mirror-wired FPC-20), 16 x 200k pull-downs, ID 11k (0x11)'),
+    'surrogate_adapter': ('Unit Sensor A', 'Distal adapter / bench', '16 R_top/R_bot dividers, CH + power/I2C breakouts, ID 100k (0x13)'),
 }
 
 # ---------------------------------------------------------------- columns
@@ -67,19 +68,19 @@ FP_COLS = {'JLC DFM (PCB)': 'DFM PCB fingerprint', 'JLC DFM (SMT)': 'DFM SMT fin
 MANUAL_KEEP = MANUAL + ['Next action', 'Notes'] + list(FP_COLS.values())
 
 SEED_MANUAL = {   # first-time values; afterwards the workbook is the source
-    'carrier':       ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: USB skew, hub/buck layout; then JLC DFM'],
-    'hub_module':    ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: decoupling + crystals near the QFNs, USB skew; then JLC DFM'],
-    'unit_host':     ['RERUN', 'RERUN', 'TODO', 'TODO', 'TODO', 'TODO', 'Re-export gerbers + jlc/ BOM/CPL, re-run JLC DFM (vias moved since the 20:21 run)'],
-    'unit_power':    ['RERUN', 'RERUN', 'TODO', 'TODO', 'TODO', 'TODO', 'Re-run JLC DFM on the regenerated board; check D1 polarity in the preview'],
-    'unit_frontend': ['RERUN', 'RERUN', 'TODO', 'TODO', 'TODO', 'TODO', 'Upload the 21:00 jlc/ CPL (U2 now 180 deg) and re-run SMT DFM; nudge the U1 vias'],
-    'loopback':      ['TODO', 'TODO', 'TODO', 'TODO', 'N/A', 'TODO', 'First JLC DFM run'],
-    'dorsal_pod':    ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'First JLC DFM run; check LSM6DSO32 stock (12 in Oct 2026)'],
+    'carrier':           ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: USB skew, hub/buck layout; then JLC DFM'],
+    'hub_module':        ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: decoupling + crystals near the QFNs, USB skew; then JLC DFM'],
+    'unit_hub':          ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review (Unit REMAINING.md); first JLC DFM'],
+    'unit_pod':          ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review (Unit REMAINING.md); first JLC DFM; TLA2528 stock'],
+    'imu_module':        ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'First JLC DFM; LSM6DSO32 stock (12 in Oct 2026)'],
+    'foot_adapter_r':    ['TODO', 'TODO', 'TODO', 'TODO', 'N/A', 'TODO', 'First JLC DFM'],
+    'foot_adapter_l':    ['TODO', 'TODO', 'TODO', 'TODO', 'N/A', 'TODO', 'Confirm the left insole tail pinout (mirror wiring), then JLC DFM'],
+    'surrogate_adapter': ['TODO', 'TODO', 'TODO', 'TODO', 'N/A', 'TODO', 'First JLC DFM'],
 }
 SEED_NOTES = {
-    'unit_host':  'JLC DFM 2026-12-05 20:21: PCB flags all understood (USB-C pad overlap/slots, silk); SMT run used a stale CPL',
-    'unit_power': 'JLC DFM 2026-12-05 20:33 (old layout): SOT-23-5 quarter-turn and header spacing, both fixed since',
-    'unit_frontend': 'JLC DFM 20:56 (current layout): SMT U2 MCP6001 rotated wrong (JLC package is -BR) -> CPL fitted 270->180 at 21:00. PCB: pad spacing / mask-exposing-trace dangers = same-net vias 0.005-0.03 mm from U1 pins, walled in by tracks (hand nudge). J2 0.08 mm to edge and silk-to-hole are accepted.',
-    'loopback':   '1:1 print N/A: FPC print waived 2026-12-05; no other hand connector',
+    'foot_adapter_r':    '1:1 print N/A: FPC print waived 2026-12-05; the 2x12 header is checked by mating() against the pod',
+    'foot_adapter_l':    '1:1 print N/A: as foot_adapter_r',
+    'surrogate_adapter': '1:1 print N/A: only 2.54 mm headers, mating() checks the 2x12 against the pod',
 }
 
 # Items: (board, item, category, owner, blocking, status, source)
@@ -102,18 +103,15 @@ SEED_ITEMS = [
     ('hub_module', 'USB skew tuning (8 of 9 pairs over 1.25 mm)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #1'),
     ('hub_module', 'Crystal CL 12 pF unverified: get the Yangxing X322524MSB4SI datasheet', 'Design', 'Claude', 'Y', 'Open', 'datasheet_audit.md'),
     ('hub_module', 'Parts under the module stay below 8 mm (socket 8.5 mm)', 'Mechanical', 'You', 'N', 'Open', 'carrier/REMAINING.md #8'),
-    ('unit_host', 'Antenna keep-out: no pour under U1 antenna on either layer', 'Layout', 'You', 'Y', 'Open', 'Unit REMAINING.md #4'),
-    ('unit_host', 'Silkscreen: power-switch ON side, battery + at PH pin 1, tidy refs', 'Layout', 'You', 'N', 'Open', 'Unit REMAINING.md #6'),
-    ('unit_host', 'Check your LiPo lead polarity against PH pin 1 = +BATT before plugging in', 'Bring-up', 'You', 'N', 'Open', 'verification_gate.md'),
-    ('unit_host', 'GH-6 cable to the pod must be 1:1 (many prebuilt GH cables are reversed)', 'Bring-up', 'You', 'N', 'Open', 'Unit REMAINING.md #3'),
-    ('unit_host', 'Vias < 0.15 mm from pads: nudge by hand (see VV Detail)', 'Layout', 'You', 'N', 'Open', 'post_route'),
-    ('unit_power', 'Assembly preview: D1 (red LED) polarity after the 180 deg fit', 'JLC', 'You', 'Y', 'Open', 'smt_check 2026-12-05'),
-    ('unit_frontend', 'Insole tail orientation: which way it enters J2 (double-sided contacts); self-test shows a reversed tail as a permutation', 'Design', 'You', 'N', 'Open', 'Unit REMAINING.md #1'),
-    ('unit_frontend', 'Assembly preview: J2 pin 1 on the right (footprint renumbered 2026-12-05)', 'JLC', 'You', 'Y', 'Open', 'chat 2026-12-05'),
-    ('unit_frontend', 'Keep the MUX_COM / pull-down / buffer node short', 'Layout', 'You', 'N', 'Open', 'Unit REMAINING.md #5'),
-    ('unit_frontend', 'Vias < 0.15 mm from pads around the mux: nudge by hand', 'Layout', 'You', 'N', 'Open', 'post_route'),
-    ('loopback', 'FFC must be straight pin n to pin n: meter pin 7 to pin 7 before powering', 'Bring-up', 'You', 'N', 'Open', 'Unit REMAINING.md #2'),
-    ('dorsal_pod', 'LSM6DSO32 stock (12 at JLC in Oct 2026); fallback Adafruit breakout on the GH-6', 'Sourcing', 'You', 'Y', 'Open', 'Unit REMAINING.md'),
+    ('unit_hub', 'Antenna keep-out: no copper under the MINI-1 antenna on either layer', 'Layout', 'You', 'Y', 'Open', 'Unit REMAINING.md'),
+    ('unit_hub', 'Check your LiPo lead polarity against PH pin 1 = +BATT before plugging in', 'Bring-up', 'You', 'N', 'Open', 'manual_items.md F'),
+    ('unit_hub', 'GH-6 cable to the pod must be 1:1 (many prebuilt GH cables are reversed)', 'Bring-up', 'You', 'N', 'Open', 'manual_items.md F'),
+    ('unit_pod', 'TLA2528IRTER (C2866175) stock at the order quantity (IRTET was 30 on 2026-12-06)', 'Sourcing', 'You', 'Y', 'Open', 'rev_a_run_progress M1'),
+    ('unit_pod', 'Stack height: 8.5 mm distal socket (no low-profile 2x12 stocked)', 'Mechanical', 'You', 'N', 'Open', 'rev_a_run_progress M1'),
+    ('imu_module', 'LSM6DSO32 stock (12 at JLC in Oct 2026); the GY-521 (MPU6050) is the drop-in fallback', 'Sourcing', 'You', 'Y', 'Open', 'unit_board_plan 4.1'),
+    ('foot_adapter_l', 'Meter the LEFT insole tail: commons should be on pins 6/14 and GND on 11 (mirror of the right); else fix the spec', 'Design', 'You', 'Y', 'Open', 'rev_a_run_progress M6'),
+    ('foot_adapter_r', 'Insole tail orientation in J2 (double-sided contacts): a flipped tail shows as a zone permutation', 'Bring-up', 'You', 'N', 'Open', 'manual_items.md F'),
+    ('surrogate_adapter', 'Self-test: readings within surrogate_expected.json (+-24 codes)', 'Bring-up', 'You', 'N', 'Open', 'rev_a_run_progress M6'),
 ]
 
 
@@ -121,13 +119,11 @@ SEED_ITEMS = [
 # Reviewed findings that are not defects: a WARN whose detail is exactly this reads PASS ("ACCEPTED: ...").
 # Anything new or different on the same board stays WARN. (board, column): (exact detail, reason, date)
 ACCEPTED = {
-    ('dorsal_pod', 'ERC'): ("0 errors, 2 warnings ['pin_to_pin']",
-                            'SA0 and SDx tied to GND on purpose; KiCad flags any bidirectional pin sharing a net with '
-                            'the GND PWR_FLAG', '2026-12-05'),
+    ('imu_module', 'ERC'): ("0 errors, 1 warnings ['pin_to_pin']",
+                            'SDx tied to GND per the LSM6DSO32 datasheet (Table 2); KiCad flags any bidirectional pin '
+                            'sharing a net with the GND PWR_FLAG', '2026-12-06'),
     ('carrier', 'BOM audit'): ('SW_PCM12', 'SW_PCM12 marked replace for cost only (hand-soldered, not JLC-assembled); '
                                'switch to MSK12C02 at the next revision', '2026-12-05'),
-    ('unit_host', 'BOM audit'): ('SW_PCM12', 'SW_PCM12 marked replace for cost only (hand-soldered, not JLC-assembled); '
-                                 'switch to MSK12C02 at the next revision', '2026-12-05'),
 }
 
 
@@ -241,8 +237,9 @@ def readiness_rules(ws, rng):
 
 
 # ---------------------------------------------------------------- verification gate (checklist x boards)
-B = ['carrier', 'hub_module', 'unit_host', 'unit_power', 'unit_frontend', 'loopback', 'dorsal_pod']
-ESP, MODS = {'carrier', 'unit_host'}, {'carrier', 'hub_module', 'unit_host', 'unit_power', 'unit_frontend'}
+B = ['carrier', 'hub_module', 'unit_hub', 'unit_pod', 'imu_module', 'foot_adapter_r', 'foot_adapter_l', 'surrogate_adapter']
+ADAPTERS = {'foot_adapter_r', 'foot_adapter_l', 'surrogate_adapter'}
+ESP, MODS = {'unit_hub'}, {'carrier', 'hub_module', 'unit_pod', 'imu_module'} | ADAPTERS
 
 
 def only(boards, st='PASS'):
@@ -263,20 +260,19 @@ GATE = [
     ('Automated (live from Boards)', 'JLC BOM/CPL newer than the PCB', 'jlc/ timestamps', 'JLC files fresh'),
     ('Design', 'VERIFY tags resolved', 'datasheet_audit.md', {**only(B), 'hub_module': 'TODO'}),
     ('Power-on state', 'ESP EN RC; GPIO0 pull-up + BOOT; GPIO3/45/46 unloaded', 'netlist + checks.py', only(ESP)),
-    ('Power-on state', 'SNS_EN 100k gate pull-up: 3V3_SNS off through boot', 'netlist', only({'unit_frontend'})),
-    ('Power-on state', 'LDO_EN driven by the power switch, never floating', 'netlist', only({'unit_power', 'unit_host'})),
-    ('Power-on state', 'IMU_INT 10k pull-down (no I3C latch)', 'netlist', only({'dorsal_pod'})),
-    ('Power-on state', 'IR_GATE gate pull-down (driver DNP)', 'netlist', only({'dorsal_pod'})),
+    ('Power-on state', 'LDO_EN from the switch port with a 100k pull-down, never floating', 'netlist', only({'unit_hub'})),
+    ('Power-on state', 'IMU_INT 10k pull-down, exactly one per system (pod)', 'checks.py rule 7', only({'unit_pod'})),
+    ('Power-on state', 'TLA2528 ADDR: A tied to DECAP (0x17), B only to the adapter ID resistor (abs max 2.1 V)', 'checks.py rule 7', only({'unit_pod'} | ADAPTERS)),
     ('Power-on state', 'Hub RESET_N RC on module + header pin from backplane', 'netlist', only({'carrier', 'hub_module'})),
     ('Polarity', 'Barrel pin 1 (centre) = +12V, SMBJ12A cathode on +12V', 'netlist', only({'carrier'})),
-    ('Polarity', 'PH-2 pin 1 = +BATT', 'netlist', only({'unit_host'})),
-    ('Polarity', 'Your LiPo lead checked against PH pin 1 before plugging in', 'meter', only({'unit_host'}, 'TODO')),
-    ('Polarity', 'Silkscreen + marks on battery and barrel connectors', 'KiCad', only({'carrier', 'unit_host'}, 'TODO')),
-    ('Polarity', 'Polarised parts (LEDs, diodes) correct in the JLC preview', 'JLC preview', only({'carrier', 'unit_host', 'unit_power', 'dorsal_pod'}, 'TODO')),
+    ('Polarity', 'PH-2 pin 1 = +BATT', 'netlist', only({'unit_hub'})),
+    ('Polarity', 'Your LiPo lead checked against PH pin 1 before plugging in', 'meter', only({'unit_hub'}, 'TODO')),
+    ('Polarity', 'Silkscreen + marks on battery and barrel connectors', 'KiCad', only({'carrier', 'unit_hub'}, 'TODO')),
+    ('Polarity', 'Polarised parts (LEDs, diodes) correct in the JLC preview', 'JLC preview', only({'carrier', 'unit_hub'}, 'TODO')),
     ('Connectors', 'Module headers mate pin by pin (B.Cu module over F.Cu socket)', 'pcbgen mating()', only(MODS)),
-    ('Connectors', 'FPC contact side and pin 1 vs datasheet section A-A', 'datasheet + JLC preview', only({'unit_frontend', 'loopback'}, 'TODO')),
-    ('Connectors', 'FFC straight pin n to pin n (meter pin 7 to 7)', 'meter', only({'unit_frontend', 'loopback'}, 'TODO')),
-    ('Connectors', 'GH-6 cable 1:1 (prebuilt GH cables are often reversed)', 'meter', only({'unit_host', 'dorsal_pod'}, 'TODO')),
+    ('Connectors', 'FPC contact side and pin 1 vs datasheet section A-A', 'datasheet + JLC preview', only({'foot_adapter_r', 'foot_adapter_l'}, 'TODO')),
+    ('Connectors', 'Left insole tail pinout matches the mirror wiring (commons on 6/14)', 'meter', only({'foot_adapter_l'}, 'TODO')),
+    ('Connectors', 'GH-6 cable 1:1 (prebuilt GH cables are often reversed)', 'meter', only({'unit_hub', 'unit_pod'}, 'TODO')),
     ('Connectors', '1:1 paper print vs real parts', 'print', '1:1 paper print'),
     ('Layout review', 'KiCad review list done (REMAINING.md)', 'KiCad', 'KiCad review pass'),
     ('JLC', 'JLC DFM: PCB', 'JLC upload', 'JLC DFM (PCB)'),
@@ -488,7 +484,11 @@ def build(data, man, items, gate_prev=None):
     for c, h in enumerate(ih, 1):
         wi.cell(1, c, h)
     style_header(wi, 1, len(ih), [MAN_HDR] * len(ih))
-    rows = items if items else SEED_ITEMS
+    rows = SEED_ITEMS
+    if items:                    # yours, kept; boards gone from boards.json drop out, new boards get their seed items
+        have = {r[0] for r in items}
+        rows = ([r for r in items if r[0] == 'all' or r[0] in names] +
+                [r for r in SEED_ITEMS if r[0] not in have and r[0] in names])
     for r, row in enumerate(rows, 2):
         for c, v in enumerate(row, 1):
             cell = wi.cell(r, c, v)

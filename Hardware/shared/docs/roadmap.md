@@ -110,20 +110,20 @@ The MCU swap and hub split change most of the board, so **regenerate and re-rout
 - [x] Tier-A jumpers and test pads at the power, hub and ESP boundaries (2026-12-05).
 - [x] Layout, first pass (2026-12-05): `hwlib/pcbgen.py` places both boards; backplane outline, holes and rear row unchanged (`carrier_mount.json` regenerated, plus the hub module footprint). Hub module 60 × 38 mm, header on B.Cu, mating verified pad by pad. **Still yours in KiCad:** tighten hub decoupling/crystal and the buck loop to the reference layouts (`carrier/REMAINING.md`).
 - [ ] Route, post-route, DRC: **done** (Freerouting headless, 0 errors, 0 unconnected on both boards, 2026-12-05). **Length matching is yours**: 16 of 17 pair segments are over 1.25 mm skew (`carrier/REMAINING.md` item 1).
-- [ ] Mechanical: re-run the chassis fit (`build_lower.py`, after fixing its `legacy/` import), check the hub stack height (D6), USB-A test fit. Blocked on the Battle Console `.venv` (`build123d` missing). Hub stack ≈ 12 mm over the backplane (8.5 mm socket + 1.6 mm board + parts).
-- [ ] **Remove the ESP32 (2026-12-06):** drop `esp32_s3_mini1_core`, SW1-SW3, J11 expansion, LED_A/LED_B and the ESP_3V3 jumper from `gen_carrier.py`; leave the hub module's ESP_DP/DN header pins unconnected on the backplane (hub module unchanged: an empty downstream port). Regenerate, re-place, re-route; carrier `REMAINING.md` items for the ESP (antenna, BOOT placement) go away.
+- [ ] Mechanical: chassis rebuilt in the `cad` conda env (2026-12-06): polycarbonate base + printed PETG walls, rear plug openings from the rev 0.3 `carrier_mount.json`, interference check clean. Still open: USB-A test fit and the hub stack height (D6) on real parts. Hub stack ≈ 12 mm over the backplane (8.5 mm socket + 1.6 mm board + parts).
+- [x] **Remove the ESP32 (2026-12-06, done: carrier rev 0.3, e2810b1):** drop `esp32_s3_mini1_core`, SW1-SW3, J11 expansion, LED_A/LED_B and the ESP_3V3 jumper from `gen_carrier.py`; leave the hub module's ESP_DP/DN header pins unconnected on the backplane (hub module unchanged: an empty downstream port). Regenerate, re-place, re-route; carrier `REMAINING.md` items for the ESP (antenna, BOOT placement) go away.
 
 ## Phase 3: Unit Sensor Rev A
 Rewritten 2026-12-06 (v1 Phase 3 boards superseded). Spec: `Unit_Sensor/unit_board_plan.md` v2. Run plan: `rev_a_run_plan.md`.
 
 - [x] Contracts: `limb_port.json`, `distal_port.json`, `imu_socket.json` (2026-12-06).
-- [ ] Parts: TLA2528IRTET, 2x12 2.54 mm low-profile socket + header, 1x8 socket, GH-3, 0805 200k, 1 nF, 11k/33k/100k ID resistors, panel switch reference; LCSC numbers + stock in `parts.csv`.
-- [ ] Blocks: `tla2528_adc`, `adc_input_rc`, `imu_socket_gy521`, `imu_module_lsm6dso32`, `power_switch_port`, `limb_port_host`, `distal_adapter_template` + `test_blocks.py` cases.
-- [ ] `gen_unit_hub.py` + PCB: monolithic hub, ≈ 50 × 35 mm, edge placement per plan §3.
-- [ ] `gen_pod.py` + PCB: ≈ 36 × 28 mm; `gen_imu_module.py` + PCB.
-- [ ] `gen_adapter.py` + specs: foot R, foot L (mirror flag), surrogate (+ `surrogate_expected.json`).
-- [ ] `boards.json`: add the new boards, remove the v1 unit boards (archive their folders under `Unit_Sensor/KiCAD/archive_v1/`); `checks.py` clean on all; `pcb_status.xlsx` regenerated.
-- [ ] Unit `REMAINING.md` rewritten for the new boards.
+- [x] Parts (2026-12-06, M1; TLA2528IRTER C2866175, 8.5 mm socket: no low-profile 2x12 stocked): TLA2528IRTET, 2x12 2.54 mm low-profile socket + header, 1x8 socket, GH-3, 0805 200k, 1 nF, 11k/33k/100k ID resistors, panel switch reference; LCSC numbers + stock in `parts.csv`.
+- [x] Blocks (2026-12-06, M2; the adapter template lives in `gen_adapter.py`): `tla2528_adc`, `adc_input_rc`, `imu_socket_gy521`, `imu_module_lsm6dso32`, `power_switch_port`, `limb_port_host`, `distal_adapter_template` + `test_blocks.py` cases.
+- [x] `gen_unit_hub.py` + PCB (2026-12-06, M4: 52 × 37 mm, clean): monolithic hub, ≈ 50 × 35 mm, edge placement per plan §3.
+- [x] Pod + IMU module (2026-12-06, M5: `gen_unit_pod.py` + `gen_unit_pod_pcb.py`; pod 40 × 30.5 mm, IMU 21 × 16 mm, both clean; distal geometry frozen).
+- [x] (2026-12-06, M6, all clean; left-insole pinout to confirm) `gen_adapter.py` + specs: foot R, foot L (mirror flag), surrogate (+ `surrogate_expected.json`).
+- [x] (2026-12-06) `boards.json`: add the new boards, remove the v1 unit boards (archive their folders under `Unit_Sensor/KiCAD/archive_v1/`); `checks.py` clean on all; `pcb_status.xlsx` regenerated.
+- [x] Unit `REMAINING.md` rewritten for the new boards (2026-12-06).
 
 ## Phase 4: verification gate (every board, before ordering)
 
