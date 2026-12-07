@@ -8,6 +8,8 @@ Run commands from `Hardware/`. Close a board in KiCad before running any tool on
 
 ## Rev A (2026-12-06): your steps for the new boards
 
+**Step-by-step detail for everything below: [`rev_a_order_steps.md`](rev_a_order_steps.md).**
+
 The wearable Rev A replaced the v1 unit boards (archived in `Unit_Sensor/KiCAD/archive_v1/`, don't order them). New or regenerated boards: **carrier rev 0.3** (no ESP), **unit_hub**, **unit_pod**, **imu_module**, **foot_adapter_r**, **foot_adapter_l**, **surrogate_adapter**. The hub module is unchanged.
 
 1. **Meter the left insole tail** (blocking for `foot_adapter_l`). The left adapter is mirror-wired: it expects the sensor commons on FPC pins **6 and 14** and GND on **11** (the right insole: 7/15 and 10). If the left tail has its commons on 7/15 too, don't order the left adapter. Tell Claude, and the spec changes.
