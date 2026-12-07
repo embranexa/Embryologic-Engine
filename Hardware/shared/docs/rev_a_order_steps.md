@@ -71,7 +71,12 @@ All 15 High Speed pairs are **ripped up**: carrier HOST + P1-P6 (7), hub_module 
 
 **Carrier HOST, long run:** from J12 pins 21 (D+, top) / 22 (D−) with the diff pair router, east, under U4, up its east side to **pin 1 (D+, 218.4 / 112.2) and pin 3 (D−, 218.4 / 110.3)**. Inside the USBLC6, 1 = 6 and 3 = 4, so the ESD sits in line (connector into the west pins, header out of the east), and with D+ on top at J12 the lines never cross.
 
-**Carrier P1-P6 (USB-A):** no flip join; the pair goes straight from the USB-A pads to the header pins, through the port's ESD pads if it has them, with the same in-line idea.
+**Carrier P1-P6 (USB-A):** the ESD chips U5-U10 were rotated 90° and moved 0.8 mm toward the header (2026-12-06), so each line runs straight through its own two ESD pins:
+- **D+:** USB-A pin 3 straight down into ESD **pin 6** (top row, left), on to **pin 1** (bottom row, left), then on toward the header.
+- **D−:** USB-A pin 2 straight down into **pin 4** (top row, right), on to **pin 3** (bottom row, right).
+- Already done, leave alone: VBUS (pin 5, top middle) has its via between the lines, and GND (pin 2, bottom middle) has its via below the chip. The pair splits around those for about 4 mm; that's the USBLC6 datasheet layout.
+- Below the ESD, join the pair to the existing run (the cut ends, flagged as "dangling track" in DRC). If a cut end points the wrong way, delete back to a straight piece and rejoin from there.
+- **Header end:** J12 has D+ on the top-row pin and D− on the row below it, which the diff pair router can't land on. Bring the pair in coupled, then finish the last 1-2 mm with the single-track router (`X`): D+ to the top pin, D− to the bottom pin, passing beside the top pin between the columns.
 
 **After each board:**
 1. `B` (refill zones), then Inspect → Design Rules Checker: 0 errors, 0 unconnected.
