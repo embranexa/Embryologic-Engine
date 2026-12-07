@@ -29,7 +29,7 @@ ORIGIN = (100.0, 100.0)
 mm, MM = pcbnew.FromMM, pcbnew.ToMM
 
 # name, track, clearance, via_d, via_drill, diff_w, diff_gap, patterns. USB: 90 ohm on JLC04161H-7628 outer layer
-# (~0.19 / 0.13 mm, roadmap JLC capabilities: confirm in JLC's impedance calculator before ordering).
+# (~0.19 / 0.13 mm, a rough default; the carrier/hub_module use 0.20 / 0.10 from JLC's calculator, see gen_carrier_pcb.py).
 DEFAULT_CLASSES = [
     ('Default', 0.2, 0.15, 0.6, 0.3, 0.2, 0.2, []),
     ('USB', 0.19, 0.13, 0.6, 0.3, 0.19, 0.13, ['*_DP', '*_DN']),

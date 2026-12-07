@@ -46,14 +46,44 @@ General rules:
   ```
   Re-running `jlc.py` matters whenever you move a part: the CPL holds part positions.
 
+### 2.0 USB pairs (carrier + hub_module), blocking
+
+All 15 High Speed pairs are **ripped up**: carrier HOST + P1-P6 (7), hub_module HOST + HUBB + P1-P6 (8). The autorouter had routed every pair as two independent nets (0-14 % coupled, so ≈ 150 Ω instead of 90, and up to 14 mm of real skew), and meanders on top of that wouldn't fix it. Each board opens with only these pairs' ratsnest lines missing (carrier 44 unconnected items, hub_module 16) and no new DRC errors.
+
+**Not these:** hub_module `ESP_DP/DN` (hub B port 4, open on the backplane since rev 0.3: kept as routed) and the unit hub's USB-C (the ESP32-S3 is Full Speed, 12 Mb/s, where impedance and skew don't matter).
+
+**Net class (already set):** USB = 0.20 mm traces, 0.10 mm gap = 90 Ω differential on F.Cu over the solid GND plane In1 (step 3.4). `<board>.kicad_dru` allows the 0.10 gap inside a pair; 0.13 mm applies to every other net.
+
+**Order:** HOST on both boards first (everything goes through it; it also teaches you the router), then HUBB, then carrier P1-P6, then hub_module P1-P6.
+
+**Per pair:**
+1. **F.Cu** (`PgUp`), **Route → Differential Pair** (`6`). Toolbar: track and gap set to "use netclass values". Click either pad of the pair. KiCad pairs `X_DP` with `X_DN` from the names; if it says the net isn't part of a pair, tell Claude.
+2. Route the pair coupled the whole way: 45° bends, **no vias**, ≥ 0.5 mm from other signals. The router separates the lines only at the pins. Narrowing to fit QFN pads (hub_module) is fine.
+3. If something truly blocks F.Cu: one via per line, side by side, with a GND via right next to them. Avoid B.Cu runs: In2 under them has a +5V island, and a pair over a plane split loses its impedance.
+4. Each board's half of a pair is a segment of its own (skew adds across the header): route and tune each board on its own.
+
+**Carrier HOST (the USB-C), connector end**, about 5 mm of copper, with the single-track router (`X`) at 0.20 mm:
+- J4 pads alternate at 0.5 mm pitch, all at y = 107.6: **B6 D+ (x 214.1), A7 D− (214.6), A6 D+ (215.1), B7 D− (215.6)**.
+- **D+:** join A6 to B6 just **above** the pad row (toward the mouth); leave from B6 going down.
+- **D−:** join A7 to B7 **below** the pad row (clear of D+, which leaves from B6); leave going down, right of D+.
+- Down to the ESD chip U4 (USBLC6-2SC6), **west** column: **D− to pin 4 (216.1 / 110.3), D+ to pin 6 (216.1 / 112.2)**. VBUS pin 5 sits between them.
+- Each A-B join under about 2 mm (the USB-C flip stubs: unavoidable and harmless at that size).
+
+**Carrier HOST, long run:** from J12 pins 21 (D+, top) / 22 (D−) with the diff pair router, east, under U4, up its east side to **pin 1 (D+, 218.4 / 112.2) and pin 3 (D−, 218.4 / 110.3)**. Inside the USBLC6, 1 = 6 and 3 = 4, so the ESD sits in line (connector into the west pins, header out of the east), and with D+ on top at J12 the lines never cross.
+
+**Carrier P1-P6 (USB-A):** no flip join; the pair goes straight from the USB-A pads to the header pins, through the port's ESD pads if it has them, with the same in-line idea.
+
+**After each board:**
+1. `B` (refill zones), then Inspect → Design Rules Checker: 0 errors, 0 unconnected.
+2. Save, **close KiCad**, then from `Battle_Console/KiCAD/carrier/`:
+   `/usr/bin/python3 -c "import sys; sys.path.insert(0,'../../../shared/pcb/hwlib'); from pcbgen import post_route; print(post_route('carrier.kicad_pcb', check_only=True))"`
+   (same with `../hub_module/hub_module.kicad_pcb`). Target: every pair under 1.25 mm. This number counts total copper per net, stubs included, so 1-2 mm left over from the USB-C flip joins is fine on HOST.
+3. Over target: **Route → Tune Skew of a Differential Pair** (`9`), click the pair, right-click → Length Tuning Settings: target skew 0, tolerance ±0.5 mm. Drag along the pair where the mismatch comes from (usually a corner where one line runs on the outside); KiCad meanders the shorter line. Keep meanders ≥ 0.13 mm from other nets.
+4. From `Hardware/`: `/usr/bin/python3 shared/pcb/hwlib/via_fix.py <board>.kicad_pcb` (normally does nothing; it catches a via nudged onto a pad).
+
 ### 2.1 carrier (blocking items 1-3)
 
-1. **USB skew.** For each pair, worst first (HOST 23.6 mm, P2 11.4 mm, then the rest at 4.5-9.2 mm):
-   - Route → **Tune Skew of a Differential Pair**, click the pair. Right-click → **Length Tuning Settings**: target skew 0, tolerance ±0.5 mm. Then sweep along the *shorter* line to add meanders. Put meanders near the end where the mismatch comes from (usually a connector or a layer change).
-   - Keep meanders out of the pair's 0.13 mm gap region of other nets; amplitude about 3× the trace width.
-   - Check all pairs afterwards from `Battle_Console/KiCAD/carrier/`:
-     `/usr/bin/python3 -c "import sys; sys.path.insert(0,'../../../shared/pcb/hwlib'); from pcbgen import post_route; print(post_route('carrier.kicad_pcb', check_only=True))"`
-     Target: every pair under 1.25 mm.
+1. **USB pairs:** step 2.0.
 2. **Buck loop** (TPS565208, datasheet §10.2). Today: SW pin to L1 about 20 mm, bootstrap cap 16 mm, input cap 4.8 mm; the target is 1-3 mm for all three.
    - Move L1 so its pad sits right at U2's SW pin; the bootstrap cap (C8) straddling the BST and SW pins; the input caps (C5/C6) with their pads at VIN and GND, on the same layer as U2; the output caps right after L1.
    - Delete the old tracks of those nets (select a track, `U` to select the whole connection, Delete), route them short and wide (SW net ≥ 0.8 mm, as a small copper polygon if you like), with GND vias next to each cap's GND pad.
@@ -65,9 +95,8 @@ General rules:
 ### 2.2 hub_module
 
 1. **Decide the exposed-pad thermal vias** (manual_items.md A1). Recommended: accept, and write "EP vias accepted" in the hub_module Notes cell. The alternative is "epoxy filled & capped" vias on this board only (extra cost).
-2. **USB skew**, as 2.1.1 (8 of 9 pairs over 1.25 mm). Skew adds across the header, so tune each board's segment on its own.
-3. *Optional:* 4 hole-to-hole warnings (via pairs 0.44-0.49 mm apart, all on USB nets). JLC's DFM didn't flag them last time; to clear them, double-click each warning in the DRC dialog, then drag the via (`G`) about 0.1 mm away from the other.
-4. **Already resolved, mark these Items `Done`:** "Decoupling: nearest 100 nF is 6.5-12 mm" (fixed in d589f2f: 2.0-4.4 mm, crystals < 5 mm; glance at it to confirm) and "Crystal CL 12 pF unverified" (it is 20 pF; load caps are 33 pF).
+2. **USB pairs:** step 2.0. (The 4 hole-to-hole warnings were USB vias and went with the rip-up.)
+3. **Already resolved, mark these Items `Done`:** "Decoupling: nearest 100 nF is 6.5-12 mm" (fixed in d589f2f: 2.0-4.4 mm, crystals < 5 mm; glance at it to confirm) and "Crystal CL 12 pF unverified" (it is 20 pF; load caps are 33 pF).
 
 ### 2.3 unit_hub
 
@@ -127,11 +156,11 @@ Record `PASS` / `WARN` / `FAIL` in **JLC DFM (PCB)** and **JLC DFM (SMT)**, then
 
 The pod / adapter stack heights assume 1.6 mm boards: don't change the thickness.
 
-### 3.4 Impedance check (carrier + hub_module, before paying)
+### 3.4 Impedance check ✅ done 2026-12-06
 
-1. jlcpcb.com → Tools → **Impedance Calculator**: 4 layers, 1.6 mm, JLC04161H-7628, outer 1 oz / inner 0.5 oz.
-2. Differential pair, coplanar off, L1 referenced to L2. Enter width **0.19 mm**, gap **0.13 mm**.
-3. 85-95 Ω: fine. Outside that: note the width/gap it suggests for 90 Ω and tell Claude (the USB net class changes and both boards get re-routed, which also means redoing the skew tuning, so do this check **before** step 2.1).
+JLC's calculator works from the impedance: give it 90 Ω and a spacing, and it returns the width. On JLC04161H-7628 (4 layers, 1.6 mm, outer 1 oz / inner 0.5 oz, differential, non-coplanar, L1 over L2): gap 0.10 → width 0.204, 0.13 → 0.269, 0.15 → 0.305. The USB net class on the carrier and hub_module is now **0.20 / 0.10 mm**. `<board>.kicad_dru` allows the 0.10 gap inside a pair, and 0.13 mm still applies to every other net.
+
+The autorouter doesn't couple pairs (0-14 % of each pair runs coupled on both boards), so the impedance only holds where a pair is hand-routed with the differential pair router (step 2.1).
 
 **Done when:** every board's DFM columns read `PASS` (or `WARN` with only expected flags).
 

@@ -38,13 +38,16 @@ SOCKET_PIN1 = (41.0, 27.0)       # J12 pin 1, backplane frame; pins run +x
 HUB_W, HUB_L = 60.0, 38.0        # hub module outline
 HUB_AT = (29.0, 22.0)            # hub module top-left corner over the backplane
 
+# USB: 90 ohm differential on JLC04161H-7628, L1 over L2 (JLC impedance calculator 2026-12-06: gap 0.10 -> width
+# 0.204). The intra-pair 0.10 gap is allowed by <board>.kicad_dru; 0.13 to every other net.
+USB_90 = ('USB', 0.20, 0.13, 0.6, 0.3, 0.20, 0.10, ['*_DP', '*_DN'])
 CLASSES = [
-    DEFAULT_CLASSES[0], DEFAULT_CLASSES[1],
+    DEFAULT_CLASSES[0], USB_90,
     ('Power', 0.8, 0.2, 0.8, 0.4, 0.2, 0.2, ['+12V', '+5V', 'VIN_RAW', 'VIN_F', 'BUCK_SW', 'BUCK_VIN', 'BUCK_VOUT']),
     ('Rail', 0.4, 0.2, 0.6, 0.3, 0.2, 0.2, ['+3V3', 'HUB_3V3', 'P?_VBUS']),
 ]
 # hub module: +3V3 starts at 0.25 mm (USB2514B QFN pads are 0.25 wide at 0.5 pitch); post_route widens it
-HUB_CLASSES = [('Default', 0.2, 0.2, 0.6, 0.3, 0.2, 0.2, []), DEFAULT_CLASSES[1],
+HUB_CLASSES = [('Default', 0.2, 0.2, 0.6, 0.3, 0.2, 0.2, []), USB_90,
                ('Rail', 0.25, 0.15, 0.6, 0.3, 0.2, 0.2, ['+3V3'])]
 
 

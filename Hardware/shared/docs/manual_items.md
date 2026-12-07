@@ -13,7 +13,7 @@ Run commands from `Hardware/`. Close a board in KiCad before running any tool on
 The wearable Rev A replaced the v1 unit boards (archived in `Unit_Sensor/KiCAD/archive_v1/`, don't order them). New or regenerated boards: **carrier rev 0.3** (no ESP), **unit_hub**, **unit_pod**, **imu_module**, **foot_adapter_r**, **foot_adapter_l**, **surrogate_adapter**. The hub module is unchanged.
 
 1. ~~Meter the left insole tail~~ **Done 2026-12-06** (read visually): left commons on 7/15, right on 6/14. The specs were swapped to match (foot_adapter_l = base wiring, foot_adapter_r = mirror) and both adapters regenerated.
-2. **KiCad review pass:** `Unit_Sensor/KiCAD/REMAINING.md` (hub silkscreen, antenna, pod keying) and `Battle_Console/KiCAD/carrier/REMAINING.md` (USB skew, buck loop).
+2. **KiCad review pass:** `Unit_Sensor/KiCAD/REMAINING.md` (hub silkscreen, antenna, pod keying) and `Battle_Console/KiCAD/carrier/REMAINING.md` (USB pairs, buck loop).
 3. **Re-export and DFM** (section C) for every board above. The JLC BOM/CPL files are already in each board's `jlc/` folder (regenerated 2026-12-06).
 4. **Assembly preview** (D2): check the rotations JLC's footprints corrected: **unit_pod U1/U2 (TLA2528) 0 → 90**, **unit_hub D3 0 → 180**, **hub_module RN1-4 90 → 270**.
 5. **Stock** (D3): TLA2528IRTER C2866175 (2 per pod), LSM6DSO32 (1 per IMU module; the GY-521 you have is the fallback), and the extended-part counts: hub 8, pod 2, IMU 1, foot R 1, foot L 2, surrogate 0.
@@ -63,43 +63,11 @@ thread itself into 2.36 mm aluminium.
 
 ## B. Layout touch-ups in KiCad (after Claude's batch)
 
-### B1. USB differential-pair skew (carrier + hub_module), blocking
-USB 2.0 high speed wants each D+/D− pair matched to about 1.25 mm (roughly 7 ps). The **VV Detail** sheet lists the pairs over that, under "USB pairs".
+### B1. USB pairs (carrier + hub_module), blocking
+Replaced 2026-12-06: the pairs were autorouted uncoupled, so all 15 were ripped up to be hand-routed as 90 Ω differential pairs (0.20 / 0.10 mm). The full procedure, HOST walkthrough included, is in `rev_a_order_steps.md` step 2.0.
 
-**Priority:**
-- **First:** the `HOST` pair (ESP32 / upstream into the hub) and the `HUBB` pairs, because they carry everything.
-- **Then:** the downstream ports, worst first (P5, P1, P6 on the carrier).
-- **Unit boards:** their USB is full speed, so skew there doesn't matter.
-
-**Steps, per pair:**
-1. Open the board in KiCad's PCB editor.
-2. Choose **Route → Tune Skew of a Differential Pair** (shortcut: `9`, or the toolbar's meander-skew icon).
-3. In the tool's properties (**E** while the tool is active):
-   - target skew = 0 mm;
-   - tolerance = 0.5 mm;
-   - min amplitude = 0.2 mm;
-   - max amplitude = 1.0 mm;
-   - spacing = 0.6 mm.
-4. Click the **shorter** trace of the pair, on a straight run away from vias and pads, and drag along it. Meanders
-   grow until the status pop-up shows the skew inside tolerance. Click to commit, then press Esc.
-5. Put meanders near the end that is mismatched, usually close to the connector or the hub pin where one trace takes
-   the longer way round.
-6. If there's no room on that segment, pick another straight segment on the same layer.
-
-**After all pairs:**
-1. Press **B** to refill zones.
-2. Run **Inspect → Design Rules Checker** and confirm 0 errors and 0 unconnected.
-3. Save, close, and from `Hardware/` run:
-   ```
-   /usr/bin/python3 shared/pcb/hwlib/via_fix.py Battle_Console/KiCAD/carrier/carrier.kicad_pcb
-   /usr/bin/python3 shared/pcb/hwlib/via_fix.py Battle_Console/KiCAD/hub_module/hub_module.kicad_pcb
-   ```
-   (Normally these do nothing; they catch any via you nudged onto a pad.)
-4. Then do section C for those boards.
-
-### B2. HOST pair length (carrier), optional
-The HOST pair is about 80 mm. That's fine for USB 2.0 (the limit is far longer), so only shorten it if you're moving
-parts anyway. Use the same tool as B1, but tune the pair length instead: **Route → Tune Length of a Differential Pair** (`8`).
+### B2. ~~HOST pair length~~
+Superseded by B1: HOST gets re-routed anyway.
 
 ### B3. Silkscreen polish (carrier, unit_hub; the unit_host notes below are v1, archived)
 Claude's automatic pass moves reference designators off pads and holes, and hides any that can't fit. Your part:
@@ -118,13 +86,8 @@ Claude's automatic pass moves reference designators off pads and holes, and hide
    lands on pads, so it's cosmetic, not fatal.
 3. To move a reference instead: select it, press **M**, and place it. To rotate it, press **R**.
 
-### B4. Hole-to-hole DRC warnings (hub_module: 4 USB via pairs at 0.44-0.49 mm), optional
-Each of these is a router via about 0.4–0.5 mm from another hole. JLC's limit is 0.5 mm wall to wall for PTH, so they pass DFM.
-
-**To clear one:**
-1. Open the DRC, double-click the warning, and drag the via (press **G** to drag with its tracks) about 0.3 mm away
-   from the other hole.
-2. Refill zones and re-run the DRC.
+### B4. ~~Hole-to-hole DRC warnings (hub_module)~~
+Gone: all four were USB vias, removed with the B1 rip-up. Don't add vias to the re-routed pairs and they stay gone.
 
 ---
 

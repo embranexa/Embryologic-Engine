@@ -68,8 +68,8 @@ FP_COLS = {'JLC DFM (PCB)': 'DFM PCB fingerprint', 'JLC DFM (SMT)': 'DFM SMT fin
 MANUAL_KEEP = MANUAL + ['Next action', 'Notes'] + list(FP_COLS.values())
 
 SEED_MANUAL = {   # first-time values; afterwards the workbook is the source
-    'carrier':           ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: USB skew, hub/buck layout; then JLC DFM'],
-    'hub_module':        ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: decoupling + crystals near the QFNs, USB skew; then JLC DFM'],
+    'carrier':           ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: hand-route USB pairs (step 2.0), buck layout; then JLC DFM'],
+    'hub_module':        ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: decoupling + crystals near the QFNs, hand-route USB pairs (step 2.0); then JLC DFM'],
     'unit_hub':          ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review (Unit REMAINING.md); first JLC DFM'],
     'unit_pod':          ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review (Unit REMAINING.md); first JLC DFM; TLA2528 stock'],
     'imu_module':        ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'First JLC DFM; LSM6DSO32 stock (12 in Oct 2026)'],
@@ -90,7 +90,7 @@ SEED_ITEMS = [
     ('all', 'Live stock at the order quantity; accept the extended-part count', 'Sourcing', 'You', 'Y', 'Open', 'roadmap Phase 4'),
     ('all', 'Fill the footprint cache for NOT CHECKED parts: smt_check.py <pcb> --fetch', 'Verification', 'You', 'N', 'Open', 'smt_check.py'),
     ('all', 'SW_PCM12 still "replace": add an MSK12C02 footprint before switching (carrier SW1, host SW1)', 'Sourcing', 'Claude', 'N', 'Open', 'parts.csv'),
-    ('carrier', 'USB skew: Route > Tune Skew on each pair, worst first (8 pairs over 1.25 mm)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #1'),
+    ('carrier', 'USB pairs: ripped up (were uncoupled); hand-route HOST + P1-P6 as 90 ohm diff pairs, 0.20/0.10 (rev_a_order_steps 2.0)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #1'),
     ('carrier', 'HOST pair ~80 mm: shorten if anything is re-placed', 'Layout', 'You', 'N', 'Open', 'carrier/REMAINING.md #2'),
     ('carrier', 'Buck: tighten input cap / IC / inductor loop (TPS565208 datasheet section 10.2)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #4'),
     ('carrier', 'ESP antenna: no copper under it on any layer', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #5'),
@@ -100,7 +100,7 @@ SEED_ITEMS = [
     ('carrier', 'Vias < 0.15 mm from pads: nudge by hand (see VV Detail)', 'Layout', 'You', 'N', 'Open', 'post_route'),
     ('hub_module', 'Move 100 nF decoupling to the VDD pins, crystals within ~5 mm of XTALIN/XTALOUT, re-route', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #3'),
     ('hub_module', 'RN strap arrays next to the PRTPWR pins (routing walled in once; re-routed)', 'Layout', 'You', 'N', 'Open', 'chat 2026-12-05'),
-    ('hub_module', 'USB skew tuning (8 of 9 pairs over 1.25 mm)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #1'),
+    ('hub_module', 'USB pairs: ripped up; hand-route HOST, HUBB, P1-P6 as 90 ohm diff pairs (rev_a_order_steps 2.0)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #1'),
     ('hub_module', 'Crystal CL 12 pF unverified: get the Yangxing X322524MSB4SI datasheet', 'Design', 'Claude', 'Y', 'Open', 'datasheet_audit.md'),
     ('hub_module', 'Parts under the module stay below 8 mm (socket 8.5 mm)', 'Mechanical', 'You', 'N', 'Open', 'carrier/REMAINING.md #8'),
     ('unit_hub', 'Antenna keep-out: no copper under the MINI-1 antenna on either layer', 'Layout', 'You', 'Y', 'Open', 'Unit REMAINING.md'),
