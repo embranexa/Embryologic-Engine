@@ -1,0 +1,1 @@
+keyboard: 28.5cm W x 12cm x 2cm H

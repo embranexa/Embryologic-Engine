@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "hwlib")(type "KiCad")(uri "${KIPRJMOD}/../../../../shared/pcb/footprints/hwlib.pretty")(options "")(descr "Hardware/shared/pcb/footprints"))
+)

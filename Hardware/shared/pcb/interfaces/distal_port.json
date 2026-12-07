@@ -1,0 +1,266 @@
+{
+ "name": "distal_port",
+ "board_host": "unit_pod",
+ "board_module": "any adapter (foot_adapter_l, foot_adapter_r, surrogate_adapter, future glove)",
+ "doc": "Limb pod <-> transducer adapter. Frozen interface: an adapter presents up to 16 voltages 0-3.3 V (dividers live on the adapter), may use +3V3 for its sensors, and sets its ID with one resistor from ADDR_B to GND. Active adapters may also use SDA/SCL/AUX_INT. unit_board_plan.md v2 section 4.",
+ "host_part": "J_SKT_2x12_2.54",
+ "module_part": "J_HDR_2x12_2.54",
+ "mating": "Adapter header on the adapter BACK side (pins down) into the pod socket (pod FRONT side); KiCad numbering on both, adapter footprint flipped to B.Cu so pin n lands on pin n. Keyed by asymmetric M2 screw holes (the adapter only fits one way) plus pin-1 silk on both boards. Two M2 screws clamp adapter + pod into the enclosure.",
+ "adapter_ids": {
+  "none (ADDR_B open)": "0x10",
+  "foot_adapter_l (11k)": "0x11",
+  "foot_adapter_r (33k)": "0x12",
+  "surrogate_adapter (100k)": "0x13"
+ },
+ "limits": {
+  "channels": 16,
+  "v_range": "0 to +3V3",
+  "source_impedance": "any; pod has 1k series + 1 nF per channel",
+  "sensor_current_ma": 50
+ },
+ "pins": [
+  {
+   "pin": 1,
+   "net": "+3V3",
+   "kind": "rail",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 50,
+   "note": "Sensor supply for the adapter (insole commons, pot ends)"
+  },
+  {
+   "pin": 2,
+   "net": "GND",
+   "kind": "gnd"
+  },
+  {
+   "pin": 3,
+   "net": "CH0",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC A (0x17) AIN0"
+  },
+  {
+   "pin": 4,
+   "net": "CH1",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC A (0x17) AIN1"
+  },
+  {
+   "pin": 5,
+   "net": "CH2",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC A (0x17) AIN2"
+  },
+  {
+   "pin": 6,
+   "net": "CH3",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC A (0x17) AIN3"
+  },
+  {
+   "pin": 7,
+   "net": "CH4",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC A (0x17) AIN4"
+  },
+  {
+   "pin": 8,
+   "net": "CH5",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC A (0x17) AIN5"
+  },
+  {
+   "pin": 9,
+   "net": "CH6",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC A (0x17) AIN6"
+  },
+  {
+   "pin": 10,
+   "net": "CH7",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC A (0x17) AIN7"
+  },
+  {
+   "pin": 11,
+   "net": "CH8",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC B (adapter-addressed) AIN0"
+  },
+  {
+   "pin": 12,
+   "net": "CH9",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC B (adapter-addressed) AIN1"
+  },
+  {
+   "pin": 13,
+   "net": "CH10",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC B (adapter-addressed) AIN2"
+  },
+  {
+   "pin": 14,
+   "net": "CH11",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC B (adapter-addressed) AIN3"
+  },
+  {
+   "pin": 15,
+   "net": "CH12",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC B (adapter-addressed) AIN4"
+  },
+  {
+   "pin": 16,
+   "net": "CH13",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC B (adapter-addressed) AIN5"
+  },
+  {
+   "pin": 17,
+   "net": "CH14",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC B (adapter-addressed) AIN6"
+  },
+  {
+   "pin": 18,
+   "net": "CH15",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "ADC B (adapter-addressed) AIN7"
+  },
+  {
+   "pin": 19,
+   "net": "GND",
+   "kind": "gnd"
+  },
+  {
+   "pin": 20,
+   "net": "+3V3",
+   "kind": "rail",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 50
+  },
+  {
+   "pin": 21,
+   "net": "SDA",
+   "kind": "signal",
+   "dir": "bidir",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "Same bus as the limb port: active adapters only"
+  },
+  {
+   "pin": 22,
+   "net": "SCL",
+   "kind": "signal",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 1
+  },
+  {
+   "pin": 23,
+   "net": "AUX_INT",
+   "kind": "signal",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "Open-drain, active low; pull-up on the hub"
+  },
+  {
+   "pin": 24,
+   "net": "ADDR_B",
+   "kind": "analog",
+   "dir": "module->host",
+   "v": 1.8,
+   "i_ma": 0,
+   "note": "TLA2528 ADC B ADDR pin. Adapter fits ONE resistor ADDR_B -> GND (open/11k/33k/100k, 5 %); sampled at ADC power-up; abs max 2.1 V, never tie to +3V3"
+  }
+ ],
+ "geometry": {
+  "frame": "pod top view, mm from the pod top-left corner, x right, y down. Adapters use the same frame: their outline spans x 0..pod_w from adapter_top downward; header J (adapter, B.Cu) pin n sits on socket pin n.",
+  "pod_w": 40.0,
+  "pod_l": 30.5,
+  "socket_pin1": [
+   6.03,
+   25.2
+  ],
+  "socket_pin2": [
+   6.03,
+   27.74
+  ],
+  "socket_pin3": [
+   8.57,
+   25.2
+  ],
+  "holes": [
+   [
+    1.69,
+    25.2
+   ],
+   [
+    38.28,
+    25.2
+   ]
+  ],
+  "hole_d": 2.2,
+  "keying": "both holes on the pin-1 row: rotated 180 deg they land 2.54 mm off",
+  "adapter_top": 23.3,
+  "imu_module_outline": [
+   9.5,
+   6.8,
+   21.0,
+   16.0
+  ],
+  "stack": "pod 1.6 + socket 8.5 + header plastic 2.5 + adapter 1.6 (~14.2 mm + parts)"
+ }
+}

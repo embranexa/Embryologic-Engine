@@ -1,0 +1,19 @@
+{
+ "name": "surrogate_adapter",
+ "title": "Unit Sensor Rev A surrogate adapter (self-test + glove bench)",
+ "id": "100k",
+ "size": [40.0, 33.0],
+ "doc": "Per channel an R_top (+3V3 -> CH) and R_bot (CH -> GND) 0805 pair plus a breakout pin. Self-test: the fitted values below give 14 distinct readings (min 61 codes apart at 12 bits; 1 % parts move a reading <= 20 codes), CH5 = 10k/10k stands in for a pot at mid-rail, CH7 and CH15 have R_bot only (an unplugged sensor: reads 0). Glove bench: remove the R_tops, keep or swap the R_bots as pull-downs and wire sensors to the CH pins.",
+ "dividers": {
+  "CH0": ["220k", "10k"], "CH1": ["10k", "200k"], "CH2": ["100k", "10k"], "CH3": ["10k", "100k"],
+  "CH4": ["47k", "10k"], "CH5": ["10k", "10k"], "CH6": ["10k", "47k"], "CH7": [null, "100k"],
+  "CH8": ["220k", "100k"], "CH9": ["47k", "200k"], "CH10": ["200k", "100k"], "CH11": ["100k", "220k"],
+  "CH12": ["220k", "200k"], "CH13": ["100k", "200k"], "CH14": ["200k", "220k"], "CH15": [null, "100k"]
+ },
+ "dnp_top_value": "10k",
+ "breakout": [
+  {"ref": "J2", "part": "J_HDR_1x08_2.54", "value": "CH0-7", "pins": ["CH0", "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7"]},
+  {"ref": "J3", "part": "J_HDR_1x08_2.54", "value": "CH8-15", "pins": ["CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15"]},
+  {"ref": "J4", "part": "J_HDR_1x06_2.54", "value": "PWR/I2C", "pins": ["+3V3", "GND", "SDA", "SCL", "AUX_INT", "GND"]}
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "name": "imu_socket",
+ "board_host": "unit_pod",
+ "board_module": "imu_module (LSM6DSO32) or a COTS GY-521 (MPU6050)",
+ "doc": "Plug-in IMU in the GY-521 1x8 pinout so the user-proven MPU6050 breakout is a drop-in fallback for the custom LSM6DSO32 module. Firmware picks the driver from WHO_AM_I at 0x6A (LSM) or 0x68 (MPU).",
+ "host_part": "J_SKT_1x08_2.54",
+ "module_part": "J_HDR_1x08_2.54",
+ "mating": "Vertical socket on the pod; module lies parallel above the pod and is clamped by the enclosure (no wobble: vibration on a socketed IMU shows up in the data). GY-521 order, pin 1 = VCC.",
+ "pins": [
+  {
+   "pin": 1,
+   "net": "+3V3",
+   "kind": "rail",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 10,
+   "note": "GY-521 VCC (its onboard LDO runs from 3.3 V)"
+  },
+  {
+   "pin": 2,
+   "net": "GND",
+   "kind": "gnd"
+  },
+  {
+   "pin": 3,
+   "net": "SCL",
+   "kind": "signal",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 1
+  },
+  {
+   "pin": 4,
+   "net": "SDA",
+   "kind": "signal",
+   "dir": "bidir",
+   "v": 3.3,
+   "i_ma": 1
+  },
+  {
+   "pin": 5,
+   "net": "IMU_XDA",
+   "kind": "signal",
+   "dir": "none",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "GY-521 aux I2C: left unconnected on both sides (nc)"
+  },
+  {
+   "pin": 6,
+   "net": "IMU_XCL",
+   "kind": "signal",
+   "dir": "none",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "GY-521 aux I2C: left unconnected on both sides (nc)"
+  },
+  {
+   "pin": 7,
+   "net": "IMU_AD0",
+   "kind": "signal",
+   "dir": "host->module",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "host_net GND: tied to GND on the pod (MPU6050 0x68); the LSM module routes it to SA0 -> 0x6A",
+   "host_net": "GND"
+  },
+  {
+   "pin": 8,
+   "net": "IMU_INT",
+   "kind": "signal",
+   "dir": "module->host",
+   "v": 3.3,
+   "i_ma": 1,
+   "note": "10k pull-down on the pod"
+  }
+ ]
+}

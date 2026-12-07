@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384.0mm" height="264.0mm" viewBox="-12 -22 384.0 264.0" font-family="sans-serif">
+<rect x="0" y="0" width="360.0" height="230.0" fill="none" stroke="black" stroke-width="0.3"/>
+<text x="0" y="-4" font-size="4">base_plate  360 x 230 mm, 2.36 mm PC - viewed from BELOW, front edge at the bottom; 1:1 at 100% print; 3.4 mm holes</text>
+<circle cx="347.64" cy="217.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M344.64,217.64H350.64M347.64,214.64V220.64" stroke="red" stroke-width="0.15"/>
+<circle cx="347.64" cy="12.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M344.64,12.36H350.64M347.64,9.36V15.36" stroke="red" stroke-width="0.15"/>
+<circle cx="347.64" cy="144.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M344.64,144.64H350.64M347.64,141.64V147.64" stroke="red" stroke-width="0.15"/>
+<circle cx="12.36" cy="217.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M9.36,217.64H15.36M12.36,214.64V220.64" stroke="red" stroke-width="0.15"/>
+<circle cx="12.36" cy="12.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M9.36,12.36H15.36M12.36,9.36V15.36" stroke="red" stroke-width="0.15"/>
+<circle cx="12.36" cy="160.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M9.36,160.64H15.36M12.36,157.64V163.64" stroke="red" stroke-width="0.15"/>
+<circle cx="263.00" cy="217.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M260.00,217.64H266.00M263.00,214.64V220.64" stroke="red" stroke-width="0.15"/>
+<circle cx="113.00" cy="217.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M110.00,217.64H116.00M113.00,214.64V220.64" stroke="red" stroke-width="0.15"/>
+<circle cx="255.00" cy="83.84" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M252.00,83.84H258.00M255.00,80.84V86.84" stroke="red" stroke-width="0.15"/>
+<circle cx="105.00" cy="83.84" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M102.00,83.84H108.00M105.00,80.84V86.84" stroke="red" stroke-width="0.15"/>
+<circle cx="327.00" cy="24.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M324.00,24.36H330.00M327.00,21.36V27.36" stroke="red" stroke-width="0.15"/>
+<circle cx="327.00" cy="60.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M324.00,60.36H330.00M327.00,57.36V63.36" stroke="red" stroke-width="0.15"/>
+<circle cx="191.50" cy="19.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M188.50,19.36H194.50M191.50,16.36V22.36" stroke="red" stroke-width="0.15"/>
+<circle cx="191.50" cy="61.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M188.50,61.36H194.50M191.50,58.36V64.36" stroke="red" stroke-width="0.15"/>
+</svg>

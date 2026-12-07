@@ -1,0 +1,9 @@
+== [ c -> cpp ]
+
+Automatically generates in c. Steps to convert to cpp:
+- rename file ("main.c" -> "main.cpp")
+- rename file in CMakeLists.txt
+
+== [ cannot import driver/i2c.h ]
+
+CMakeLists.txt >> "REQUIRES driver"

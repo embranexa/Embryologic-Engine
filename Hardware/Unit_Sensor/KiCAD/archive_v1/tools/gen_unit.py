@@ -1,0 +1,235 @@
+"""Generate the Unit Sensor Rev A schematics from hwlib blocks (roadmap.md Phase 3, unit_board_plan.md):
+
+    python3 tools/gen_unit.py          (from Unit_Sensor/KiCAD/)
+
+    unit_host/      host: ESP32-S3-MINI-1, USB-C, power switch, LiPo PH-2, dorsal GH-6, FMG GH-2, IR driver (DNP),
+                    sockets for the two modules                                                  (board 3)
+    unit_power/     power module: MCP73831 charger, power path, AP2112K LDO; 1x8 header      (board 4)
+    unit_frontend/  front-end module: distal FPC, CD74HC4067, switched pull-down, buffer,
+                    3V3_SNS switch; 2x7 header                                                (board 5)
+    loopback/       loopback adapter: known resistors on the distal pinout (bench fixture)   (board 6)
+    dorsal_pod/     LSM6DSO32 on GH-6 (cable peripheral)                                      (board 7)
+
+Also writes unit_frontend/channel_map.json (mux channel -> zone, for firmware) and loopback/loopback_expected.json
+(expected ADC voltages per channel and pull-down setting, for the bring-up self-test).
+"""
+import json, os, sys
+
+_d = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isdir(os.path.join(_d, 'shared', 'pcb', 'hwlib')) and os.path.dirname(_d) != _d:
+    _d = os.path.dirname(_d)
+sys.path.insert(0, os.path.join(_d, 'shared', 'pcb', 'hwlib'))
+import blocks as B, interfaces as I, schematic
+
+KI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # Unit_Sensor/KiCAD
+VCC = 3.3
+PD = {'A': 10e3, 'B': 47e3, 'C': 220e3}         # D7 defaults (roadmap): hand-swappable 0805s
+PD_VALUES = ('10k', '47k', '220k')
+
+# ESP32-S3-MINI-1 pin assignment (module pin -> net). unit_board_plan.md §4.1: analog on ADC1 (GPIO1-10), nothing
+# loaded on strapping pins 0/3/45/46, JTAG pins 39-42 left free. Module pin = GPIO + 4 for GPIO0-21.
+HOST_PINS = {
+    '5': 'DISTAL_ADC',    # GPIO1  ADC1_CH0
+    '6': 'FMG_ADC',       # GPIO2  ADC1_CH1
+    '8': 'VBAT_SENSE',    # GPIO4  ADC1_CH3
+    '9': 'ID_ADC',        # GPIO5  ADC1_CH4
+    '11': 'IMU_INT',      # GPIO7  (10k pull-down on the board: INT1 must be low at IMU power-up)
+    '12': 'SDA',          # GPIO8
+    '13': 'SCL',          # GPIO9
+    '14': 'IR_GATE',      # GPIO10 (reserved active marker; gate pull-down on the board)
+    '15': 'S0', '16': 'S1', '17': 'S2', '18': 'S3',      # GPIO11-14 mux select
+    '19': 'PD_A', '20': 'PD_B', '21': 'PD_C',            # GPIO15-17 switched pull-down
+    '22': 'SNS_EN',       # GPIO18 3V3_SNS load switch, active low
+    '25': 'LED_TX',       # GPIO21
+    '34': 'LED_AUX',      # GPIO38
+    '39': 'U0TXD', '40': 'U0RXD',
+}
+
+
+def host(write=True):
+    e = B.Emitter()
+    S = 'mcu'
+    B.esp32_s3_mini1_core(e, dict(u='U1', c_bulk=None, c_dec=None, r_en=None, c_en=None, r_boot=None,
+                                  sw_reset='SW2', sw_boot='SW3'), S, pins=HOST_PINS, usb=('USB_DP', 'USB_DN'))
+    B.status_led(e, None, None, 'BLUE', 'LED_TX', 'GND', 'TX_LED_A', '1k', 'Packet sent (GPIO21)', S)
+    B.status_led(e, None, None, 'YELLOW', 'LED_AUX', 'GND', 'AUX_LED_A', '1k', 'Status / error (GPIO38)', S)
+    e.TP(None, 'U0TXD', 'UART0 TX (boot log)', S)
+    e.TP(None, 'U0RXD', 'UART0 RX', S)
+
+    S = 'pwr'
+    B.usb_c(e, dict(j='J1', r_cc1=None, r_cc2=None, esd=None), S, vbus='VBUS', dp='USB_DP', dn='USB_DN',
+            purpose='USB-C: 5 V charging + native USB (flashing, serial, NVS profile)')
+    e.part('J2', 'J_JST-PH-2_SMD', {'1': '+BATT', '2': 'GND', 'MP': None},
+           'LiPo JST-PH 2.0 (cell with PCM). Pin 1 = + / pin 2 = -: Adafruit/SparkFun polarity. Meter-check before '
+           'first plug-in', S, value='LiPo')
+    e.part('SW1', 'SW_PCM12', {'2': 'LDO_EN', '1': 'VSYS', '3': 'GND'},
+           'Power on/off: drives the power module LDO enable (VSYS = on, GND = off)', S, value='POWER')
+    B.battery_divider(e, dict(r_top=None, r_bot=None, c=None), S)
+    B.status_led(e, None, None, 'GREEN', '+3V3', 'GND', 'PWR_LED_A', '4.7k', 'Power indicator, dim (~0.3 mA)', S)
+    I.host(e, 'unit_power', S, ref='J3', value='POWER MODULE')
+
+    S = 'fe'
+    I.host(e, 'unit_frontend', S, ref='J4', value='FRONT-END MODULE')
+
+    S = 'ext'
+    e.part('J5', 'J_GH-6_SMD', dict(B.GH6_DORSAL), 'Dorsal pod cable (IMU, reserved IR LED). 1:1 GH cable', S,
+           value='DORSAL')
+    B.i2c_pullups(e, S)
+    e.R(None, '10k', 'IMU_INT', 'GND', 'Holds IMU INT1 low at power-up: high selects I3C-only (LSM6DSO32 §5.3)', S)
+    B.fmg_channel(e, S)
+    B.ir_led_driver(e, S)
+
+    S = 'test'
+    e.TP(None, 'GND', 'ground', S)
+    e.TP(None, 'GND', 'ground', S)
+
+    sections = {'mcu': ('ESP32-S3-MINI-1 + LEDS', 135), 'pwr': ('USB-C, BATTERY, SWITCH + POWER MODULE SOCKET', 125),
+                'fe': ('FRONT-END MODULE SOCKET', 125), 'ext': ('DORSAL POD, FMG, IR DRIVER (DNP)', 125),
+                'test': ('TEST PADS', 125)}
+    notes = ['Unit Sensor Rev A host - generated by Unit_Sensor/KiCAD/tools/gen_unit.py. Same connector set and pinout as Rev B.',
+             'Modules plug into J3 (power, interfaces/unit_power.json) and J4 (front end, interfaces/unit_frontend.json).',
+             'Analog on ADC1 only: DISTAL GPIO1, FMG GPIO2, VBAT GPIO4, ID GPIO5. Nothing on strapping pins 0/3/45/46 but the BOOT button.',
+             'Tier-A jumpers on every module rail; cut them to bring up the host and each module on its own.']
+    if write:
+        schematic.write(os.path.join(KI, 'unit_host', 'unit_host.kicad_sch'), 'unit_host', 'Unit Sensor Rev A host',
+                        e.P, sections, power_nets=('GND', '+3V3'),
+                        flags=['GND', '+3V3', 'VBUS', '+BATT', 'VSYS', '3V3_SNS'], notes=notes, rev='A',
+                        columns=[['mcu', 'test'], ['pwr', 'fe'], ['ext']])
+    return e
+
+
+def power(write=True):
+    e = B.Emitter()
+    I.module(e, 'unit_power', 'hdr', ref='J1', value='TO HOST')
+    B.lipo_charger_mcp73831(e, dict(u=None, r_prog=None, c_in=None, c_out=None, r_led=None, d_led=None), 'chg',
+                            vin='VBUS', bat='+BATT')
+    B.power_path(e, dict(d=None, q=None, r_gate=None), 'chg', usb='VBUS', bat='+BATT', sys_='VSYS')
+    B.ldo_ap2112k(e, dict(c_in=None, u=None, c_out=None), 'ldo', vin='VSYS', vout='+3V3', en='LDO_EN',
+                  switch=False, ext_en=True)
+    for net in ('VBUS', '+BATT', 'VSYS', '+3V3', 'GND'):
+        e.TP(None, net, net, 'hdr')
+    sections = {'hdr': ('HEADER TO HOST (interfaces/unit_power.json)', 120), 'chg': ('CHARGER + POWER PATH', 140),
+                'ldo': ('3.3 V LDO', 120)}
+    notes = ['Unit Sensor Rev A power module - gen_unit.py. Header on the BACK side into the host socket J3.',
+             'MCP73831 370 mA charge, AN1149 load sharing (USB never back-feeds the cell), AP2112K enabled by the host switch.']
+    if write:
+        schematic.write(os.path.join(KI, 'unit_power', 'unit_power.kicad_sch'), 'unit_power',
+                        'Unit Sensor Rev A power module', e.P, sections, power_nets=('GND', '+3V3'),
+                        flags=['GND', 'VBUS', 'VSYS', 'LDO_EN'], notes=notes, rev='A',
+                        columns=[['hdr', 'ldo'], ['chg']])
+    return e
+
+
+def frontend(write=True):
+    e = B.Emitter()
+    I.module(e, 'unit_frontend', 'hdr', ref='J1', value='TO HOST')
+    ch2z = B.distal_mux_read(e, 'fe', pd=PD_VALUES, fpc_ref='J2')
+    for net in ('3V3_SNS', 'MUX_COM', 'DISTAL_ADC', 'GND'):
+        e.TP(None, net, net, 'hdr')
+    sections = {'hdr': ('HEADER TO HOST (interfaces/unit_frontend.json)', 120),
+                'fe': ('DISTAL FPC -> MUX -> SWITCHED PULL-DOWN -> BUFFER', 220)}
+    notes = ['Unit Sensor Rev A front-end module - gen_unit.py. Header on the BACK side into the host socket J4.',
+             'Insole tail plugs straight into J2 (pins 7/15 = 3V3_SNS, 10 = GND, 20 = ID). Nets Zn = geometric zone n.',
+             'Mux channel -> zone (firmware CH_TO_ZONE): ' + ','.join(map(str, ch2z)) + '  (channel_map.json)',
+             'Pull-downs R_A/R_B/R_C = 10k / 47k / 220k 0805 (D7 defaults, hand-swappable): GPIO low = in, hi-Z = out.']
+    if write:
+        d = os.path.join(KI, 'unit_frontend')
+        os.makedirs(d, exist_ok=True)
+        schematic.write_fp_lib_table(d)
+        schematic.write(os.path.join(d, 'unit_frontend.kicad_sch'), 'unit_frontend', 'Unit Sensor Rev A front-end module',
+                        e.P, sections, power_nets=('GND', '+3V3'), flags=['GND', '+3V3'], notes=notes, rev='A',
+                        columns=[['hdr'], ['fe']])
+        json.dump({'ch_to_zone': ch2z, 'fpc_zone_pins': B.FPC_ZONE_PINS, 'fpc_geo_zone': B.FPC_GEO,
+                   'note': 'ch_to_zone[c] = geometric zone on mux channel c (S3..S0 = c)'},
+                  open(os.path.join(d, 'channel_map.json'), 'w'), indent=1)
+    return e, ch2z
+
+
+# Loopback: zone -> what sits between 3V3_SNS and the zone pin. Values spread so every pull-down setting lands
+# mid-scale on some channel. 'POT' = 10k / 10k divider (tests the "off" setting), None = open (empty channel).
+LOOP = ['1k', '2.2k', '2.7k', '4.7k', '5.1k', '10k', '12k 1%', '22k', '47k', '56k 1%', '100k', '200k', '1M',
+        'POT', None, None]
+
+
+def _ohms(v):
+    v = v.split()[0]
+    m = {'k': 1e3, 'M': 1e6}
+    return float(v[:-1]) * m[v[-1]] if v[-1] in m else float(v.rstrip('R'))
+
+
+def loopback(ch2z, write=True):
+    e = B.Emitter()
+    j = {p: (f'Z{B.FPC_GEO[i]}' if LOOP[B.FPC_GEO[i]] else None) for i, p in enumerate(B.FPC_ZONE_PINS)}
+    j.update({'7': '3V3_SNS', '15': '3V3_SNS', '10': 'GND', '20': 'ID', 'MP': 'GND'})
+    e.part('J1', 'J_FPC20_1.0_LCSC', j, 'Distal FPC: same pinout as the insole. Joins the front-end module J2 with a '
+                                        'straight 20-pin 1.0 mm FFC (pin 1 to pin 1: meter-check pin 7 <-> 7)', 'fpc')
+    S = 'res'
+    for z, v in enumerate(LOOP):
+        if v == 'POT':
+            e.R(None, '10k', '3V3_SNS', f'Z{z}', f'Zone {z}: pot stand-in, top (tests pull-down OFF: reads mid-rail)', S)
+            e.R(None, '10k', f'Z{z}', 'GND', f'Zone {z}: pot stand-in, bottom', S)
+        elif v:
+            e.R(None, v, '3V3_SNS', f'Z{z}', f'Zone {z}: known source resistance', S)
+    e.R(None, '10k', 'ID', 'GND', 'ID resistor: reads as a divider once the front end\'s DNP ID pull-up is fitted', S)
+    e.TP(None, '3V3_SNS', '3V3_SNS from the front end', S)
+    e.TP(None, 'GND', 'ground', S)
+
+    # expected readings at the buffered ADC (mux Ron ~100 ohm and ADC error not included)
+    settings = {'A': 'A', 'B': 'B', 'C': 'C', 'AB': 'AB', 'AC': 'AC', 'BC': 'BC', 'ABC': 'ABC', 'off': ''}
+    rows = []
+    for c in range(16):
+        z = ch2z[c]
+        v = LOOP[z]
+        pin = B.FPC_ZONE_PINS[B.FPC_GEO.index(z)]
+        exp = {}
+        for name, sel in settings.items():
+            rpd = 1 / sum(1 / PD[k] for k in sel) if sel else None
+            if v is None:
+                exp[name] = 0.0 if rpd else None                       # floating with the pull-down off
+            elif v == 'POT':
+                vth, rth = VCC / 2, 5e3
+                exp[name] = round(vth * rpd / (rth + rpd), 3) if rpd else round(vth, 3)
+            else:
+                rs = _ohms(v)
+                exp[name] = round(VCC * rpd / (rs + rpd), 3) if rpd else round(VCC, 3)   # off: buffer follows 3V3_SNS
+        rows.append(dict(mux_channel=c, zone=z, fpc_pin=int(pin), part=v or 'open', expected_v=exp))
+    if write:
+        d = os.path.join(KI, 'loopback')
+        os.makedirs(d, exist_ok=True)
+        sections = {'fpc': ('DISTAL FPC (insole pinout)', 120), 'res': ('KNOWN RESISTORS: 3V3_SNS -> ZONE', 200)}
+        notes = ['Unit Sensor loopback adapter - gen_unit.py. Bench fixture for the bring-up self-test (unit_board_plan.md §3.5).',
+                 'Expected ADC voltage per mux channel x pull-down setting: loopback_expected.json (ideal, VCC 3.3 V).',
+                 'Zones 14, 15 open: read 0 V with any pull-down, float with it off. Zone 13: 10k/10k divider (pot stand-in).']
+        schematic.write_fp_lib_table(d)
+        schematic.write(os.path.join(d, 'loopback.kicad_sch'), 'loopback', 'Unit Sensor loopback adapter', e.P,
+                        sections, power_nets=('GND',), flags=['GND', '3V3_SNS'], notes=notes, rev='A',
+                        columns=[['fpc'], ['res']])
+        json.dump({'vcc': VCC, 'pull_downs_ohm': PD, 'settings': list(settings), 'channels': rows},
+                  open(os.path.join(d, 'loopback_expected.json'), 'w'), indent=1)
+    return e, rows
+
+
+def pod(write=True):
+    e = B.Emitter()
+    B.imu_dorsal_pod(e, 'pod')
+    sections = {'pod': ('LSM6DSO32 + GH-6 + IR LED PADS', 200)}
+    notes = ['Unit Sensor dorsal pod - gen_unit.py. LSM6DSO32 I2C 0x6A; pull-ups on the host. 1:1 GH-6 cable to host J5.',
+             'IR LED pads: anode = +3V3, cathode = LED_K (driver on the host, DNP). Reserved for the active marker.']
+    if write:
+        d = os.path.join(KI, 'dorsal_pod')
+        os.makedirs(d, exist_ok=True)
+        schematic.write(os.path.join(d, 'dorsal_pod.kicad_sch'), 'dorsal_pod', 'Unit Sensor dorsal pod (LSM6DSO32)',
+                        e.P, sections, power_nets=('GND', '+3V3'), flags=['GND', '+3V3'], notes=notes, rev='A',
+                        columns=[['pod']])
+    return e
+
+
+if __name__ == '__main__':
+    for d in ('unit_host', 'unit_power'):
+        os.makedirs(os.path.join(KI, d), exist_ok=True)
+    print('host', len(host().P))
+    print('power', len(power().P))
+    e, ch2z = frontend()
+    print('frontend', len(e.P), 'CH_TO_ZONE', ch2z)
+    print('loopback', len(loopback(ch2z)[0].P))
+    print('pod', len(pod().P))

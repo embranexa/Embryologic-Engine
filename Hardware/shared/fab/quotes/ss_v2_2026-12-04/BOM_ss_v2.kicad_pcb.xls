@@ -1,0 +1,28 @@
+﻿Designator,Quantity,Value,Footprint,Package,MPN,DNP,Mount_Type,Description,Manufacturer,Purpose
+"C1, C2",2,4.7uF,C_0603_1608Metric,,,,smt,Unpolarized capacitor,Generic,[C1]Charger input cap (MCP73831 datasheet); [C2]Charger output cap (MCP73831 datasheet)
+"C3, C4, C6",3,10uF,C_0603_1608Metric,,,,smt,Unpolarized capacitor,Generic,[C3]LDO input cap (AP2112K datasheet); [C4]LDO output cap (AP2112K datasheet); [C6]ESP32 bulk decoupling (Espressif guide)
+"C5, C7, C9",3,100nF,C_0603_1608Metric,,,,smt,Unpolarized capacitor,Generic,"[C5]Steadies divider for ADC sampling; [C7]ESP32 decoupling, place at 3V3 pin (Espressif guide); [C9]Mux decoupling"
+C8,1,1uF,C_0603_1608Metric,,,,smt,Unpolarized capacitor,Generic,EN delay: holds reset until 3V3 is stable (Espressif guide)
+D1,1,B5819W,D_SOD-123,,B5819W,,smt,Schottky diode,Generic,Power path: USB feeds system; blocks reverse flow into USB
+D2,1,RED,LED_0603_1608Metric,,,,smt,Light emitting diode,Generic,"Charging indicator: on while charging, off when full"
+D3,1,BLUE,LED_0603_1608Metric,,,,smt,Light emitting diode,Generic,"Packet-sent indicator (firmware-driven, IO1)"
+D4,1,GREEN,LED_0603_1608Metric,,,,smt,Light emitting diode,Generic,Power indicator
+J1,1,FPC 20P 1.0mm,TE_2-84952-0_1x20-1MP_P1.0mm_Horizontal,,2-84952-0,,smt,"Generic connectable mounting pin connector, single row, 01x20, script generated (kicad-library-utils/schlib/autogen/connector/)",TE Connectivity,"Sensor FPC ZIF, bottom contact (confirmed). Nets Zn = geometric zone index"
+J2,1,USB-C,USB_C_Receptacle_HRO_TYPE-C-31-M-12,,TYPE-C-31-M-12,,smt,USB 2.0-only 16P Type-C Receptacle connector,Korean Hroparts Elec,USB-C: flashing over native USB + 5 V for charging
+J3,1,LiPo,JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal,,S2B-PH-SM4-TB(LF)(SN),,smt,"Generic connectable mounting pin connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)",JST,"LiPo JST-PH 2.0 (820 mAh LP653042, has PCM protection). Pin1=+ / Pin2=- : Adafruit/SparkFun polarity. Meter-check before first plug-in"
+Q1,1,AO3401A,SOT-23,,AO3401A,,smt,"-4.0A Id, -30V Vds, P-Channel MOSFET, SOT-23",Alpha & Omega,Power path: battery feeds system when USB absent; off when USB present (USB never back-feeds LiPo)
+R1,1,200k,R_0603_1608Metric,,,,smt,Resistor,Generic,Sensor divider pull-down (tuned for C3 ADC). Hand-swappable
+"R10, R11, R12, R9",4,10k,R_0603_1608Metric,,,,smt,Resistor,Generic,[R10]IO8 strap pull-up (must be high at boot); [R11]IO9 strap pull-up: normal boot; [R12]EN pull-up (Espressif guide); [R9]IO2 strap pull-up (must be high at boot)
+"R13, R5",2,1k,R_0603_1608Metric,,,,smt,Resistor,Generic,[R13]TX LED current limit; [R5]Charge LED current limit
+R14,1,4.7k,R_0603_1608Metric,,,,smt,Resistor,Generic,"Power LED, deliberately dim (~0.3 mA) to save battery"
+"R2, R3",2,5.1k,R_0603_1608Metric,,,,smt,Resistor,Generic,[R2]CC1 pull-down: tells USB-C host this is a 5 V sink; [R3]CC2 pull-down: tells USB-C host this is a 5 V sink
+R4,1,2.7k,R_0603_1608Metric,,,,smt,Resistor,Generic,Sets charge current: 1000/R = ~370 mA (0.45C for 820 mAh LP653042). MCP73831 thermally throttles if hot
+"R6, R7, R8",3,100k,R_0603_1608Metric,,,,smt,Resistor,Generic,[R6]Pulls Q1 gate low (battery on) when USB unplugged; [R7]Battery divider top: 4.2 V -> 2.1 V for ADC; [R8]Battery divider bottom
+SW1,1,POWER,SW_SPDT_PCM12,,PCM12SMTR,,smt,"Switch, single pole double throw",C&K,Power on/off: drives LDO enable
+SW2,1,BOOT,SW_Push_1P1T_XKB_TS-1187A,,TS-1187A-B-A-B,,smt,"Push button switch, generic, two pins",XKB Connection,Hold during reset to enter download mode (usually not needed with native USB)
+SW3,1,RESET,SW_Push_1P1T_XKB_TS-1187A,,TS-1187A-B-A-B,,smt,"Push button switch, generic, two pins",XKB Connection,Reset button
+U1,1,CD74HC4067,SSOP-24_5.3x8.2mm_P0.65mm,,CD74HC4067SM96,,smt,"High-Speed CMOS Logic 16-Channel Analog Multiplexer/Demultiplexer, SSOP-24",Texas Instruments,16:1 mux: COM=3V3 powers one zone at a time; return comes back on SENSE
+U2,1,ESP32-C3-WROOM-02,ESP32-C3-WROOM-02,,ESP32-C3-WROOM-02-N4,,smt,"802.11 b/g/n Wi­Fi and Bluetooth 5 module, ESP32­C3 SoC, RISC­V microprocessor, On-board antenna",Espressif,"MCU: Wi-Fi/ESP-NOW. IO3=SENSE(ADC1), IO4=VBAT(ADC1), IO5/6/7/10=mux select, IO1=TX LED"
+U3,1,MCP73831,SOT-23-5,,MCP73831T-2ACI/OT,,smt,"Single cell, Li-Ion/Li-Po charge management controller, 4.20V, Tri-State Status Output, in SOT23-5 package",Microchip,LiPo charger (4.2 V)
+U4,1,AP2112K-3.3,SOT-23-5,,AP2112K-3.3TRG1,,smt,"600mA low dropout linear regulator, with enable pin, 3.8V-6V input voltage range, 3.3V fixed positive output, SOT-23-5",Diodes Incorporated,"3.3 V LDO, 600 mA (handles Wi-Fi TX bursts)"
+U5,1,USBLC6-2SC6,SOT-23-6,,USBLC6-2SC6,,smt,"Very low capacitance ESD protection diode, 2 data-line, SOT-23-6",STMicroelectronics,USB ESD protection: clamps static on D+/D-/VBUS. Place close to J2
