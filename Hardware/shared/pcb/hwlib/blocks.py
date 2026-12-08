@@ -429,6 +429,23 @@ def ir_led_driver(e, sec, gate='IR_GATE', led_k='LED_K'):
     e.R(None, '10R', led_k, 'IR_D', 'IR LED current set, pulsed ~180 mA (DNP)', sec, size='1206', dnp=True)
 
 
+
+def marker_led_port(e, sec, en='MARKER_EN', supply='VSYS', r_set='33R', ref=None):
+    """Always-on IR marker LED on a GH-2 lead (sensor_architecture_spec.md §1.3, P-A1): pin 1 = LED anode through
+    the current-set resistor from VSYS, pin 2 = LED cathode, sunk by a low-side AO3400A on a GPIO (blanking,
+    off when not tracking, PWM dimming). The resistor sits on the ANODE side so a crushed lead (pin 1 to GND, or
+    pin 1 to pin 2) is limited by it (~130 mA at 4.2 V) instead of shorting the cell; 2512 / 1 W covers that
+    fault. VSYS is live with the power switch off: the 100k gate pull-down keeps the LED off whenever the ESP is
+    unpowered or booting. 33R at V_f ~1.5 V: ~65 mA at 3.7 V, ~80 mA at 4.2 V, ~95 mA on USB (VSYS ~4.7 V);
+    set the final value after test T1."""
+    e.part(ref, 'J_GH-2_SMD', {'1': 'MARKER_A', '2': 'MARKER_K', 'MP': 'GND'},
+           'IR marker LED lead: pin 1 anode, pin 2 cathode', sec, value='MARKER')
+    e.R(None, r_set, supply, 'MARKER_A', 'Marker LED current set (anode side, hand-swappable after T1)', sec,
+        size='2512')
+    e.part(None, 'Q_AO3400A', {'1': 'MARKER_G', '2': 'GND', '3': 'MARKER_K'}, 'Marker LED low-side switch', sec)
+    e.R(None, '100R', en, 'MARKER_G', 'Marker gate series resistor', sec)
+    e.R(None, '100k', 'MARKER_G', 'GND', 'Marker gate pull-down: LED off while the ESP is off or booting', sec)
+
 GH6_DORSAL = {'1': '+3V3', '2': 'GND', '3': 'SDA', '4': 'SCL', '5': 'IMU_INT', '6': 'LED_K', 'MP': 'GND'}
 
 

@@ -4,7 +4,7 @@ Rev A is the wearable split from `Unit_Sensor/unit_board_plan.md` v2: a **hub** 
 
 | Board | Folder | Layers | Size | Parts | Generator |
 | --- | --- | --- | --- | --- | --- |
-| Hub | `unit_hub/` | 2 | 52 × 37 mm | 62 | `tools/gen_unit_hub.py` + `gen_unit_hub_pcb.py` |
+| Hub | `unit_hub/` | 2 | 52 × 37 mm | 67 | `tools/gen_unit_hub.py` + `gen_unit_hub_pcb.py` |
 | Limb pod | `unit_pod/` | 2 | 40 × 30.5 mm | 49 | `tools/gen_unit_pod.py` + `gen_unit_pod_pcb.py` |
 | IMU module | `imu_module/` | 2 | 21 × 16 mm (GY-521 outline) | 4 | `tools/gen_unit_pod.py` + `gen_unit_pod_pcb.py` |
 | Foot adapter R | `adapters/foot_adapter_r/` | 2 | 40 × 19 mm | 19 | `tools/gen_adapter.py` + `adapters/specs/` |
@@ -13,17 +13,17 @@ Rev A is the wearable split from `Unit_Sensor/unit_board_plan.md` v2: a **hub** 
 
 Contracts: `limb_port.json` (hub ↔ pod cable), `imu_socket.json` (pod ↔ IMU module, GY-521 pinout), `distal_port.json` (pod ↔ adapter; its `"geometry"` block is frozen: socket pins, holes, adapter top edge).
 
-## Status (2026-12-06)
+## Status (2026-12-06; hub updated 2026-12-07 for the IR marker driver)
 
 | Check | Hub | Pod | IMU | Foot R | Foot L | Surrogate |
 | --- | --- | --- | --- | --- | --- | --- |
 | ERC | 0 | 0 | 1 warning (accepted, see below) | 0 | 0 | 0 |
 | DRC errors / unconnected / parity | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
-| DRC warnings | 30 silkscreen | 0 | 0 | 0 | 0 | 0 |
+| DRC warnings | 33 silkscreen | 0 | 0 | 0 | 0 | 0 |
 | `checks.py` (contracts, bus rules, adapter ID, netlist parity) | clean | clean | clean | clean | clean | clean |
 | Header mating (`mating()`) | n/a (cable) | sockets | 8/8 on pod J3 | 24/24 on pod J2 | 24/24 | 24/24 |
-| SMT overlay vs JLC footprints | 38/38 | 43/43 | 3/3 | 18/18 | 18/18 | 31/31 |
-| JLC extended parts | 8 | 2 | 1 | 1 | 2 | 0 |
+| SMT overlay vs JLC footprints | 43/43 | 43/43 | 3/3 | 18/18 | 18/18 | 31/31 |
+| JLC extended parts | 9 | 2 | 1 | 1 | 2 | 0 |
 
 The IMU module's ERC warning: SDx (LSM6DSO32 pin 2) is tied to GND as the datasheet asks, and KiCad flags any bidirectional pin sharing a net with the GND PWR_FLAG. Accepted in `pcb_status.xlsx`.
 
@@ -34,6 +34,7 @@ JLC files: `<board>/jlc/<board>_bom_jlc.csv` + `_cpl_jlc.csv` (upload these, not
 Close KiCad before re-running a generator: each PCB generator rebuilds its board and deletes the routing. Freerouting differs run to run; every run must come out clean, but traces move.
 
 ### Hub (`unit_hub/`)
+0. **IR marker driver (added 2026-12-07, `sensor_architecture_spec.md` P-A1):** J6 GH-2 on the bottom edge beside J4 (pin 1 = LED anode, pin 2 = cathode). R18 33R 2512 from VSYS on the anode side, Q2 AO3400A on GPIO11 via R19 100R, R20 100k gate pull-down. VSYS is live with the power switch off; the pull-down keeps the LED dark. R18's value is a placeholder until test T1 (hand-swap). Check R18 isn't under the LiPo in the enclosure (≈ 0.2-0.4 W). R18 is a new LCSC part (C53728, JLC class assumed extended): check stock at the quote.
 1. **Antenna:** no copper under the MINI-1 antenna on either layer (the right 4.9 mm strip, full board height). The generator keeps it clear; check after any hand edit.
 2. **Silkscreen (30 warnings):** reference labels on pads / overlapping. Tidy, and check the marks you'll rely on: PH-2 `+` at pin 1, GH pin 1 on J3 / J4 / J5, USB-C.
 3. **Charger / LDO:** the MCP73831 and AP2112K loops are short in the packer's layout; glance at the PROG resistor and the LDO in/out caps.
