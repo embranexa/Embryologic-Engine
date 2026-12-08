@@ -222,6 +222,7 @@ def rev_a():
     hub = B.Emitter()
     B.limb_port_host(hub, 'c', ref='J1')
     B.power_switch_port(hub, 'c')
+    B.marker_led_port(hub, 'c')
     B.tla2528_adc(hub, 'c', 'X', [None] * 8, addr=0x12)     # strap path coverage only
     hubcfg = dict(i2c_pullups=True, interfaces=[dict(contract='limb_port', side='host', ref='J1')])
     imu = B.Emitter()

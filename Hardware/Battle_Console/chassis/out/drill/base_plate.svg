@@ -13,20 +13,32 @@
 <path d="M9.36,12.36H15.36M12.36,9.36V15.36" stroke="red" stroke-width="0.15"/>
 <circle cx="12.36" cy="160.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
 <path d="M9.36,160.64H15.36M12.36,157.64V163.64" stroke="red" stroke-width="0.15"/>
-<circle cx="263.00" cy="217.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
-<path d="M260.00,217.64H266.00M263.00,214.64V220.64" stroke="red" stroke-width="0.15"/>
-<circle cx="113.00" cy="217.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
-<path d="M110.00,217.64H116.00M113.00,214.64V220.64" stroke="red" stroke-width="0.15"/>
-<circle cx="255.00" cy="83.84" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
-<path d="M252.00,83.84H258.00M255.00,80.84V86.84" stroke="red" stroke-width="0.15"/>
-<circle cx="105.00" cy="83.84" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
-<path d="M102.00,83.84H108.00M105.00,80.84V86.84" stroke="red" stroke-width="0.15"/>
-<circle cx="327.00" cy="24.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
-<path d="M324.00,24.36H330.00M327.00,21.36V27.36" stroke="red" stroke-width="0.15"/>
-<circle cx="327.00" cy="60.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
-<path d="M324.00,60.36H330.00M327.00,57.36V63.36" stroke="red" stroke-width="0.15"/>
-<circle cx="191.50" cy="19.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
-<path d="M188.50,19.36H194.50M191.50,16.36V22.36" stroke="red" stroke-width="0.15"/>
-<circle cx="191.50" cy="61.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
-<path d="M188.50,61.36H194.50M191.50,58.36V64.36" stroke="red" stroke-width="0.15"/>
+<circle cx="325.00" cy="223.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M322.00,223.64H328.00M325.00,220.64V226.64" stroke="red" stroke-width="0.15"/>
+<circle cx="260.00" cy="223.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M257.00,223.64H263.00M260.00,220.64V226.64" stroke="red" stroke-width="0.15"/>
+<circle cx="192.00" cy="223.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M189.00,223.64H195.00M192.00,220.64V226.64" stroke="red" stroke-width="0.15"/>
+<circle cx="168.00" cy="223.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M165.00,223.64H171.00M168.00,220.64V226.64" stroke="red" stroke-width="0.15"/>
+<circle cx="100.00" cy="223.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M97.00,223.64H103.00M100.00,220.64V226.64" stroke="red" stroke-width="0.15"/>
+<circle cx="35.00" cy="223.64" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M32.00,223.64H38.00M35.00,220.64V226.64" stroke="red" stroke-width="0.15"/>
+<circle cx="153.75" cy="6.86" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M150.75,6.86H156.75M153.75,3.86V9.86" stroke="red" stroke-width="0.15"/>
+<circle cx="136.25" cy="6.86" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M133.25,6.86H139.25M136.25,3.86V9.86" stroke="red" stroke-width="0.15"/>
+<circle cx="255.00" cy="101.74" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M252.00,101.74H258.00M255.00,98.74V104.74" stroke="red" stroke-width="0.15"/>
+<circle cx="105.00" cy="101.74" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M102.00,101.74H108.00M105.00,98.74V104.74" stroke="red" stroke-width="0.15"/>
+<circle cx="312.00" cy="24.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M309.00,24.36H315.00M312.00,21.36V27.36" stroke="red" stroke-width="0.15"/>
+<circle cx="312.00" cy="60.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M309.00,60.36H315.00M312.00,57.36V63.36" stroke="red" stroke-width="0.15"/>
+<circle cx="176.50" cy="19.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M173.50,19.36H179.50M176.50,16.36V22.36" stroke="red" stroke-width="0.15"/>
+<circle cx="176.50" cy="61.36" r="1.7" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M173.50,61.36H179.50M176.50,58.36V64.36" stroke="red" stroke-width="0.15"/>
 </svg>

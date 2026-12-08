@@ -47,7 +47,7 @@ def cnt(rng, word):
 META = {
     'carrier':           ('Battle Console', 'Host backplane', 'USB-A x6, barrels, buck, LDO, hub socket (rev 0.3: no ESP)'),
     'hub_module':        ('Battle Console', 'Daughterboard (tier C)', '2x USB2514B cascaded on a 2x13 header'),
-    'unit_hub':          ('Unit Sensor A', 'Wearable hub', 'ESP32-S3-MINI-1, USB-C, LiPo charger + LDO, FMG, switch port, limb GH-6'),
+    'unit_hub':          ('Unit Sensor A', 'Wearable hub', 'ESP32-S3-MINI-1, USB-C, LiPo charger + LDO, FMG, switch port, limb GH-6, IR marker GH-2'),
     'unit_pod':          ('Unit Sensor A', 'Limb pod', '2x TLA2528 (16 ch), input RCs, IMU socket, distal 2x12 socket, GH-6 to the hub'),
     'imu_module':        ('Unit Sensor A', 'Plug-in module', 'LSM6DSO32 on a GY-521 outline (drop-in for the MPU6050 GY-521)'),
     'foot_adapter_r':    ('Unit Sensor A', 'Distal adapter', 'Right insole (mirror-wired FPC-20), 16 x 200k pull-downs, ID 33k (0x12)'),

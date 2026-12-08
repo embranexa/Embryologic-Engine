@@ -5,7 +5,7 @@
 
 2-layer, JLC standard, M2 holes at the corners. Frame: mm from the top-left corner, x right, y down (top view).
     top edge     FMG GH-2 (J5, toward the forearm / calf strap) + power-switch GH-3 (J3)
-    bottom edge  limb port GH-6 (J4, cable down to the pod)
+    bottom edge  limb port GH-6 (J4, cable down to the pod) + IR marker GH-2 (J6, lead to the LED)
     left edge    USB-C (J1) + LiPo PH-2 (J2): enclosure-reachable short edge
     right edge   ESP32-S3-MINI-1 antenna, nothing beyond it (short edge, keep-out off-board)
 Target 50 x 35 mm; if the parts don't pack, grow in steps to the 55 x 40 mm limit (rev_a_run_plan.md M4) and
@@ -41,6 +41,17 @@ def groups(e):
     return g
 
 
+def by_area(b, refs):
+    """Largest footprint first: the shelf packer wastes less row height that way (the 2512 marker resistor
+    didn't fit at 52 x 37 in schematic order)."""
+    def area(r):
+        fp = b.add(r, 0, 0, 0)
+        x0, y0, x1, y1 = b.bx(fp)
+        b.b.Remove(b.FP.pop(r))
+        return -(x1 - x0) * (y1 - y0)
+    return sorted(refs, key=area)
+
+
 def pack_into(b, refs, regions, gap=0.5):
     """Pack refs into the first region with room for each, in order (a ref that overflows one region moves on)."""
     for ref in refs:
@@ -73,6 +84,7 @@ def place(W, L):
     b.edge(R['fmg'], 'top', 9.5)
     b.edge(R['sw'], 'top', 19.5)
     b.edge(R['limb'], 'bottom', 15.0)
+    b.edge(R['marker'], 'bottom', 26.0)
     b.edge(R['usb'], 'left', 12.0)
     b.edge(R['bat'], 'left', L - 10.0)
     # ESD arrays at their connectors (USB-C data/VBUS, limb-cable I2C)
@@ -94,17 +106,17 @@ def place(W, L):
     usb = [r for r in G['usb'] if r not in b.FP]
     pwr = [r for r in G['pwr'] if r not in b.FP]
     ext = [r for r in G['ext'] if r not in b.FP]
-    pack_into(b, usb + pwr, [left, bot, top])
-    pack_into(b, ext + G['test'], [left, bot, top])
+    pack_into(b, by_area(b, usb + pwr), [left, bot, top])
+    pack_into(b, by_area(b, ext + G['test']), [left, bot, top])
     b.check_placed()
     # silkscreen
     b.text('UNIT HUB rev A', W / 2 - 6, L - 1.4, pcbnew.B_SilkS, 1.0)
     b.text('2026-12', W / 2 - 6, L - 2.9, pcbnew.B_SilkS, 0.8)
     x0, y0, x1, y1 = b.bx(b.FP[R['bat']])
     b.text('+', x1 + 0.8, y0 + 1.0, pcbnew.F_SilkS, 1.0)
-    for ref, s in ((R['fmg'], 'FMG'), (R['sw'], 'PWR'), (R['limb'], 'POD')):
+    for ref, s in ((R['fmg'], 'FMG'), (R['sw'], 'PWR'), (R['limb'], 'POD'), (R['marker'], 'IR')):
         x0, y0, x1, y1 = b.bx(b.FP[ref])
-        b.text(s, (x0 + x1) / 2, (y1 + 1.0) if ref != R['limb'] else (y0 - 1.0), pcbnew.F_SilkS, 0.8)
+        b.text(s, (x0 + x1) / 2, (y1 + 1.0) if ref not in (R['limb'], R['marker']) else (y0 - 1.0), pcbnew.F_SilkS, 0.8)
     b.outline()
     b.save()
     return b, holes
@@ -118,7 +130,7 @@ def mount_json(W, L, holes):
         return [round(MM(bx.GetLeft()) - ORIGIN[0], 2), round(MM(bx.GetTop()) - ORIGIN[1], 2),
                 round(MM(bx.GetRight()) - ORIGIN[0], 2), round(MM(bx.GetBottom()) - ORIGIN[1], 2)]
     d = {'board_w': W, 'board_l': L, 'thickness': 1.6, 'holes': holes, 'hole_d': 2.2,
-         'openings': {k: dict(ref=R[k], box=box(R[k])) for k in ('usb', 'bat', 'sw', 'limb', 'fmg')},
+         'openings': {k: dict(ref=R[k], box=box(R[k])) for k in ('usb', 'bat', 'sw', 'limb', 'fmg', 'marker')},
          'antenna_edge': 'right', 'tallest_part_mm': 3.2,
          'note': 'Top-view mm from the top-left corner. Boxes are footprint bounding boxes (body + pads).'}
     json.dump(d, open(os.path.join(KI, 'unit_hub', 'unit_hub_mount.json'), 'w'), indent=1)
