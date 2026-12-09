@@ -177,7 +177,10 @@ def backplane():
         jx0, _, jx1, jy1 = b.bx(b.FP[f'J{4 + n}'])
         cx = (jx0 + jx1) / 2
         f, c, u = ports_of(G, f'J{4 + n}')
-        b.add(u, cx, jy1 + 2.4, 0, center=True)
+        # ESD at 90: each line's two pins (1/6, 3/4) stacked along y, so D+/D- run straight through the chip
+        # from the socket to the hub (at 0 they sat side by side and D- had to cross D+); D+ (pins 1/6) on the left,
+        # under the socket's D+ pin
+        b.add(u, cx, jy1 + 2.4, 90, center=True)
         b.add(f, cx - 4.8, jy1 + 2.4, 90, center=True)
         b.add(c, cx + 4.6, jy1 + 2.4, 90, center=True)
 
@@ -192,7 +195,9 @@ def backplane():
     for ref, _ in FRONT:
         f, c, u = ports_of(G, ref)
         for r, x0 in zip((u, f, c), xs[ref]):
-            fp = b.add(r, 0, 0, 90)
+            # ESD at 270, not 90: the front sockets face the other way, so their D+ pin is on the right; 270 puts the
+            # chip's D+ column (pins 1/6) on the right too and the pair runs straight from socket to chip
+            fp = b.add(r, 0, 0, 270 if r == u else 90)
             a = b.bx(fp)
             fp.SetPosition(b.P(x0 - a[0] + MM(fp.GetPosition().x) - ORIGIN[0],
                                FRONT_PARTS_Y - a[1] + MM(fp.GetPosition().y) - ORIGIN[1]))

@@ -10,7 +10,7 @@ Run M0-M7 done on `unit-rev-a-wearable` (2026-12-06), one commit per milestone, 
 
 | Board | Size, layers | ERC | DRC err / unconn / parity | DRC warnings | checks.py | SMT overlay | JLC extended |
 |---|---|---|---|---|---|---|---|
-| carrier rev 0.3 (no ESP) | 150 × 62, 4 | 0 | 0 / 0 / 0 | 26 silk | 0 / 0 | 51/51 | 8 |
+| carrier rev 0.4 (no ESP; USB routed 2026-12-08) | 150 × 62, 4 | 0 | 0 / 0 / 0 | 28 silk | 0 / 0 | 55/55 | 8 |
 | hub_module (unchanged) | 60 × 38, 4 | 0 | 0 / 0 / 0 | 4 hole-to-hole | 0 / 0 | 41/41 | 2 |
 | unit_hub | 52 × 37, 2 | 0 | 0 / 0 / 0 | 30 silk | 0 / 0 | 38/38 | 8 |
 | unit_pod | 40 × 30.5, 2 | 0 | 0 / 0 / 0 | 0 | 0 / 0 | 43/43 | 2 |
@@ -23,7 +23,7 @@ Run M0-M7 done on `unit-rev-a-wearable` (2026-12-06), one commit per milestone, 
 
 **Open user items** (details in `manual_items.md` → "Rev A", and in each board's `REMAINING.md`):
 1. ~~Meter the left insole tail~~ Done 2026-12-06: the 7/15 pinout is the LEFT insole's; specs swapped (see M6 note).
-2. KiCad review pass: hub silkscreen and antenna, carrier + hub_module USB pairs (ripped up 2026-12-06, hand-route) and the carrier buck loop, hub_module decoupling/crystals.
+2. KiCad review pass: hub silkscreen and antenna, hub_module USB pairs (ripped up 2026-12-06, hand-route; **carrier pairs done 2026-12-08**, see carrier `REMAINING.md`), the carrier buck loop, hub_module decoupling/crystals, and the carrier's low-profile hub socket part (`SKT_H` 5.0 mm).
 3. Gerbers + JLC DFM for every new board. The BOM/CPL files are already in each `jlc/` folder.
 4. Assembly preview, especially the fitted rotations: pod U1/U2 0 → 90, hub D3 0 → 180, hub_module RN1-4 90 → 270.
 5. Stock: TLA2528IRTER (C2866175), LSM6DSO32. Accept the extended counts.
