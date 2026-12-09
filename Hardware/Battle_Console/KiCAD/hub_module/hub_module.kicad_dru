@@ -2,5 +2,5 @@
 # USB pairs: 0.20 mm traces, 0.10 mm gap = 90 ohm differential on JLC04161H-7628 (L1 over L2).
 # The USB net class keeps 0.13 mm to every other net; this rule lets the two lines of one pair sit at 0.10.
 (rule "USB intra-pair gap"
-  (condition "A.NetClass == 'USB' && A.isCoupledDiffPair()")
+  (condition "A.NetClass == 'USB' && AB.isCoupledDiffPair()")
   (constraint clearance (min 0.1)))

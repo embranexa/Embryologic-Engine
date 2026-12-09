@@ -357,13 +357,16 @@ def usb_hub_usb2514b(e, sec, tag, up, dn, vbus_det, reset='HUB_RESET_N', reset_r
     rn([f'OCS{i}_{s}' for i in range(1, 5)], '+3V3', 'OCS_N held inactive: PTCs protect the ports instead')
 
 
-def usb_a_port_protected(e, sec, n, dp, dn, supply='+5V', j_ref=None):
+def usb_a_port_protected(e, sec, n, dp, dn, supply='+5V', j_ref=None, internal=None):
     """Downstream USB-A: PTC 0.75 A hold, 22 uF VBUS bulk behind it, USBLC6 at the connector. XKB U231 USB 3.0
-    receptacle (only USB-A with both a KiCad footprint and JLC stock): SuperSpeed pins left open."""
+    receptacle (only USB-A with both a KiCad footprint and JLC stock): SuperSpeed pins left open.
+    internal: label of a port that faces into the enclosure (e.g. 'INT1' for the keyboard / touchscreen)."""
     vb = f'P{n}_VBUS'
+    what = f'Internal port {internal} (inside the enclosure)' if internal else f'Peripheral port {n}'
     e.part(j_ref, 'J_USB-A_XKB_U231', {'1': vb, '2': dn, '3': dp, '4': 'GND', '7': 'GND', '10': 'GND',
                                       '5': None, '6': None, '8': None, '9': None},
-           f'Peripheral port {n}. USB 2.0 only: SuperSpeed pins unconnected', sec, value=f'USB-A {n}')
+           f'{what}. USB 2.0 only: SuperSpeed pins unconnected', sec,
+           value=f'USB-A {internal}' if internal else f'USB-A {n}')
     e.part(None, 'F_PTC_0.75A_1206', {'1': supply, '2': vb},
            f'Port {n} current limit (0.75 A hold): a shorted device trips only its own port', sec)
     e.C(None, '22uF', vb, 'GND', f'Port {n} VBUS bulk (hot-plug)', sec, size='0805')

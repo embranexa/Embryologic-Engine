@@ -10,14 +10,10 @@
       {
         "contract": "hub_module",
         "side": "host",
-        "ref": "J12",
-        "unconnected": [
-          "3",
-          "4"
-        ]
+        "ref": "J12"
       }
     ],
-    "note": "Rev 0.3: no ESP. hub_module pins 3/4 (ESP_DP/DN) open on the backplane."
+    "note": "Rev 0.4: hub_module pins 3/4 (ESP_DP/DN, legacy name) feed internal USB-A INT2 (J13); P1 is internal INT1 (J5)."
   },
   "hub_module": {
     "schematic": "Battle_Console/KiCAD/hub_module/hub_module.kicad_sch",

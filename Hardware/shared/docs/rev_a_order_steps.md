@@ -6,7 +6,7 @@ Boards in this order:
 
 | Board | Folder | Layers | PCBs | Assembled | Extended parts |
 |---|---|---|---|---|---|
-| carrier rev 0.3 | `Battle_Console/KiCAD/carrier/` | 4 | 5 | 2 | 8 |
+| carrier rev 0.4 | `Battle_Console/KiCAD/carrier/` | 4 | 5 | 2 | 8 |
 | hub_module | `Battle_Console/KiCAD/hub_module/` | 4 | 5 | 2 | 2 |
 | unit_hub | `Unit_Sensor/KiCAD/unit_hub/` | 2 | 5 | 5 | 8 |
 | unit_pod | `Unit_Sensor/KiCAD/unit_pod/` | 2 | 5 | 5 | 2 |
@@ -15,7 +15,7 @@ Boards in this order:
 | foot_adapter_l | `Unit_Sensor/KiCAD/adapters/foot_adapter_l/` | 2 | 5 | 2 | 2 |
 | surrogate_adapter | `Unit_Sensor/KiCAD/adapters/surrogate_adapter/` | 2 | 5 | 2 | 0 |
 
-Quantities are the roadmap's (Phase 5). The carrier and hub_module both changed after the 2026-12-05 DFM run (carrier rev 0.3; hub_module regenerated at 23:58 with the decoupling fix), so **every board needs a fresh DFM**.
+Quantities are the roadmap's (Phase 5). The carrier and hub_module both changed after the 2026-12-05 DFM run (carrier rev 0.4, routed 2026-12-08: any carrier DFM report from before that is stale; hub_module regenerated at 23:58 with the decoupling fix), so **every board needs a fresh DFM**.
 
 ---
 
@@ -48,30 +48,33 @@ General rules:
 
 ### 2.0 USB pairs (carrier + hub_module), blocking
 
-**Progress (2026-12-07):**
+**Progress (2026-12-08): carrier ✅ done** (all 8 pairs routed, tuned, locked; ESD rework; rest autorouted, DRC 0 / 0 unconnected). **hub_module: not started.**
 
-| Pair | State | Effective D+ / D− (mm, via = +1.6) | Skew |
+| Pair | State | D+ / D− track (mm) | Skew |
 |---|---|---|---|
-| carrier P1 | ✅ done, D+ via crossing | 43.67 / 43.56 | 0.11 |
-| carrier P2 | ✅ done, D+ via crossing | 29.85 / 29.74 | 0.11 |
-| carrier P3 | ✅ done | 17.58 / 17.65 | 0.07 |
-| carrier P4 | ✅ done | 22.69 / 22.69 | 0.00 |
-| carrier P5 | ✅ done, D− via hop under P6 | 39.06 / 39.10 | 0.04 |
-| carrier P6 | ✅ done | 49.21 / 49.21 | 0.00 |
-| carrier HOST | ❌ **redo**, plan under "Carrier HOST" below | | |
+| carrier P1 (J5, front) | ✅ done, no vias | 104.06 / 104.02 | 0.04 |
+| carrier P2 | ✅ done, no vias | 28.92 / 28.87 | 0.06 |
+| carrier P3 | ✅ done | 17.86 / 17.93 | 0.07 |
+| carrier P4 | ✅ done | 21.42 / 21.36 | 0.07 |
+| carrier P5 | ✅ done | 34.90 / 34.90 | 0.00 |
+| carrier P6 | ✅ done | 49.97 / 49.97 | 0.00 |
+| carrier ESP (J13, front) | ✅ done | 92.76 / 92.76 | 0.00 |
+| carrier HOST (USB-C) | ✅ done, 2 vias on D− | per orientation, via barrels counted: −2.52 / +2.52 | centred |
 | hub_module (all 8) | not started | | |
 
-Carrier leftovers besides HOST:
-- Delete the dangling P5_VBUS stub from (185.79, 117.70) to (187.70, 117.70).
-- *Optional:* P5 runs 1 mm apart (D+ y 124.0, D− y 125.0) for about 7 mm near x 166-173. That's about 100 Ω, at the top of the allowed range. Pull them to 0.32 pitch if you're in there anyway.
+Carrier notes:
+- The rev 0.4 regeneration moved P1 to the front edge and added J13 (ESP nets), so P1 was re-routed and ESP is a carrier pair now; the 2026-12-07 P1/P2 via crossings are gone.
+- HOST: `post_route` reports a total-copper skew of 2.2 mm "tune"; ignore it. Each plug orientation uses one flip join, and the two paths are centred at ±2.52 mm. The difference between the joins sets that floor.
+- ESD rework (USBLC6 U4-U11): pairs run straight through pins 6 → 1 / 4 → 3; VBUS (pin 5) and GND (pin 2) drop to 0.25 mm drill / 0.51 mm pad vias between the lines. Check at quote time that JLC doesn't charge extra for the 0.25 mm drill.
+- Every USB track is locked. From here on only `gen_carrier_pcb.py backplane --route-only`, never a full regeneration.
 
-All 15 High Speed pairs are **ripped up**: carrier HOST + P1-P6 (7), hub_module HOST + HUBB + P1-P6 (8). The autorouter had routed every pair as two independent nets (0-14 % coupled, so ≈ 150 Ω instead of 90, and up to 14 mm of real skew), and meanders on top of that wouldn't fix it. Each board opens with only these pairs' ratsnest lines missing (carrier 44 unconnected items, hub_module 16) and no new DRC errors.
+*History:* all 15 High Speed pairs were ripped up on 2026-12-06: carrier HOST + P1-P6 (7), hub_module HOST + HUBB + P1-P6 (8). The autorouter had routed every pair as two independent nets (0-14 % coupled, so ≈ 150 Ω instead of 90, and up to 14 mm of real skew), and meanders on top of that wouldn't fix it. hub_module still opens with only these pairs' ratsnest lines missing (16 unconnected items) and no DRC errors.
 
 **Not these:** hub_module `ESP_DP/DN` (hub B port 4, open on the backplane since rev 0.3: kept as routed) and the unit hub's USB-C (the ESP32-S3 is Full Speed, 12 Mb/s, where impedance and skew don't matter).
 
 **Net class (already set):** USB = 0.20 mm traces, 0.10 mm gap = 90 Ω differential on F.Cu over the solid GND plane In1 (step 3.4). `<board>.kicad_dru` allows the 0.10 gap inside a pair; 0.13 mm applies to every other net.
 
-**Order:** HOST on both boards first (everything goes through it; it also teaches you the router), then HUBB, then carrier P1-P6, then hub_module P1-P6.
+**Order (hub_module, what's left):** HOST first (everything goes through it), then HUBB, then P1-P6.
 
 **Per pair:**
 1. **F.Cu** (`PgUp`), **Route → Differential Pair** (`6`). Toolbar: track and gap set to "use netclass values". Click either pad of the pair. KiCad pairs `X_DP` with `X_DN` from the names; if it says the net isn't part of a pair, tell Claude.
@@ -83,7 +86,7 @@ All 15 High Speed pairs are **ripped up**: carrier HOST + P1-P6 (7), hub_module 
 5. If the diff pair router won't start on the ESD pads, that's the GND trace from ESD pin 2 down to its via, which sits between the two lines. Run each line with `X` past that via first (to about 1.5 mm below the chip, ends 0.5 mm apart), then start `6` from those ends.
 6. Each board's half of a pair is a segment of its own (skew adds across the header): route and tune each board on its own.
 
-**Carrier HOST (the USB-C): redo.** The current route (2026-12-07 check) splits the pair: D+ goes north of the header, partly on B.Cu with five vias (two of them stacked duplicates at (207.5, 114.0) and (203.0, 119.5)), and stops 0.2 mm short of J12.21. D− goes south of the header. That leaves the lines up to 5 mm apart (≈ 110 Ω) with about 9.6 mm of skew. P5 and P6 now box J12.21 in on F.Cu (P6's tail runs between J12.21 and J12.22), so HOST has to reach J12.21 on B.Cu from below.
+**Carrier HOST (the USB-C): ✅ done 2026-12-08; the plan below is kept as the record.** The current route (2026-12-07 check) splits the pair: D+ goes north of the header, partly on B.Cu with five vias (two of them stacked duplicates at (207.5, 114.0) and (203.0, 119.5)), and stops 0.2 mm short of J12.21. D− goes south of the header. That leaves the lines up to 5 mm apart (≈ 110 Ω) with about 9.6 mm of skew. P5 and P6 now box J12.21 in on F.Cu (P6's tail runs between J12.21 and J12.22), so HOST has to reach J12.21 on B.Cu from below.
 
 *Connector end:* J4 pads alternate at 0.5 mm pitch, all at y = 107.64: **B6 D+ (x 214.14), A7 D− (214.64), A6 D+ (215.14), B7 D− (215.64)**.
 - **D+ (keep):** B6 and A6 are already joined **below** the pad row, then run down to U4 pin 6 (216.09, 112.20) → pin 1 (218.36, 112.20).
@@ -97,7 +100,7 @@ All 15 High Speed pairs are **ripped up**: carrier HOST + P1-P6 (7), hub_module 
 4. **D− end:** west at y 131.30 to x ≈ 167.0 (0.15 mm clear of the via), 45° up-left to (166.40, 130.70), then up onto **J12.22 (166.40, 129.54)**.
 5. Tune Skew on D−: target D− ≈ D+ track + 1.6 mm (one via).
 
-**Carrier P1-P6 (USB-A), ✅ done 2026-12-07; kept as the record of how.** The ESD chips U5-U10 were rotated 90° and moved 0.8 mm toward the header (2026-12-06), so each line runs straight through its own two ESD pins. What worked: `X` from the connector through both ESD pads to below the GND via, a via crossing where needed (rule 3), then `6` to the header, `X` onto the stacked pins, and finally Tune Skew.
+**Carrier P1-P6 (USB-A), ✅ done 2026-12-07 (re-done 2026-12-08 after the rev 0.4 move and the ESD rework); kept as the record of how.** The ESD chips U5-U10 were rotated 90° and moved 0.8 mm toward the header (2026-12-06), so each line runs straight through its own two ESD pins. What worked: `X` from the connector through both ESD pads to below the GND via, a via crossing where needed (rule 3), then `6` to the header, `X` onto the stacked pins, and finally Tune Skew.
 - **D+:** USB-A pin 3 straight down into ESD **pin 6** (top row, left), on to **pin 1** (bottom row, left), then on toward the header.
 - **D−:** USB-A pin 2 straight down into **pin 4** (top row, right), on to **pin 3** (bottom row, right).
 - Already done, leave alone: VBUS (pin 5, top middle) has its via between the lines, and GND (pin 2, bottom middle) has its via below the chip. The pair splits around those for about 4 mm; that's the USBLC6 datasheet layout.
@@ -114,14 +117,14 @@ All 15 High Speed pairs are **ripped up**: carrier HOST + P1-P6 (7), hub_module 
 
 ### 2.1 carrier (blocking items 1-3)
 
-1. **USB pairs:** step 2.0.
+1. ~~USB pairs~~: ✅ done 2026-12-08 (step 2.0).
 2. **Buck loop** (TPS565208, datasheet §10.2). Today: SW pin to L1 about 20 mm, bootstrap cap 16 mm, input cap 4.8 mm; the target is 1-3 mm for all three.
    - Move L1 so its pad sits right at U2's SW pin; the bootstrap cap (C8) straddling the BST and SW pins; the input caps (C5/C6) with their pads at VIN and GND, on the same layer as U2; the output caps right after L1.
    - Delete the old tracks of those nets (select a track, `U` to select the whole connection, Delete), route them short and wide (SW net ≥ 0.8 mm, as a small copper polygon if you like), with GND vias next to each cap's GND pad.
    - Keep the SW node small: it's the noisiest net on the board. Keep FB away from it.
 3. **90 Ω impedance** (also hub_module): see step 3.4 before ordering; it doesn't change the layout unless the calculator disagrees.
-4. *Optional:* HOST pair is long (71/95 mm); only shorten it if you're re-placing parts anyway.
-5. *Optional:* silkscreen tidy (26 warnings): move reference labels off pads (select, `M`), add `+12V` / `+` at the barrel jack and port numbers beside each USB-A.
+4. ~~HOST pair length~~: re-routed 2026-12-08 (about 74-76 mm per orientation).
+5. *Optional:* silkscreen tidy (28 warnings): move reference labels off pads (select, `M`), add `+12V` / `+` at the barrel jack and port numbers beside each USB-A.
 
 ### 2.2 hub_module
 
