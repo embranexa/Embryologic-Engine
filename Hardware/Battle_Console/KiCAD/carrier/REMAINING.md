@@ -1,6 +1,13 @@
-# Battle Console carrier rev 0.3: remaining items before ordering
+# Battle Console carrier rev 0.4: remaining items before ordering
 
-**Rev 0.3 (2026-12-06): no ESP on the console.** The receiver is a portable ESP32-S3 dongle (LILYGO T-Dongle-S3) that plugs into any USB-A port, or into the phone. The backplane lost the ESP32-S3-MINI-1, its EN switch (SW1, the first rear cut-out), BOOT/RESET, the expansion header J11, the ESP LEDs and the `ESP_3V3` jumper. The hub module is **unchanged**: hub B's fourth port (header pins 3/4, `ESP_DP`/`ESP_DN`) is simply left unconnected on the backplane (`boards.json` "unconnected"). Every remaining part kept its reference; the removed refs are retired. The USB-A, host and DC-IN cut-outs stay at the same x positions, so the chassis only loses the switch slot (done: the PETG-wall chassis rebuild of 2026-12-06 reads the rev 0.3 `carrier_mount.json`).
+**Rev 0.4 (2026-12-08): two internal USB-A ports, low-profile hub socket, routing wiped.**
+- **INT1 = P1 (J5)**, moved from the rear row to the front edge. The rear row is now P2-P6 + host + DC IN at their rev 0.3 x positions; `carrier_mount.json` lost the J5 rear cut-out and gained `front_ports`.
+- **INT2 = J13** on hub B's 4th port. Its nets keep the legacy names `ESP_DP` / `ESP_DN`, so the hub module and its contract are unchanged.
+- Front sockets: mouths toward the keyboard, 2.5 mm past the board edge. Each has its PTC, 22 uF and USBLC6 in a row behind it; +5V island `P5V_FRONT` on In2.
+- **Board regenerated with no routing** (`gen_carrier_pcb.py backplane --no-route`): the only copper is the locked buck loop and the GND fan-out vias. The hub module board was not regenerated.
+- **Routing workflow:** hand-route every USB pair (HOST, P1-P6, ESP) with the diff pair router at 0.20 / 0.10 mm, **lock them**, save, close KiCad, then
+  `/usr/bin/python3 tools/gen_carrier_pcb.py backplane --route-only` autoroutes the rest around the locked tracks, post-routes and runs DRC. Never run it without `--route-only` after you start: that re-places and wipes everything.
+- **Hub socket height `SKT_H` = 5.0 mm** (was 8.5): the layout is the same for any 2.54 mm 2x13 socket; `stack_height_mm` and the under-module height note follow `SKT_H`. **Open: pick the part.** `parts.csv` still lists the 8.5 mm HCTL PM254-2-13-Z-8.5. A low-profile socket may need a short-pin male header on the module (standard 6 mm pins bottom out). Chassis `STANDOFF` 5 -> 3 mm (`build_lower.py`): trim the THT leads under the board flush.
 
 Two boards, both generated from `hwlib` blocks and autorouted:
 

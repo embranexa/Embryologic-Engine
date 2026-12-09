@@ -2,12 +2,18 @@
 both, post-route and DRC. Run with KiCad's python, from Battle_Console/KiCAD/carrier/:
 
     python3 tools/gen_carrier.py
-    /usr/bin/python3 tools/gen_carrier_pcb.py [--no-route]
+    /usr/bin/python3 tools/gen_carrier_pcb.py [backplane|hub] [--no-route | --route-only]
+
+--no-route    place only (the buck power loop is the only copper): hand-route the USB pairs first, lock them
+--route-only  skip placement: autoroute what is left of the saved board around the locked tracks, post-route, DRC
 
 Backplane frame: mm from the board's rear-left corner; x -> right, y -> FORWARD (toward the keyboard well).
 In the chassis the board sits in the rear bay with its rear edge 1 mm off the rear wall:
     rear edge   6x USB-A, host USB-C, DC IN (rear-wall cut-outs); must end left of the eDP slot
     right edge  2x 12 V OUT barrel jacks, facing the eDP driver board
+Rev 0.4 (2026-12-08): rear row is P2-P6 (J6-J10) + host + DC IN at their rev 0.3 x positions; P1 (J5 = INT1) and
+hub B's 4th port (J13 = INT2) are internal USB-A on the front edge for the keyboard + touchscreen. The hub socket is
+a low-profile part (SKT_H) so the stack is lower; the hub module itself is unchanged.
 Outline, holes and every connector x position are unchanged from rev 0.1/0.2 so carrier_mount.json and the
 chassis still fit. Rev 0.3 (2026-12-06) removed the ESP32-S3-MINI-1 and its EN switch (SW1 was the first rear
 cut-out); the USB-A row keeps its old x positions, so the chassis only loses the switch slot.
@@ -29,7 +35,11 @@ import gen_carrier
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HUB_DIR = os.path.join(os.path.dirname(HERE), 'hub_module')
 W, L = 150.0, 62.0
-REAR_X0 = 11.39          # USB1 (J5) left edge, as in rev 0.2 (the ESP EN switch used to sit at x 2.0-10.9)
+REAR_X0 = 27.48          # USB2 (J6) left edge, as in rev 0.3 (rev 0.4 moved J5 to the front edge)
+FRONT = (('J13', 102.6), ('J5', 118.7))   # internal USB-A (INT2, INT1): courtyard left x; mouths face +y (keyboard)
+FRONT_OH = 2.5           # front overhang: the socket's pins clear the tracks behind it
+FRONT_PARTS_Y = 43.2     # PTC / cap / ESD row behind the front sockets
+SKT_H = 5.0              # hub socket body height (low profile; was 8.5). Parts under the module stay below SKT_H - 1
 SLOT_X = 134.0           # rear-edge connectors end before here (eDP slot starts at board x ~137)
 CHASSIS_X0 = -142.0      # chassis placement only (2026-12-07: +15 mm so a 42.7 mm hinge + L-bracket fit the left rear corner)
 REAR_GAP = 1.0
@@ -151,7 +161,7 @@ def backplane():
 
     # rear row, left -> right (rev 0.1 order: chassis cut-outs)
     x = REAR_X0
-    row = [f'J{4 + i}' for i in range(1, 7)] + ['J4', 'J1']
+    row = [f'J{4 + i}' for i in range(2, 7)] + ['J4', 'J1']
     EXTRA = {'J4': 1.6, 'J1': 1.4}
     for ref in row:
         x += EXTRA.get(ref, 0.0)
@@ -163,13 +173,29 @@ def backplane():
     edge_place(b, 'J3', 0, 'right', overhang=0.4, along=44.0)
 
     # per-port ESD + PTC + bulk, right behind each USB-A
-    for n in range(1, 7):
+    for n in range(2, 7):
         jx0, _, jx1, jy1 = b.bx(b.FP[f'J{4 + n}'])
         cx = (jx0 + jx1) / 2
-        f, c, u = ports_of(G, n)
+        f, c, u = ports_of(G, f'J{4 + n}')
         b.add(u, cx, jy1 + 2.4, 0, center=True)
         b.add(f, cx - 4.8, jy1 + 2.4, 90, center=True)
         b.add(c, cx + 4.6, jy1 + 2.4, 90, center=True)
+
+    # internal ports on the front edge, mouths +y; their PTC / cap / ESD in a row behind (ESD nearest the pads)
+    for ref, x0 in FRONT:
+        b.overhang_ok.add(ref)
+        fp = b.add(ref, 0, 0, (mouth_rot(b, ref) + 180) % 360)
+        a = b.bx(fp)
+        fp.SetPosition(b.P(x0 - a[0] + MM(fp.GetPosition().x) - ORIGIN[0],
+                           L + FRONT_OH - a[3] + MM(fp.GetPosition().y) - ORIGIN[1]))
+    xs = {'J13': (111.6, 115.6, 118.6), 'J5': (124.4, 121.4, 128.4)}      # ESD, PTC, cap courtyard left x
+    for ref, _ in FRONT:
+        f, c, u = ports_of(G, ref)
+        for r, x0 in zip((u, f, c), xs[ref]):
+            fp = b.add(r, 0, 0, 90)
+            a = b.bx(fp)
+            fp.SetPosition(b.P(x0 - a[0] + MM(fp.GetPosition().x) - ORIGIN[0],
+                               FRONT_PARTS_Y - a[1] + MM(fp.GetPosition().y) - ORIGIN[1]))
 
     # hub socket: pin 1 at SOCKET_PIN1, pins along +x
     rot, _ = socket_rot(b, 'J12', back=False)
@@ -203,30 +229,34 @@ def backplane():
     for (x1, y1, x2, y2) in [(hx, hy, hx + HUB_W, hy), (hx + HUB_W, hy, hx + HUB_W, hy + HUB_L),
                              (hx + HUB_W, hy + HUB_L, hx, hy + HUB_L), (hx, hy + HUB_L, hx, hy)]:
         b.line(x1, y1, x2, y2, pcbnew.Dwgs_User, 0.15)
-    b.text('HUB MODULE ABOVE (parts here < 8 mm tall)', hx + HUB_W / 2, hy + HUB_L - 1.5, pcbnew.Dwgs_User, 1.0)
+    b.text(f'HUB MODULE ABOVE (parts here < {SKT_H - 1:.0f} mm tall)', hx + HUB_W / 2, hy + HUB_L - 1.5, pcbnew.Dwgs_User, 1.0)
     b.line(-5, -REAR_GAP, W + 10, -REAR_GAP, pcbnew.Dwgs_User)
     b.text('REAR WALL (inner face)', 40, -REAR_GAP - 1.2, pcbnew.Dwgs_User)
     names = {'J1': '12V IN', 'J4': 'HOST', 'J2': '12V OUT', 'J3': '12V AUX'}
-    for i in range(1, 7):
+    for i in range(2, 7):
         names[f'J{4 + i}'] = f'USB{i}'
+    names.update({'J5': 'INT1', 'J13': 'INT2'})
     for ref, s in names.items():
         x0, y0, x1, y1 = b.bx(b.FP[ref])
         if ref in ('J2', 'J3'):
             b.text(s, x0 - 2.0, (y0 + y1) / 2, pcbnew.F_SilkS, 0.9, rot=90)
-    b.text('BATTLE CONSOLE CARRIER rev0.3', 75, 52, pcbnew.B_SilkS, 1.5)
+        elif ref in ('J5', 'J13'):
+            b.text(s, (x0 + x1) / 2, y0 - 0.9, pcbnew.F_SilkS, 0.9)
+    b.text('BATTLE CONSOLE CARRIER rev0.4', 75, 52, pcbnew.B_SilkS, 1.5)
     b.text('REAR EDGE ^', 75, 55, pcbnew.B_SilkS, 1.0)
 
     # GND pad of every passive and ESD array gets its own via before routing (port 1's ESD GND pin, between its
     # D+/D- pins, got boxed into a via-less pour fragment otherwise); the buck has its own
     esd = [r for r in G['ports'] + G['host'] if r.startswith('U')]
     # USB-A GND pins too: rev 0.3's first route left USB1's pin 4 on a via-less F.Cu fragment
-    usb_a = [f'J{4 + n}' for n in range(1, 7)]
+    usb_a = [f'J{4 + n}' for n in range(1, 7)] + ['J13']
     skipped = b.gnd_fanout([r for r in b.FP if (re.match(r'^(R|C|D|Y)\d', r) or r in esd + usb_a) and r not in BUCK])
     if skipped:
         print('GND fan-out: no clear spot for', ' '.join(skipped))
     b.outline()
     b.gnd_pours()
-    b.zone([(16, 15.5), (rear_end - 18, 15.5), (rear_end - 18, 24.5), (16, 24.5)], pcbnew.In2_Cu, '+5V', 'P5V_PORTS', 1)
+    b.zone([(27.0, 15.5), (rear_end - 18, 15.5), (rear_end - 18, 24.5), (27.0, 24.5)], pcbnew.In2_Cu, '+5V', 'P5V_PORTS', 1)
+    b.zone([(100.0, 28.8), (134.0, 28.8), (134.0, 49.6), (100.0, 49.6)], pcbnew.In2_Cu, '+5V', 'P5V_FRONT', 1)
     b.save()
 
     def mouth_x(ref):
@@ -236,15 +266,17 @@ def backplane():
     mount = {'board_w': W, 'board_l': L, 'chassis_x0': CHASSIS_X0, 'rear_gap': REAR_GAP, 'holes': HOLES, 'hole_d': 3.2,
              'rear_cutouts': [dict(ref=r, x0=b.bx(b.FP[r])[0], x1=b.bx(b.FP[r])[2], xc=mouth_x(r)) for r in row],
              'hub_module': dict(x0=HUB_AT[0], y0=HUB_AT[1], w=HUB_W, l=HUB_L, socket_pin1=SOCKET_PIN1,
-                                stack_height_mm=8.5 + 1.6 + 2.0)}
+                                stack_height_mm=SKT_H + 1.6 + 2.0),
+             'front_ports': {r: dict(x0=b.bx(b.FP[r])[0], x1=b.bx(b.FP[r])[2]) for r, _ in FRONT} | {
+                 'overhang': FRONT_OH, 'note': 'internal USB-A, mouths +y (toward the keyboard)'}}
     json.dump(mount, open(os.path.join(HERE, 'carrier_mount.json'), 'w'), indent=1)
     return pcb, rear_end
 
 
-def ports_of(G, n):
-    """The PTC, VBUS cap and ESD of USB-A port n, in emission order: J, F, C, U per port."""
+def ports_of(G, j):
+    """The PTC, VBUS cap and ESD of USB-A connector j, in emission order: J, F, C, U per port."""
     refs = G['ports']
-    i = refs.index(f'J{4 + n}')
+    i = refs.index(j)
     return refs[i + 1:i + 4]
 
 
@@ -328,6 +360,13 @@ if __name__ == '__main__':
     # optional board names (backplane, hub) regenerate just those; default both
     want = [a for a in sys.argv[1:] if not a.startswith('--')] or ['backplane', 'hub']
     pcb_b, pcb_h = os.path.join(HERE, 'carrier.kicad_pcb'), os.path.join(HUB_DIR, 'hub_module.kicad_pcb')
+    if '--route-only' in sys.argv:       # keep placement + every existing (locked) track, route the rest
+        for p in [x for x, n in ((pcb_h, 'hub'), (pcb_b, 'backplane')) if n in want]:
+            print(os.path.basename(p), 'routing around the existing tracks...')
+            print(route(p, passes=int(os.environ.get('PASSES', '40'))))
+            print(post_route(p))
+            print(drc_summary(drc(p)))
+        sys.exit(0)
     if 'backplane' in want:
         pcb_b, rear_end = backplane()
         print(f'backplane placed, rear row ends at x={rear_end:.1f} (limit {SLOT_X})')

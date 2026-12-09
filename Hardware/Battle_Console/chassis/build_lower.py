@@ -130,7 +130,7 @@ class P:
     CLR: float = 0.4
     SIDE_BOSS_Y: tuple = (85.36, 69.36)  # left / right mid-span boss pocket Y
     # boards
-    STANDOFF: float = 5.0
+    STANDOFF: float = 3.0
     PCB_T: float = 1.6
     DRIVER: tuple = (125.0, 60.0, 14.0)  # eDP driver placeholder
 
