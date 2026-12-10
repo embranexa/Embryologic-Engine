@@ -45,8 +45,7 @@ def cnt(rng, word):
 
 # ---------------------------------------------------------------- board metadata (static)
 META = {
-    'carrier':           ('Battle Console', 'Host backplane', 'USB-A x6, barrels, buck, LDO, hub socket (rev 0.3: no ESP)'),
-    'hub_module':        ('Battle Console', 'Daughterboard (tier C)', '2x USB2514B cascaded on a 2x13 header'),
+    'carrier':           ('Battle Console', 'Carrier (one board)', 'rev 0.5: 2x USB2514B on board, 7x mid-mount USB-A, 2 barrels, buck, LDO (no ESP)'),
     'unit_hub':          ('Unit Sensor A', 'Wearable hub', 'ESP32-S3-MINI-1, USB-C, LiPo charger + LDO, FMG, switch port, limb GH-6, IR marker GH-2'),
     'unit_pod':          ('Unit Sensor A', 'Limb pod', '2x TLA2528 (16 ch), input RCs, IMU socket, distal 2x12 socket, GH-6 to the hub'),
     'imu_module':        ('Unit Sensor A', 'Plug-in module', 'LSM6DSO32 on a GY-521 outline (drop-in for the MPU6050 GY-521)'),
@@ -68,8 +67,7 @@ FP_COLS = {'JLC DFM (PCB)': 'DFM PCB fingerprint', 'JLC DFM (SMT)': 'DFM SMT fin
 MANUAL_KEEP = MANUAL + ['Next action', 'Notes'] + list(FP_COLS.values())
 
 SEED_MANUAL = {   # first-time values; afterwards the workbook is the source
-    'carrier':           ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: hand-route USB pairs (step 2.0), buck layout; then JLC DFM'],
-    'hub_module':        ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review: decoupling + crystals near the QFNs, hand-route USB pairs (step 2.0); then JLC DFM'],
+    'carrier':           ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'rev 0.5: pick the low-profile barrel jack, hand-route the 9 USB pairs (HOST, HUBB, P1-P6, INT2); then JLC DFM'],
     'unit_hub':          ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review (Unit REMAINING.md); first JLC DFM'],
     'unit_pod':          ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review (Unit REMAINING.md); first JLC DFM; TLA2528 stock'],
     'imu_module':        ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'First JLC DFM; LSM6DSO32 stock (12 in Oct 2026)'],
@@ -90,19 +88,14 @@ SEED_ITEMS = [
     ('all', 'Live stock at the order quantity; accept the extended-part count', 'Sourcing', 'You', 'Y', 'Open', 'roadmap Phase 4'),
     ('all', 'Fill the footprint cache for NOT CHECKED parts: smt_check.py <pcb> --fetch', 'Verification', 'You', 'N', 'Open', 'smt_check.py'),
     ('all', 'SW_PCM12 still "replace": add an MSK12C02 footprint before switching (carrier SW1, host SW1)', 'Sourcing', 'Claude', 'N', 'Open', 'parts.csv'),
-    ('carrier', 'USB pairs: ripped up (were uncoupled); hand-route HOST + P1-P6 as 90 ohm diff pairs, 0.20/0.10 (rev_a_order_steps 2.0)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #1'),
-    ('carrier', 'HOST pair ~80 mm: shorten if anything is re-placed', 'Layout', 'You', 'N', 'Open', 'carrier/REMAINING.md #2'),
+    ('carrier', 'rev 0.5 USB pairs are a draft autoroute: hand-route HOST, HUBB, P1-P6, INT2 as 90 ohm diff pairs, 0.20/0.10, lock, then --route-only', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md'),
+    ('carrier', 'Barrel jacks J1/J2: XKB DC-005-5A-2.0 (C381116) chosen; confirm JLC stock before ordering', 'Design', 'You', 'Y', 'Open', 'carrier/REMAINING.md'),
     ('carrier', 'Buck: tighten input cap / IC / inductor loop (TPS565208 datasheet section 10.2)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #4'),
-    ('carrier', 'ESP antenna: no copper under it on any layer', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #5'),
     ('carrier', 'Hole-to-hole warnings and silkscreen tidy', 'Layout', 'You', 'N', 'Open', 'carrier/REMAINING.md #6-7'),
     ('carrier', 'Confirm 90 ohm USB geometry (0.19/0.13 mm) in JLC impedance calculator', 'JLC', 'You', 'Y', 'Open', 'carrier/REMAINING.md'),
     ('carrier', 'Chassis fit: build123d needs the Battle Console .venv recreated', 'Mechanical', 'You', 'N', 'Open', 'roadmap off-path'),
     ('carrier', 'Vias < 0.15 mm from pads: nudge by hand (see VV Detail)', 'Layout', 'You', 'N', 'Open', 'post_route'),
-    ('hub_module', 'Move 100 nF decoupling to the VDD pins, crystals within ~5 mm of XTALIN/XTALOUT, re-route', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #3'),
-    ('hub_module', 'RN strap arrays next to the PRTPWR pins (routing walled in once; re-routed)', 'Layout', 'You', 'N', 'Open', 'chat 2026-12-05'),
-    ('hub_module', 'USB pairs: ripped up; hand-route HOST, HUBB, P1-P6 as 90 ohm diff pairs (rev_a_order_steps 2.0)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #1'),
-    ('hub_module', 'Crystal CL 12 pF unverified: get the Yangxing X322524MSB4SI datasheet', 'Design', 'Claude', 'Y', 'Open', 'datasheet_audit.md'),
-    ('hub_module', 'Parts under the module stay below 8 mm (socket 8.5 mm)', 'Mechanical', 'You', 'N', 'Open', 'carrier/REMAINING.md #8'),
+    ('carrier', 'Hub clusters: decoupling at the VDD pins, crystals within ~5 mm, RN strap arrays near PRTPWR / OCS (from the hub module, now on the carrier)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md'),
     ('unit_hub', 'Antenna keep-out: no copper under the MINI-1 antenna on either layer', 'Layout', 'You', 'Y', 'Open', 'Unit REMAINING.md'),
     ('unit_hub', 'Check your LiPo lead polarity against PH pin 1 = +BATT before plugging in', 'Bring-up', 'You', 'N', 'Open', 'manual_items.md F'),
     ('unit_hub', 'GH-6 cable to the pod must be 1:1 (many prebuilt GH cables are reversed)', 'Bring-up', 'You', 'N', 'Open', 'manual_items.md F'),
@@ -237,9 +230,9 @@ def readiness_rules(ws, rng):
 
 
 # ---------------------------------------------------------------- verification gate (checklist x boards)
-B = ['carrier', 'hub_module', 'unit_hub', 'unit_pod', 'imu_module', 'foot_adapter_r', 'foot_adapter_l', 'surrogate_adapter']
+B = ['carrier', 'unit_hub', 'unit_pod', 'imu_module', 'foot_adapter_r', 'foot_adapter_l', 'surrogate_adapter']
 ADAPTERS = {'foot_adapter_r', 'foot_adapter_l', 'surrogate_adapter'}
-ESP, MODS = {'unit_hub'}, {'carrier', 'hub_module', 'unit_pod', 'imu_module'} | ADAPTERS
+ESP, MODS = {'unit_hub'}, {'carrier', 'unit_pod', 'imu_module'} | ADAPTERS
 
 
 def only(boards, st='PASS'):
@@ -258,12 +251,12 @@ GATE = [
     ('Automated (live from Boards)', 'CPL vs JLC footprints (rotation, pin 1, centre)', 'hwlib/smt_check.py', 'SMT overlay'),
     ('Automated (live from Boards)', 'BOM audit', 'hwlib/bom.py --audit', 'BOM audit'),
     ('Automated (live from Boards)', 'JLC BOM/CPL newer than the PCB', 'jlc/ timestamps', 'JLC files fresh'),
-    ('Design', 'VERIFY tags resolved', 'datasheet_audit.md', {**only(B), 'hub_module': 'TODO'}),
+    ('Design', 'VERIFY tags resolved', 'datasheet_audit.md', only(B)),
     ('Power-on state', 'ESP EN RC; GPIO0 pull-up + BOOT; GPIO3/45/46 unloaded', 'netlist + checks.py', only(ESP)),
     ('Power-on state', 'LDO_EN from the switch port with a 100k pull-down, never floating', 'netlist', only({'unit_hub'})),
     ('Power-on state', 'IMU_INT 10k pull-down, exactly one per system (pod)', 'checks.py rule 7', only({'unit_pod'})),
     ('Power-on state', 'TLA2528 ADDR: A tied to DECAP (0x17), B only to the adapter ID resistor (abs max 2.1 V)', 'checks.py rule 7', only({'unit_pod'} | ADAPTERS)),
-    ('Power-on state', 'Hub RESET_N RC on module + header pin from backplane', 'netlist', only({'carrier', 'hub_module'})),
+    ('Power-on state', 'Hub RESET_N RC (10k / 100 nF) + test pad, both hubs', 'netlist', only({'carrier'})),
     ('Polarity', 'Barrel pin 1 (centre) = +12V, SMBJ12A cathode on +12V', 'netlist', only({'carrier'})),
     ('Polarity', 'PH-2 pin 1 = +BATT', 'netlist', only({'unit_hub'})),
     ('Polarity', 'Your LiPo lead checked against PH pin 1 before plugging in', 'meter', only({'unit_hub'}, 'TODO')),

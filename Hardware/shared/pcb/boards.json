@@ -6,29 +6,8 @@
     "modules": {},
     "analog_nets": [],
     "single_pin_ok": [],
-    "interfaces": [
-      {
-        "contract": "hub_module",
-        "side": "host",
-        "ref": "J12"
-      }
-    ],
-    "note": "Rev 0.4: hub_module pins 3/4 (ESP_DP/DN, legacy name) feed internal USB-A INT2 (J13); P1 is internal INT1 (J5)."
-  },
-  "hub_module": {
-    "schematic": "Battle_Console/KiCAD/hub_module/hub_module.kicad_sch",
-    "netlist": "Battle_Console/KiCAD/hub_module/hub_module.kicad_sch.expected.json",
-    "pcb": "Battle_Console/KiCAD/hub_module/hub_module.kicad_pcb",
-    "modules": {},
-    "analog_nets": [],
-    "single_pin_ok": [],
-    "interfaces": [
-      {
-        "contract": "hub_module",
-        "side": "module",
-        "ref": "J1"
-      }
-    ]
+    "interfaces": [],
+    "note": "Rev 0.5 (2026-12-09): hub module merged onto the carrier (2x USB2514B on HUB_3V3 behind a tier-A jumper); no interface contracts. INT1 = P1 (J5), INT2 = INT2_DP/DN (J13)."
   },
   "unit_hub": {
     "schematic": "Unit_Sensor/KiCAD/unit_hub/unit_hub.kicad_sch",

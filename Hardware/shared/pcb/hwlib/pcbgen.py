@@ -29,7 +29,7 @@ ORIGIN = (100.0, 100.0)
 mm, MM = pcbnew.FromMM, pcbnew.ToMM
 
 # name, track, clearance, via_d, via_drill, diff_w, diff_gap, patterns. USB: 90 ohm on JLC04161H-7628 outer layer
-# (~0.19 / 0.13 mm, a rough default; the carrier/hub_module use 0.20 / 0.10 from JLC's calculator, see gen_carrier_pcb.py).
+# (~0.19 / 0.13 mm, a rough default; the carrier uses 0.20 / 0.10 from JLC's calculator, see gen_carrier_pcb.py).
 DEFAULT_CLASSES = [
     ('Default', 0.2, 0.15, 0.6, 0.3, 0.2, 0.2, []),
     ('USB', 0.19, 0.13, 0.6, 0.3, 0.19, 0.13, ['*_DP', '*_DN']),
@@ -225,14 +225,28 @@ class Board:
         self.pack(sorted(rest, key=key), x0, y0, x1, y1, gap, back=back)
 
     # ------------------------------------------------------------ board items
-    def outline(self, r=1.0):
+    def outline(self, r=1.0, notches=()):
+        """Rectangular outline with rounded corners. notches: (edge, x0, x1, depth) cut-outs open to the rear
+        (edge 'rear', y = 0) or front (edge 'front', y = L) edge, e.g. for mid-mount connectors. Their inner
+        corners are left sharp: the fab mills them with its smallest bit radius."""
         W, L, b = self.w, self.l, self.b
 
         def seg(x1, y1, x2, y2):
             s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT)
             s.SetStart(self.P(x1, y1)); s.SetEnd(self.P(x2, y2)); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(mm(0.1))
             b.Add(s)
-        seg(r, 0, W - r, 0); seg(W, r, W, L - r); seg(W - r, L, r, L); seg(0, L - r, 0, r)
+
+        def edge(y, sign, cuts):
+            x = r
+            for x0, x1, d in sorted(cuts):
+                assert r < x0 < x1 < W - r and x0 >= x, f'notch {x0:.2f}-{x1:.2f} overlaps a corner or another notch'
+                seg(x, y, x0, y); seg(x0, y, x0, y + sign * d); seg(x0, y + sign * d, x1, y + sign * d)
+                seg(x1, y + sign * d, x1, y)
+                x = x1
+            seg(x, y, W - r, y)
+        edge(0, 1, [(x0, x1, d) for e, x0, x1, d in notches if e == 'rear'])
+        edge(L, -1, [(x0, x1, d) for e, x0, x1, d in notches if e == 'front'])
+        seg(W, r, W, L - r); seg(0, L - r, 0, r)
         k = r * (1 - 0.5 ** 0.5)
         for (sx, sy), (mx, my), (ex, ey) in [((0, r), (k, k), (r, 0)), ((W - r, 0), (W - k, k), (W, r)),
                                              ((W, L - r), (W - k, L - k), (W - r, L)), ((r, L), (k, L - k), (0, L - r))]:
@@ -287,7 +301,7 @@ class Board:
         z = pcbnew.ZONE(self.b)
         z.SetIsRuleArea(True)
         z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowPads(False)
-        z.SetDoNotAllowZoneFills(True); z.SetDoNotAllowFootprints(False)
+        z.SetDoNotAllowCopperPour(True); z.SetDoNotAllowFootprints(False)   # KiCad 9 name (was ...ZoneFills)
         ls = pcbnew.LSET()
         for l in layers:
             ls.AddLayer(self.b.GetLayerID(l))
@@ -687,7 +701,11 @@ def post_route(pcb, check_only=False, pitch=4.0):
             x = edge.GetLeft() + mm(2.0)
             while x < edge.GetRight() - mm(2.0):
                 pt = pcbnew.VECTOR2I(x, y)
-                ok = all(z.HitTestFilledArea(l, pt) for l, z in gz.items())
+                # the whole via ring must sit in the pour (which already keeps the edge clearance): a centre-only
+                # test let vias hang 0.3 mm past the pour beside board notches (carrier rev 0.5 mid-mount USB-A)
+                ring = [pt] + [pcbnew.VECTOR2I(x + int(mm(VIA_D / 2) * dx), y + int(mm(VIA_D / 2) * dy))
+                               for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (.71, .71), (.71, -.71), (-.71, .71), (-.71, -.71))]
+                ok = all(z.HitTestFilledArea(l, q) for l, z in gz.items() for q in ring)
                 ok = ok and not any(k.Outline().Contains(pt) for k in keepouts)
                 if ok:
                     for bb in blockers:

@@ -6,8 +6,8 @@ connector are both emitted from the contract, so the two sides can't drift apart
 generated netlists against it.
 
     import interfaces as I
-    I.host(e, 'hub_module', 'hdr')       # host socket + tier-A jumper / test pads on every rail with a host_net
-    I.module(e, 'hub_module', 'hdr')     # module header, nets exactly as the contract names them
+    I.host(e, 'distal_port', 'hdr')      # host socket + tier-A jumper / test pads on every rail with a host_net
+    I.module(e, 'distal_port', 'hdr')    # module header, nets exactly as the contract names them
 
 Mating: the module header sits on the module's back side; its footprint is flipped to B.Cu in the PCB so pin n
 lands on pin n. Both sides keep KiCad's numbering; checks.py verifies the layers when the PCB exists.

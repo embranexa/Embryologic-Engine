@@ -50,8 +50,8 @@ Revised 2026-12-06. Every board is 2-layer except the carrier and hub module.
 
 | # | Board | Kind | Qty to assemble | Contents | Interfaces |
 |---|---|---|---|---|---|
-| 1 | Carrier backplane | Host | 2 | USB-A ×6 (PTC + ESD), barrel jacks, host USB-C, 12 V protection, TPS565208 buck + COTS bypass pads, 3V3 LDO, hub socket. **No ESP32** | `hub_module.json` (ESP port left unconnected) |
-| 2 | Hub module | Daughterboard | 2 | 2× USB2514B cascaded (unchanged) | `hub_module.json` |
+| 1 | Carrier (rev 0.5: one board) | Host | 2 | 2× USB2514B on board (2026-12-09), mid-mount USB-A ×7 (PTC + ESD), 2 barrel jacks, host USB-C, 12 V protection, TPS565208 buck + COTS bypass pads, 3V3 LDO. **No ESP32** | `hub_module.json` (ESP port left unconnected) |
+| 2 | ~~Hub module~~ | — | 0 | Merged onto the carrier 2026-12-09 (archived: `Battle_Console/KiCAD/archive_hub_module/`) | — |
 | 3 | Unit hub | Wearable host | 5 | ESP32-S3-MINI-1, USB-C + ESD, MCP73831 + power path + AP2112K (tier-A jumpers, tier-B charger pads), GH-3 switch port, PH-2, FMG GH-2 (top), limb GH-6 (bottom), I2C pull-ups + ESD, LEDs, M2 corners | `limb_port.json` host |
 | 4 | Limb pod | Wearable peripheral | 5 | 2× TLA2528, 16× 1k + 1 nF, IMU socket, GH-6 (top), 2x12 low-profile socket, asymmetric M2 holes | `limb_port.json` module, `distal_port.json` host, `imu_socket.json` host |
 | 5 | IMU module | Plug-in | 5 (stock permitting) | LSM6DSO32 + decoupling in the GY-521 1x8 pinout | `imu_socket.json` module |

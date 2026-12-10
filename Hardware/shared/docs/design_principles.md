@@ -123,9 +123,9 @@ Decided 2026-12-05; `roadmap.md` (Modularity tiers, Boards in this order) is the
 |---|---|---|---|
 | Backplane + MCU | USB-A ×6 (PTC + ESD each), barrel jacks, host USB-C, ESP32-S3-MINI-1 | Low | Holds the other blocks |
 | Power (inline) | 12 V input protection, TPS565208 buck, AMS1117 3V3 LDO | **High** (layout-sensitive; values datasheet-checked 2026-12-05) | Tier B: wire pads for any COTS 12→5 V module (D5), behind tier-A jumpers |
-| USB hub (daughterboard) | 2× USB2514B + crystals + straps, 4-layer, on 2.54 mm headers | **High** (HS routing, first build) | Tier C: reprint the hub module only |
+| USB hub (on the carrier since rev 0.5) | 2× USB2514B + crystals + straps | **High** (HS routing, first build) | Tier A: `HUB_3V3` jumper + test pads. The tier-C module was dropped 2026-12-09: its header stack set the console height, and nothing could stand in for it |
 
-Hub module interface: host D±, 7 downstream D± pairs, VBUS-detect, RESET_N, +3V3, GND ×n, about 22–26 pins.
+~~Hub module interface~~ (archived with the module, `Battle_Console/KiCAD/archive_hub_module/hub_module_contract.json`).
 
 **Unit Sensor:** headers are fine on the bench but not on the wearable, so **two stages:**
 - **Rev A, validation build:** a unit host board plus header-mounted daughterboards for the unproven blocks (power module: charger, power path, LDO; front-end module: distal FPC, mux, switched pull-down, buffer). Pins match the wearable design.

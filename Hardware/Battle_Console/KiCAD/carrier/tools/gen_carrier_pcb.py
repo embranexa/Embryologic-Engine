@@ -1,25 +1,23 @@
-"""Generate carrier.kicad_pcb (backplane) and ../hub_module/hub_module.kicad_pcb from their schematics, autoroute
-both, post-route and DRC. Run with KiCad's python, from Battle_Console/KiCAD/carrier/:
+"""Generate carrier.kicad_pcb from its schematic, autoroute, post-route and DRC. Run with KiCad's python, from
+Battle_Console/KiCAD/carrier/:
 
     python3 tools/gen_carrier.py
-    /usr/bin/python3 tools/gen_carrier_pcb.py [backplane|hub] [--no-route | --route-only]
+    /usr/bin/python3 tools/gen_carrier_pcb.py [--no-route | --route-only]
 
 --no-route    place only (the buck power loop is the only copper): hand-route the USB pairs first, lock them
 --route-only  skip placement: autoroute what is left of the saved board around the locked tracks, post-route, DRC
 
-Backplane frame: mm from the board's rear-left corner; x -> right, y -> FORWARD (toward the keyboard well).
+Frame: mm from the board's rear-left corner; x -> right, y -> FORWARD (toward the keyboard well).
 In the chassis the board sits in the rear bay with its rear edge 1 mm off the rear wall:
-    rear edge   6x USB-A, host USB-C, DC IN (rear-wall cut-outs); must end left of the eDP slot
-    right edge  2x 12 V OUT barrel jacks, facing the eDP driver board
-Rev 0.4 (2026-12-08): rear row is P2-P6 (J6-J10) + host + DC IN at their rev 0.3 x positions; P1 (J5 = INT1) and
-hub B's 4th port (J13 = INT2) are internal USB-A on the front edge for the keyboard + touchscreen. The hub socket is
-a low-profile part (SKT_H) so the stack is lower; the hub module itself is unchanged.
-Outline, holes and every connector x position are unchanged from rev 0.1/0.2 so carrier_mount.json and the
-chassis still fit. Rev 0.3 (2026-12-06) removed the ESP32-S3-MINI-1 and its EN switch (SW1 was the first rear
-cut-out); the USB-A row keeps its old x positions, so the chassis only loses the switch slot.
-
-The hub module sits on a 2x13 socket (J12) in the middle of the backplane, header on its back side. Its outline
-is drawn on the backplane's User.Drawings layer; parts under it must stay below the 8.5 mm socket height.
+    rear edge   5x USB-A (P2-P6), host USB-C, DC IN (rear-wall cut-outs); must end left of the eDP slot
+    right edge  12 V OUT barrel jack, facing the eDP driver board
+    front edge  internal USB-A INT2 (touchscreen) + INT1 (keyboard), mouths toward the keyboard
+Rev 0.5 (2026-12-09): the two USB2514B hubs sit on the board (no hub module, no 2x13 socket: it set the profile),
+in the middle bay between the rear row and the front ports: hub B (P2-P5) left, hub A (host, P6, INT1, INT2,
+HUBB) right. USB-A are mid-mount HRO U-A-24DS-W-1: each sits in a board notch cut into the outline here. The rear
+row now starts at x = 6 (the 17.7 mm wide mid-mount sockets would overrun the eDP slot from x = 27.5); the left
+hinge leaf ends near x = 4. The chassis rail is remodelled once the board arrives (carrier_mount.json has the new
+cut-outs). The spare 12 V out (J3) is gone.
 """
 import json, os, re, sys
 
@@ -33,20 +31,21 @@ from pcbgen import Board, route, post_route, drc, drc_summary, DEFAULT_CLASSES, 
 import gen_carrier
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HUB_DIR = os.path.join(os.path.dirname(HERE), 'hub_module')
 W, L = 150.0, 62.0
-REAR_X0 = 27.48          # USB2 (J6) left edge, as in rev 0.3 (rev 0.4 moved J5 to the front edge)
-FRONT = (('J13', 102.6), ('J5', 118.7))   # internal USB-A (INT2, INT1): courtyard left x; mouths face +y (keyboard)
-FRONT_OH = 2.5           # front overhang: the socket's pins clear the tracks behind it
-FRONT_PARTS_Y = 43.2     # PTC / cap / ESD row behind the front sockets
-SKT_H = 5.0              # hub socket body height (low profile; was 8.5). Parts under the module stay below SKT_H - 1
+REAR_X0 = 6.0            # P2 (J6) courtyard left edge (rev 0.5; was 27.48): clear of the left hinge leaf (x ~4)
+FRONT = (('J13', 102.6), ('J5', 120.8))   # internal USB-A (INT2, INT1): courtyard left x; mouths face +y (keyboard)
+EDGE_OH = 0.6            # USB-A courtyard past the board edge (body front ~0.35 mm past it), rear and front
 SLOT_X = 134.0           # rear-edge connectors end before here (eDP slot starts at board x ~137)
 CHASSIS_X0 = -142.0      # chassis placement only (2026-12-07: +15 mm so a 42.7 mm hinge + L-bracket fit the left rear corner)
 REAR_GAP = 1.0
 HOLES = [(10.0, 21.0), (10.0, 57.0), (145.5, 16.0), (145.5, 58.0)]   # M3, as rev 0.1
-SOCKET_PIN1 = (41.0, 27.0)       # J12 pin 1, backplane frame; pins run +x
-HUB_W, HUB_L = 60.0, 38.0        # hub module outline
-HUB_AT = (29.0, 22.0)            # hub module top-left corner over the backplane
+MIDMOUNT = 'USB_A_Receptacle_HRO_U-A-24DS-W-1_MidMount'
+CUT_HALF_W = 6.6         # mid-mount cut-out half width (footprint Dwgs.User, LCSC footprint)
+HUB_C = {'B': (42.0, 31.0), 'A': (72.0, 31.0)}   # hub QFN centres (rot 270: downstream side faces the rear row)
+VCC = 'HUB_3V3'
+# part heights above the board top by footprint (mm, datasheets / LCSC 3D models), for the chassis check
+HEIGHT = {'BarrelJack_XKB_DC-005-5A-2.0_Horizontal': 11.0, MIDMOUNT: 3.8, 'USB_C_Receptacle_HRO_TYPE-C-31-M-12': 3.3,
+          'L_Bourns_SRP7028A_7.3x6.6mm': 2.8}
 
 # USB: 90 ohm differential on JLC04161H-7628, L1 over L2 (JLC impedance calculator 2026-12-06: gap 0.10 -> width
 # 0.204). The intra-pair 0.10 gap is allowed by <board>.kicad_dru; 0.13 to every other net.
@@ -54,11 +53,10 @@ USB_90 = ('USB', 0.20, 0.13, 0.6, 0.3, 0.20, 0.10, ['*_DP', '*_DN'])
 CLASSES = [
     DEFAULT_CLASSES[0], USB_90,
     ('Power', 0.8, 0.2, 0.8, 0.4, 0.2, 0.2, ['+12V', '+5V', 'VIN_RAW', 'VIN_F', 'BUCK_SW', 'BUCK_VIN', 'BUCK_VOUT']),
-    ('Rail', 0.4, 0.2, 0.6, 0.3, 0.2, 0.2, ['+3V3', 'HUB_3V3', 'P?_VBUS']),
+    ('Rail', 0.4, 0.2, 0.6, 0.3, 0.2, 0.2, ['+3V3', 'P?_VBUS']),
+    # HUB_3V3 starts at 0.25 mm (USB2514B QFN pads are 0.25 wide at 0.5 pitch); post_route widens it
+    ('HubRail', 0.25, 0.15, 0.6, 0.3, 0.2, 0.2, ['HUB_3V3']),
 ]
-# hub module: +3V3 starts at 0.25 mm (USB2514B QFN pads are 0.25 wide at 0.5 pitch); post_route widens it
-HUB_CLASSES = [('Default', 0.2, 0.2, 0.6, 0.3, 0.2, 0.2, []), USB_90,
-               ('Rail', 0.25, 0.15, 0.6, 0.3, 0.2, 0.2, ['+3V3'])]
 
 
 def groups(e):
@@ -91,27 +89,6 @@ def edge_place(b, ref, x_left, edge='rear', overhang=0.4, along=None):
     else:
         fp.SetPosition(b.P(W + overhang - x1, along - (y0 + y1) / 2))
     return b.bx(fp)
-
-
-def pad_xy(b, ref, num):
-    p = next(p for p in b.FP[ref].Pads() if p.GetNumber() == num)
-    return MM(p.GetPosition().x) - ORIGIN[0], MM(p.GetPosition().y) - ORIGIN[1]
-
-
-def socket_rot(b, ref, back):
-    """Rotation that makes pins 1 -> 25 run +x and returns the pad offsets {num: (dx, dy)} from pin 1."""
-    for rot in (0, 90, 180, 270):
-        fp = b.load_fp(ref)
-        b.b.Add(fp)                      # Flip needs the board's layer stack
-        if back:
-            fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
-        fp.SetOrientationDegrees(rot)
-        pads = {p.GetNumber(): p.GetPosition() for p in fp.Pads()}
-        d = {n: (MM(v.x - pads['1'].x), MM(v.y - pads['1'].y)) for n, v in pads.items()}
-        b.b.Remove(fp)
-        if d['3'][0] > 2.0 and abs(d['3'][1]) < 0.01:
-            return rot, d
-    raise SystemExit(f'{ref}: no rotation runs the pins along +x')
 
 
 # ---------------------------------------------------------------- backplane
@@ -153,127 +130,149 @@ def buck(b, x=102.0, y=35.0):
     b.wire([('C9', '1'), ('C12', '1')], 0.8)                                      # VOUT bus through all four
 
 
+def notch(b, ref, edge):
+    """Board notch for a mid-mount socket: the cut-out spans the socket centre +/- CUT_HALF_W and runs from the
+    board edge to the shell-leg row nearest the contacts (the footprint's Dwgs.User cut-out)."""
+    legs = [(MM(p.GetPosition().x) - ORIGIN[0], MM(p.GetPosition().y) - ORIGIN[1]) for p in b.FP[ref].Pads()
+            if p.GetNumber() == '5']
+    cx = sum(x for x, _ in legs) / len(legs)
+    d = max(y for _, y in legs) if edge == 'rear' else L - min(y for _, y in legs)
+    return (edge, cx - CUT_HALF_W, cx + CUT_HALF_W, d)
+
+
 def backplane():
     sch, pcb = os.path.join(HERE, 'carrier.kicad_sch'), os.path.join(HERE, 'carrier.kicad_pcb')
     G = groups(gen_carrier.backplane(write=False))
     b = Board(sch, pcb, W, L, layers=4, classes=CLASSES)
     b.mounting_holes(HOLES)
+    notches = []
 
-    # rear row, left -> right (rev 0.1 order: chassis cut-outs)
+    # rear row, left -> right: P2-P6 (mid-mount), host USB-C, DC IN
     x = REAR_X0
     row = [f'J{4 + i}' for i in range(2, 7)] + ['J4', 'J1']
     EXTRA = {'J4': 1.6, 'J1': 1.4}
     for ref in row:
         x += EXTRA.get(ref, 0.0)
-        bb = edge_place(b, ref, x, overhang=0.6 if ref.startswith('J') and ref != 'J1' else 0.4)
+        bb = edge_place(b, ref, x, overhang=0.4 if ref == 'J1' else EDGE_OH)
+        if b.FP[ref].GetFPID().GetLibItemName() == MIDMOUNT:
+            notches.append(notch(b, ref, 'rear'))
         x = bb[2] + 0.5
     rear_end = x - 0.5
     assert rear_end <= SLOT_X, f'rear connectors end at {rear_end:.1f} mm > slot limit {SLOT_X}'
     edge_place(b, 'J2', 0, 'right', overhang=0.4, along=29.0)
-    edge_place(b, 'J3', 0, 'right', overhang=0.4, along=44.0)
 
-    # per-port ESD + PTC + bulk, right behind each USB-A
+    # per-port ESD + PTC + bulk, right behind each rear USB-A
     for n in range(2, 7):
         jx0, _, jx1, jy1 = b.bx(b.FP[f'J{4 + n}'])
         cx = (jx0 + jx1) / 2
         f, c, u = ports_of(G, f'J{4 + n}')
         # ESD at 90: each line's two pins (1/6, 3/4) stacked along y, so D+/D- run straight through the chip
-        # from the socket to the hub (at 0 they sat side by side and D- had to cross D+); D+ (pins 1/6) on the left,
-        # under the socket's D+ pin
+        # from the socket to the hub; D+ (pins 1/6) on the left, under the socket's D+ pin
         b.add(u, cx, jy1 + 2.4, 90, center=True)
-        b.add(f, cx - 4.8, jy1 + 2.4, 90, center=True)
+        # PTC left of the ESD, unless that lands on a mounting hole's courtyard (P2 by H1): then right of the cap
+        fx = cx - 4.8 if all(abs(cx - 4.8 - hx) > 5.0 or abs(jy1 + 2.4 - hy) > 6.0 for hx, hy in HOLES) else cx + 8.8
+        b.add(f, fx, jy1 + 2.4, 90, center=True)
         b.add(c, cx + 4.6, jy1 + 2.4, 90, center=True)
 
-    # internal ports on the front edge, mouths +y; their PTC / cap / ESD in a row behind (ESD nearest the pads)
+    # internal ports on the front edge, mouths +y; ESD / PTC / cap in a row right behind each
     for ref, x0 in FRONT:
         b.overhang_ok.add(ref)
         fp = b.add(ref, 0, 0, (mouth_rot(b, ref) + 180) % 360)
         a = b.bx(fp)
         fp.SetPosition(b.P(x0 - a[0] + MM(fp.GetPosition().x) - ORIGIN[0],
-                           L + FRONT_OH - a[3] + MM(fp.GetPosition().y) - ORIGIN[1]))
-    xs = {'J13': (111.6, 115.6, 118.6), 'J5': (124.4, 121.4, 128.4)}      # ESD, PTC, cap courtyard left x
-    for ref, _ in FRONT:
+                           L + EDGE_OH - a[3] + MM(fp.GetPosition().y) - ORIGIN[1]))
+        notches.append(notch(b, ref, 'front'))
+        jx0, jy0, jx1, _ = b.bx(fp)
+        cx = (jx0 + jx1) / 2
         f, c, u = ports_of(G, ref)
-        for r, x0 in zip((u, f, c), xs[ref]):
-            # ESD at 270, not 90: the front sockets face the other way, so their D+ pin is on the right; 270 puts the
-            # chip's D+ column (pins 1/6) on the right too and the pair runs straight from socket to chip
-            fp = b.add(r, 0, 0, 270 if r == u else 90)
-            a = b.bx(fp)
-            fp.SetPosition(b.P(x0 - a[0] + MM(fp.GetPosition().x) - ORIGIN[0],
-                               FRONT_PARTS_Y - a[1] + MM(fp.GetPosition().y) - ORIGIN[1]))
-
-    # hub socket: pin 1 at SOCKET_PIN1, pins along +x
-    rot, _ = socket_rot(b, 'J12', back=False)
-    fp = b.add('J12', 0, 0, rot)
-    px, py = pad_xy(b, 'J12', '1')
-    fp.SetPosition(b.P(SOCKET_PIN1[0] + (MM(fp.GetPosition().x) - ORIGIN[0] - px),
-                       SOCKET_PIN1[1] + (MM(fp.GetPosition().y) - ORIGIN[1] - py)))
+        # ESD at 270: the front sockets face the other way, so their D+ pin is on the right; 270 puts the chip's
+        # D+ column (pins 1/6) on the right too and the pair runs straight from socket to chip
+        b.add(u, cx, jy0 - 2.4, 270, center=True)
+        b.add(f, cx + 4.8, jy0 - 2.4, 90, center=True)
+        b.add(c, cx - 4.6, jy0 - 2.4, 90, center=True)
 
     # host USB-C ESD + CC right behind J4
     hx0, _, hx1, hy1 = b.bx(b.FP['J4'])
     b.pack([r for r in G['host'] if r != 'J4'], hx0 - 1.5, hy1 + 0.6, hx1 + 1.5, hy1 + 7.0)
-    # ESD array: GND (pin 2) faces +x, the open side; at rot 0 it faced the CC resistors and got no fan-out via,
-    # leaving its pour fragment unconnected (rev 0.3 first route)
+    # ESD array at 90 (rev 0.5, 2026-12-09, as hand-routed): pins 6 / 4 face J4, pin 6 under B6 (D+), pin 4 under
+    # B7 (D-), so both lines run straight through it and stay matched (at 180 D+ ran 1.9 mm further than D-).
+    # The A6 / A7 contacts tie in above the chip. R14 stands vertical left of it to clear the D+ line.
     esd_host = next(r for r in G['host'] if r.startswith('U'))
-    b.FP[esd_host].SetOrientationDegrees(180)
+    b6 = next(p for p in b.FP['J4'].Pads() if p.GetNumber() == 'B6').GetPosition()
+    b.FP[esd_host].SetOrientationDegrees(90)
+    b.FP[esd_host].SetPosition(pcbnew.VECTOR2I(b6.x + mm(0.95), b6.y + mm(3.81)))
+    b.FP['R14'].SetOrientationDegrees(-90)
+    b.FP['R14'].SetPosition(pcbnew.VECTOR2I(b6.x - mm(2.06), b6.y + mm(2.86)))
 
     j1 = b.bx(b.FP['J1'])
-    b.pack([r for r in G['p12'] if r not in ('J1', 'J2', 'J3')], 104.0, j1[3] + 1.0, 135.5, 28.0)
+    b.pack([r for r in G['p12'] if r not in ('J1', 'J2')], j1[0] - 2.0, j1[3] + 1.0, 135.5, 28.0)
     buck(b)
     b.pack([r for r in G['reg'] if r not in BUCK], 107.8, 29.0, 135.5, L - 0.8)
-    # hub test pads + jumper beside the regulators, not under the module (outline x 29-89, y 22-60)
-    b.pack([r for r in G['hub'] if r != 'J12'] + G['test'], HUB_AT[0] + HUB_W + 0.3, 45.0, 135.5, L - 0.8)
-    # nothing you have to reach (button, test pad, jumper, connector) under the module
-    under = [r for r, fp in b.FP.items() if re.match(r'^(SW|TP|JP|J)\d', r) and r != 'J12' and
-             (lambda x0, y0, x1, y1: x0 < HUB_AT[0] + HUB_W and x1 > HUB_AT[0] and y0 < HUB_AT[1] + HUB_L and y1 > HUB_AT[1])(*b.bx(fp))]
-    assert not under, f'under the hub module: {under}'
+
+    # the hubs: QFN + crystal + decoupling clusters (EVB-style), the rest of each hub packed below it
+    placed = []
+    for k in ('B', 'A'):
+        refs = G['hub' + k]
+        u = next(r for r in refs if b.comps[r]['value'] == 'USB2514B')
+        y = next(r for r in refs if r.startswith('Y'))
+        placed += hub_cluster(b, refs, k, u, y, *HUB_C[k])
+        b.via_grid(u, '37')
+        b.tie(u, '11', '37')           # TEST -> exposed pad (GND)
+    b.pack([r for r in G['hubB'] if r not in placed], 25.0, 40.0, 57.0, L - 0.8, gap=1.0)
+    b.pack([r for r in G['hubA'] if r not in placed], 58.0, 40.0, 87.0, L - 0.8, gap=1.0)
+    # hub supply jumper, its bulk cap and the test pads: left bay (pack steps around the mounting holes)
+    b.pack(G['hub'] + G['test'], 0.8, 24.0, 24.0, L - 0.8, gap=1.0)
     b.check_placed()
 
-    # hub module outline (reference only) + labels
-    hx, hy = HUB_AT
-    for (x1, y1, x2, y2) in [(hx, hy, hx + HUB_W, hy), (hx + HUB_W, hy, hx + HUB_W, hy + HUB_L),
-                             (hx + HUB_W, hy + HUB_L, hx, hy + HUB_L), (hx, hy + HUB_L, hx, hy)]:
-        b.line(x1, y1, x2, y2, pcbnew.Dwgs_User, 0.15)
-    b.text(f'HUB MODULE ABOVE (parts here < {SKT_H - 1:.0f} mm tall)', hx + HUB_W / 2, hy + HUB_L - 1.5, pcbnew.Dwgs_User, 1.0)
     b.line(-5, -REAR_GAP, W + 10, -REAR_GAP, pcbnew.Dwgs_User)
     b.text('REAR WALL (inner face)', 40, -REAR_GAP - 1.2, pcbnew.Dwgs_User)
-    names = {'J1': '12V IN', 'J4': 'HOST', 'J2': '12V OUT', 'J3': '12V AUX'}
+    names = {'J1': '12V IN', 'J4': 'HOST', 'J2': '12V OUT'}
     for i in range(2, 7):
         names[f'J{4 + i}'] = f'USB{i}'
     names.update({'J5': 'INT1', 'J13': 'INT2'})
     for ref, s in names.items():
         x0, y0, x1, y1 = b.bx(b.FP[ref])
-        if ref in ('J2', 'J3'):
+        if ref == 'J2':
             b.text(s, x0 - 2.0, (y0 + y1) / 2, pcbnew.F_SilkS, 0.9, rot=90)
         elif ref in ('J5', 'J13'):
             b.text(s, (x0 + x1) / 2, y0 - 0.9, pcbnew.F_SilkS, 0.9)
-    b.text('BATTLE CONSOLE CARRIER rev0.4', 75, 52, pcbnew.B_SilkS, 1.5)
+    b.text('HUB B', HUB_C['B'][0], HUB_C['B'][1] + 6.5, pcbnew.F_SilkS, 0.9)
+    b.text('HUB A', HUB_C['A'][0], HUB_C['A'][1] + 6.5, pcbnew.F_SilkS, 0.9)
+    b.text('BATTLE CONSOLE CARRIER rev0.5', 75, 52, pcbnew.B_SilkS, 1.5)
     b.text('REAR EDGE ^', 75, 55, pcbnew.B_SilkS, 1.0)
 
-    # GND pad of every passive and ESD array gets its own via before routing (port 1's ESD GND pin, between its
-    # D+/D- pins, got boxed into a via-less pour fragment otherwise); the buck has its own
+    # GND pad of every passive, crystal and ESD array gets its own via before routing (via-less pour fragments
+    # otherwise); the buck has its own
     esd = [r for r in G['ports'] + G['host'] if r.startswith('U')]
-    # USB-A GND pins too: rev 0.3's first route left USB1's pin 4 on a via-less F.Cu fragment
-    usb_a = [f'J{4 + n}' for n in range(1, 7)] + ['J13']
-    skipped = b.gnd_fanout([r for r in b.FP if (re.match(r'^(R|C|D|Y)\d', r) or r in esd + usb_a) and r not in BUCK])
+    # (the mid-mount USB-A are left out: their plated shell legs already reach the GND planes, and a fan-out via
+    # beside them lands within the edge clearance of their notch)
+    skipped = b.gnd_fanout([r for r in b.FP if (re.match(r'^(R|C|D|Y)\d', r) or r in esd) and r not in BUCK])
     if skipped:
         print('GND fan-out: no clear spot for', ' '.join(skipped))
-    b.outline()
+    b.outline(notches=notches)
+    # 0.4 mm no-track / no-via band round each notch: the autorouter keeps only 0.2 mm from the outline and
+    # post_route pulls vias in from the rectangle's edges only, not from notch edges
+    for e, x0, x1, d in notches:
+        y0, y1 = (-1.0, d + 0.4) if e == 'rear' else (L - d - 0.4, L + 1.0)
+        b.keepout([(x0 - 0.4, y0), (x1 + 0.4, y0), (x1 + 0.4, y1), (x0 - 0.4, y1)], f'NOTCH_{e}_{x0:.0f}')
     b.gnd_pours()
-    b.zone([(27.0, 15.5), (rear_end - 18, 15.5), (rear_end - 18, 24.5), (27.0, 24.5)], pcbnew.In2_Cu, '+5V', 'P5V_PORTS', 1)
-    b.zone([(100.0, 28.8), (134.0, 28.8), (134.0, 49.6), (100.0, 49.6)], pcbnew.In2_Cu, '+5V', 'P5V_FRONT', 1)
+    p6 = b.bx(b.FP['J10'])
+    b.zone([(REAR_X0, 13.0), (p6[2], 13.0), (p6[2], 20.5), (REAR_X0, 20.5)], pcbnew.In2_Cu, '+5V', 'P5V_PORTS', 1)
+    b.zone([(100.0, 28.8), (140.0, 28.8), (140.0, 49.0), (100.0, 49.0)], pcbnew.In2_Cu, '+5V', 'P5V_FRONT', 1)
     b.save()
 
     def mouth_x(ref):
         keep = {'J1': ('1', '2'), 'J4': ('A6', 'A7', 'B6', 'B7')}.get(ref, ('1', '2', '3', '4'))
         xs = [MM(p.GetPosition().x) - ORIGIN[0] for p in b.FP[ref].Pads() if p.GetNumber() in keep]
         return sum(xs) / len(xs)
+    tall = max((HEIGHT.get(str(fp.GetFPID().GetLibItemName()), 0.0), r) for r, fp in b.FP.items())
     mount = {'board_w': W, 'board_l': L, 'chassis_x0': CHASSIS_X0, 'rear_gap': REAR_GAP, 'holes': HOLES, 'hole_d': 3.2,
              'rear_cutouts': [dict(ref=r, x0=b.bx(b.FP[r])[0], x1=b.bx(b.FP[r])[2], xc=mouth_x(r)) for r in row],
-             'hub_module': dict(x0=HUB_AT[0], y0=HUB_AT[1], w=HUB_W, l=HUB_L, socket_pin1=SOCKET_PIN1,
-                                stack_height_mm=SKT_H + 1.6 + 2.0),
+             'tallest_mm': tall[0], 'tallest_ref': tall[1],
+             'notches': [dict(edge=e, x0=round(x0, 3), x1=round(x1, 3), depth=round(d, 3)) for e, x0, x1, d in notches],
              'front_ports': {r: dict(x0=b.bx(b.FP[r])[0], x1=b.bx(b.FP[r])[2]) for r, _ in FRONT} | {
-                 'overhang': FRONT_OH, 'note': 'internal USB-A, mouths +y (toward the keyboard)'}}
+                 'overhang': EDGE_OH, 'note': 'internal USB-A (mid-mount), mouths +y (toward the keyboard)'},
+             'note': 'rev 0.5: the rear-rail cut-outs follow the new rear row; the rail is remodelled once the board arrives'}
     json.dump(mount, open(os.path.join(HERE, 'carrier_mount.json'), 'w'), indent=1)
     return pcb, rear_end
 
@@ -285,40 +284,7 @@ def ports_of(G, j):
     return refs[i + 1:i + 4]
 
 
-# ---------------------------------------------------------------- hub module
-def hub():
-    sch, pcb = os.path.join(HUB_DIR, 'hub_module.kicad_sch'), os.path.join(HUB_DIR, 'hub_module.kicad_pcb')
-    G = groups(gen_carrier.hub_module(write=False))
-    b = Board(sch, pcb, HUB_W, HUB_L, layers=4, classes=HUB_CLASSES)
-    # header on the BACK, pin 1 directly over the backplane socket's pin 1 (same top view, no mirroring)
-    rot, d_mod = socket_rot(b, 'J1', back=True)
-    fp = b.add('J1', 0, 0, rot, back=True)
-    px, py = pad_xy(b, 'J1', '1')
-    tx, ty = SOCKET_PIN1[0] - HUB_AT[0], SOCKET_PIN1[1] - HUB_AT[1]
-    fp.SetPosition(b.P(tx + (MM(fp.GetPosition().x) - ORIGIN[0] - px), ty + (MM(fp.GetPosition().y) - ORIGIN[1] - py)))
-    # hub B (P1-P3 + ESP) over the pin-1 end, hub A (HOST, P4-P6) over the far end; parts on the top side
-    # rot 270: downstream pins (QFN side 1) face the header; upstream + crystal pins (side 4) face +x
-    placed = hub_cluster(b, G['hubB'], 'B', 'U2', 'Y2', 15.0, 19.0) + hub_cluster(b, G['hubA'], 'A', 'U1', 'Y1', 44.0, 19.0)
-    b.pack([r for r in G['hdr'] if r != 'J1'], 41.0, 0.8, HUB_W - 0.8, 10.0, gap=1.0)
-    b.pack([r for r in G['hubB'] if r not in placed], 0.8, 25.5, 29.0, HUB_L - 0.8, gap=1.0)
-    b.pack([r for r in G['hubA'] if r not in placed], 30.0, 25.5, HUB_W - 0.8, HUB_L - 0.8, gap=1.0)
-    for ref in ('U1', 'U2'):
-        b.via_grid(ref, '37')
-        b.tie(ref, '11', '37')           # TEST -> exposed pad (GND)
-    # every passive / crystal GND pad gets its own via before routing: the strap rows got boxed into via-less
-    # pour fragments otherwise
-    skipped = b.gnd_fanout([r for r in b.FP if re.match(r'^(R|C|Y)\d', r)])
-    if skipped:
-        print('GND fan-out: no clear spot for', ' '.join(skipped))
-    b.text('HUB MODULE rev0.2', HUB_W / 2, HUB_L - 1.2, pcbnew.F_SilkS, 1.0)
-    b.text('HEADER ON THIS SIDE', HUB_W / 2, HUB_L - 1.2, pcbnew.B_SilkS, 1.0)
-    b.outline()
-    b.gnd_pours()
-    b.save()
-    # mating proof: every module header pad sits on the matching backplane socket pad (top view, backplane frame)
-    return pcb, d_mod
-
-
+# ---------------------------------------------------------------- hubs
 def hub_cluster(b, refs, k, u, y, cx, cy):
     """USB2514B (QFN-36 rot 270) with its crystal, filter caps and decoupling placed around it; returns the refs
     placed. Pin sides at rot 270: 1-9 top (downstream USB, to the header), 10-18 left, 19-27 bottom, 28-36 right
@@ -329,8 +295,8 @@ def hub_cluster(b, refs, k, u, y, cx, cy):
     escape at y + 0.5..1.0."""
     def on(tail, pre):
         return [r for r in refs if r.startswith(pre) and any(b.pinnet.get((r, p), '').endswith(tail) for p in ('1', '2'))]
-    vdd = sorted((r for r in on('+3V3', 'C') if b.comps[r]['value'] == '100nF'), key=lambda r: int(r[1:]))
-    bulk = [r for r in on('+3V3', 'C') if b.comps[r]['value'] != '100nF']
+    vdd = sorted((r for r in on(VCC, 'C') if b.comps[r]['value'] == '100nF'), key=lambda r: int(r[1:]))
+    bulk = [r for r in on(VCC, 'C') if b.comps[r]['value'] != '100nF']
     assert len(vdd) == 4 and len(bulk) == 1, (u, vdd, bulk)
     spots = [(y, 7.0, -1.65, 270),
              (on('XI_' + k, 'C')[0], 10.5, -3.0, 0),
@@ -349,41 +315,16 @@ def hub_cluster(b, refs, k, u, y, cx, cy):
     return [u] + [s[0] for s in spots]
 
 
-def mating_check(d_mod):
-    bp = pcbnew.LoadBoard(os.path.join(HERE, 'carrier.kicad_pcb'))
-    hm = pcbnew.LoadBoard(os.path.join(HUB_DIR, 'hub_module.kicad_pcb'))
-    s = {p.GetNumber(): p.GetPosition() for p in bp.FindFootprintByReference('J12').Pads()}
-    m = {p.GetNumber(): p.GetPosition() for p in hm.FindFootprintByReference('J1').Pads()}
-    off = (mm(HUB_AT[0]), mm(HUB_AT[1]))
-    bad = [n for n in s if abs((m[n].x + off[0]) - s[n].x) > mm(0.01) or abs((m[n].y + off[1]) - s[n].y) > mm(0.01)]
-    if not hm.FindFootprintByReference('J1').IsFlipped():
-        bad.append('J1 not on the back')
-    return bad
-
-
 if __name__ == '__main__':
-    # optional board names (backplane, hub) regenerate just those; default both
-    want = [a for a in sys.argv[1:] if not a.startswith('--')] or ['backplane', 'hub']
-    pcb_b, pcb_h = os.path.join(HERE, 'carrier.kicad_pcb'), os.path.join(HUB_DIR, 'hub_module.kicad_pcb')
+    pcb = os.path.join(HERE, 'carrier.kicad_pcb')
     if '--route-only' in sys.argv:       # keep placement + every existing (locked) track, route the rest
-        for p in [x for x, n in ((pcb_h, 'hub'), (pcb_b, 'backplane')) if n in want]:
-            print(os.path.basename(p), 'routing around the existing tracks...')
-            print(route(p, passes=int(os.environ.get('PASSES', '40'))))
-            print(post_route(p))
-            print(drc_summary(drc(p)))
-        sys.exit(0)
-    if 'backplane' in want:
-        pcb_b, rear_end = backplane()
-        print(f'backplane placed, rear row ends at x={rear_end:.1f} (limit {SLOT_X})')
-    if 'hub' in want:
-        pcb_h, _ = hub()
-    bad = mating_check(None)
-    print('hub module placed; header mating:', 'OK, 26 pads aligned' if not bad else f'MISALIGNED {bad}')
-    if bad:
-        sys.exit(1)
-    if '--no-route' not in sys.argv:
-        for p in [x for x, n in ((pcb_h, 'hub'), (pcb_b, 'backplane')) if n in want]:
-            print(os.path.basename(p), 'routing...')
-            print(route(p, passes=int(os.environ.get('PASSES', '40'))))
-            print(post_route(p))
-            print(drc_summary(drc(p)))
+        print('carrier.kicad_pcb routing around the existing tracks...')
+    else:
+        pcb, rear_end = backplane()
+        print(f'carrier placed, rear row ends at x={rear_end:.1f} (limit {SLOT_X})')
+        if '--no-route' in sys.argv:
+            sys.exit(0)
+        print('carrier.kicad_pcb routing...')
+    print(route(pcb, passes=int(os.environ.get('PASSES', '40'))))
+    print(post_route(pcb))
+    print(drc_summary(drc(pcb)))

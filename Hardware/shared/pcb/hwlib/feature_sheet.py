@@ -88,7 +88,7 @@ SEED = [
     row('SH-02', SH, 'Design', 'Modularity (blast-radius partitioning)', Q,
         'A failed block costs only that block: isolate (A), bypass with COTS (B) or daughterboard (C), picked by the '
         "block's validation status.", 'Must', 'This order', 'Design rule',
-        'hub_module, unit_power, unit_frontend (C); buck bypass pads (B); NC jumpers everywhere (A)', '-',
+        'unit_power, unit_frontend (C); buck bypass pads (B); NC jumpers everywhere (A). Console hub merged onto the carrier 2026-12-09 (tier A: HUB_3V3 jumper)', '-',
         '3 Implemented', 'Inspection', 'Every unproven block in blocks.csv sits behind tier B or C',
         nxt='After bring-up: mark validated blocks in blocks.csv, merge them inline for Rev B',
         src='design_principles.md ★4; roadmap'),
@@ -206,13 +206,13 @@ SEED += [
     row('BC-05', BC, 'USB', 'Multi-TT USB hub', F,
         'Two cascaded USB2514B (multi-TT) so several full-speed devices (units\' receiver, webcam, keyboard) get '
         'their own transaction translators and don\'t starve each other.', 'Must', 'This order',
-        'Daughterboard (tier C)', 'hub_module (2x USB2514B) on a 2x13 header', 'C', '3 Implemented', 'Test',
-        'All 6 ports + ESP enumerate; webcam 1080p + receiver stream together with no drops',
-        risk='USB skew: 8 of 9 pairs over 1.25 mm; crystal CL verified 20 pF', nxt='Tune skew in KiCad',
+        'Inline circuit', 'carrier rev 0.5: 2x USB2514B on the carrier (hub module archived), HUB_3V3 behind a tier-A jumper', 'A', '3 Implemented', 'Test',
+        'All 7 ports enumerate; webcam 1080p + receiver stream together with no drops',
+        risk='rev 0.5 pairs are a draft autoroute; crystal CL verified 20 pF', nxt='Hand-route the 9 pairs in KiCad',
         src='battle-console decisions; carrier/REMAINING.md'),
     row('BC-06', BC, 'USB', 'Self-powered USB-A ports', F,
-        'Six USB-A ports with 5 V from the buck, a PTC fuse and ESD each, so a shorted peripheral doesn\'t take down '
-        'the rest.', 'Must', 'This order', 'Inline circuit', 'carrier: 6x usb_a_port_protected', 'A', '3 Implemented',
+        'Seven USB-A ports (5 rear + 2 internal, mid-mount) with 5 V from the buck, a PTC fuse and ESD each, so a shorted peripheral doesn\'t take down '
+        'the rest.', 'Must', 'This order', 'Inline circuit', 'carrier: 7x usb_a_port_protected', 'A', '3 Implemented',
         'Test', 'Shorting one port trips only its PTC; others stay up'),
     row('BC-07', BC, 'Power', 'No power drawn from or fed to the PC', F,
         'The console runs from its own 12 V: the PC\'s USB VBUS only tells the hub the PC is connected and never '
