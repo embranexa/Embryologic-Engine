@@ -44,16 +44,24 @@ instead of the 2x13 socket, and the sockets changed footprint. The old hub modul
      (`gen_carrier_pcb.py` matches). Hub ports 1 / 2 swapped (INT2 on 1, INT1 on 2) so the front pairs don't cross.
    - VBUS (pin 5) of every ESD has a via toward its connector; GND vias next to each HOST / INT2 layer change and
      under the U6 / U7 GND pins; 3x3 thermal vias under both hub exposed pads (rebuilt after the track wipe).
-3. **Buck layout**: check the input cap / IC / inductor loop against TPS565208 section 10.2 (pre-routed by `buck()`).
-4. **Silkscreen** tidy (28 warnings) and a 3D-view check of the mid-mount sockets in their notches.
+3. **Buck layout** (skipped by choice 2026-12-09, not blocking): check the input cap / IC / inductor loop against TPS565208 section 10.2 (pre-routed by `buck()`).
+4. **Silkscreen** tidy (skipped by choice 2026-12-09; 28 warnings) and a 3D-view check of the mid-mount sockets in their notches.
 5. **JLC assembly preview**: the mid-mount sockets (overlay OK, but confirm the body sits in the notch), plus the
    rotations `jlc.py` corrects (D6, U2, Q1, RN1-RN4).
+
+## JLC DFM (2026-12-09 21:50, rev 0.5 as committed in 19c348e)
+
+PCB: only understood flags. 0.13 mm spacing warnings are the USB clearances; 10 THT-to-SMD (THT is hand-soldered);
+silkscreen over pads / holes (JLC clips it); 4 x 0.6 mm plated slots are the USB-C shell tabs; USB-A sockets over the
+outline by design. SMT (WARN): 18 lead-to-hole + 19 lead-area dangers are the 2 x 9 thermal vias in the USB2514B
+exposed pads (solder wicking: leave tented or order via fill, decide at order); pin-edge dangers (24 / 24 / 50) are
+JLC model vs footprint offsets on the USBLC6s, check them in the assembly preview.
 
 ## Still open (not layout)
 
 - Confirm the mid-mount pick (C530628). It's marked approved in `parts.csv` so the generator accepts it.
 - JLC mills notch inside corners with its smallest bit radius. The sunk part of the shell is 12.5 mm wide in a
-  13.2 mm notch, so this should clear. Check the DFM report.
+  13.2 mm notch, so this should clear. DFM 2026-12-09 raised nothing on the notches.
 
 ## Regenerating
 
