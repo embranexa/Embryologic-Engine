@@ -61,7 +61,7 @@ class P:
     T: float = 2.36                      # sheet thickness (measured 2.36 mm stock)
     W: float = 360.0                     # base plate width (X)
     D: float = 230.0                     # base plate depth (Y)
-    H_IN: float = 22.5                   # rail height above the base plate (keys 21.5 + 1 mm; hub stack 18.7)
+    H_IN: float = 22.5                   # rail height above the base plate (keys 21.5 + 1 mm); remodel after carrier rev 0.5 arrives
     # printed rails
     WALL_T: float = 3.0                  # PETG skin thickness (inner face fixed, grows outward)
     RIB: float = 3.0                     # top stiffening rib, square section, on the inner face
@@ -560,8 +560,14 @@ def report(p: P):
         f"with a 2.5 mm LCD recess the closed gap is {below + 2.5:.1f} mm)")
     row(abs(p.KB_BAR - (p.KB_BAR)) < 1e-9, "keyboard sits level",
         f"front plate rests on the {p.BAND_D:.0f} mm band at {p.KB_BAR:.0f} mm = rear bar height")
-    hub = p.STANDOFF + p.PCB_T + (carrier_mount() or {}).get("hub_module", {}).get("stack_height_mm", 12.1)
-    row(hub <= p.H_IN - 0.5, "carrier hub stack under the rim", f"{hub:.1f} mm vs rail {p.H_IN:.1f} mm")
+    # carrier rev 0.5: no hub module; carrier_mount.json gives the tallest part above the board top. A missing value
+    # fails the check (no silent fallback), so a stale mount file can't pass
+    cm = carrier_mount() or {}
+    tall = cm.get("tallest_mm")
+    top = p.STANDOFF + p.PCB_T + tall if tall is not None else None
+    row(top is not None and top <= p.H_IN - 0.5, "carrier tallest part under the rim",
+        f"{top:.1f} mm ({cm.get('tallest_ref')}) vs rail {p.H_IN:.1f} mm" if top is not None
+        else "carrier_mount.json has no tallest_mm: regenerate the carrier (gen_carrier_pcb.py)")
     # screws
     row(p.SCREW_L - p.T <= p.POCKET - 0.3 and p.SCREW_L - p.T >= p.INSERT_L * 0.6, "base screw engagement",
         f"M3x{p.SCREW_L:.0f} - {p.T} PC = {p.SCREW_L - p.T:.1f} mm into a {p.INSERT_L} insert (pocket {p.POCKET:.1f})")

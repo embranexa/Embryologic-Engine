@@ -310,18 +310,19 @@ def ldo_ams1117(e, sec, vin='+5V', vout='+3V3', r=None):
 
 # ---------------------------------------------------------------- USB hub
 
-def usb_hub_usb2514b(e, sec, tag, up, dn, vbus_det, reset='HUB_RESET_N', reset_rc=True):
+def usb_hub_usb2514b(e, sec, tag, up, dn, vbus_det, reset='HUB_RESET_N', reset_rc=True, vcc='+3V3'):
     """One USB2514B (Multi-TT, 4 downstream) per Microchip DS00001692E. Changes vs the old carrier (REMAINING.md
     item 3): no 1M crystal bias (internal, §7.1); CRFILT / PLLFILT 100 nF (Table 3-2); straps CFG_SEL0/1 and
     NON_REM0/1 as four discrete 47k to GND (Table 3-3: 47-100k on LED-shared pins; discrete basic parts avoid
     the extended 47k array); VBUS_DET 100k/100k from a detachable upstream, or tied to +3V3 for a permanently
     attached one (Table 3-2). PRTPWR straps down (BC off), OCS_N up (PTCs protect the ports).
     up: (dp, dn). dn: 4 x (dp, dn). vbus_det: net of the upstream VBUS, or None to tie to +3V3.
-    reset_rc: place the 10k / 100 nF RESET_N delay (once per reset net)."""
+    reset_rc: place the 10k / 100 nF RESET_N delay (once per reset net).
+    vcc: the hubs' 3.3 V net (a tier-A rail behind a jumper, e.g. HUB_3V3 on the carrier)."""
     s = tag
     nets = {'31': up[0], '30': up[1], '32': f'XO_{s}', '33': f'XI_{s}', '34': f'PLLF_{s}', '35': f'RBIAS_{s}',
-            '14': f'CRF_{s}', '26': reset, '27': f'VDET_{s}' if vbus_det else '+3V3', '11': 'GND', '37': 'GND',
-            '5': '+3V3', '10': '+3V3', '29': '+3V3', '36': '+3V3', '15': '+3V3', '23': '+3V3',
+            '14': f'CRF_{s}', '26': reset, '27': f'VDET_{s}' if vbus_det else vcc, '11': 'GND', '37': 'GND',
+            '5': vcc, '10': vcc, '29': vcc, '36': vcc, '15': vcc, '23': vcc,
             '24': f'CFG0_{s}', '25': f'CFG1_{s}', '22': f'NREM1_{s}', '28': f'NREM0_{s}'}
     for (m, p_), (dp, dm) in zip([('1', '2'), ('3', '4'), ('6', '7'), ('8', '9')], dn):
         nets[m], nets[p_] = dm, dp
@@ -337,10 +338,10 @@ def usb_hub_usb2514b(e, sec, tag, up, dn, vbus_det, reset='HUB_RESET_N', reset_r
     e.C(None, '100nF', f'CRF_{s}', 'GND', 'Core regulator filter, <= 0.1 uF low ESR (Table 3-2)', sec)
     e.C(None, '100nF', f'PLLF_{s}', 'GND', 'PLL regulator filter, <= 0.1 uF low ESR (Table 3-2)', sec)
     for _ in range(4):
-        e.C(None, '100nF', '+3V3', 'GND', 'VDD33 / VDDA33 decoupling: one per supply pin pair, at the pins', sec)
-    e.C(None, '4.7uF', '+3V3', 'GND', 'Hub 3.3 V bulk', sec, size='0805')
+        e.C(None, '100nF', vcc, 'GND', 'VDD33 / VDDA33 decoupling: one per supply pin pair, at the pins', sec)
+    e.C(None, '4.7uF', vcc, 'GND', 'Hub 3.3 V bulk', sec, size='0805')
     if reset_rc:
-        e.R(None, '10k', '+3V3', reset, 'RESET_N pull-up', sec)
+        e.R(None, '10k', vcc, reset, 'RESET_N pull-up', sec)
         e.C(None, '100nF', reset, 'GND', 'RESET_N delay: tau 1 ms, holds reset while 3V3 ramps (§5.5.1)', sec)
     if vbus_det:
         e.R(None, '100k', vbus_det, f'VDET_{s}', 'VBUS_DET divider top: 5 V -> 2.5 V (Table 3-2 suggests 2 x 100k)', sec)
@@ -354,19 +355,25 @@ def usb_hub_usb2514b(e, sec, tag, up, dn, vbus_det, reset='HUB_RESET_N', reset_r
                                                **{str(8 - i): common for i in range(4)}}, purpose, sec)
     rn([f'PRTPWR{i}_{s}' for i in range(1, 5)], 'GND',
        'PRTPWR / BC_EN straps low = battery charging off; ports always powered through their own PTC')
-    rn([f'OCS{i}_{s}' for i in range(1, 5)], '+3V3', 'OCS_N held inactive: PTCs protect the ports instead')
+    rn([f'OCS{i}_{s}' for i in range(1, 5)], vcc, 'OCS_N held inactive: PTCs protect the ports instead')
 
 
-def usb_a_port_protected(e, sec, n, dp, dn, supply='+5V', j_ref=None, internal=None):
-    """Downstream USB-A: PTC 0.75 A hold, 22 uF VBUS bulk behind it, USBLC6 at the connector. XKB U231 USB 3.0
-    receptacle (only USB-A with both a KiCad footprint and JLC stock): SuperSpeed pins left open.
+def usb_a_port_protected(e, sec, n, dp, dn, supply='+5V', j_ref=None, internal=None, j_key='J_USB-A_HRO_U-A-24DS'):
+    """Downstream USB-A: PTC 0.75 A hold, 22 uF VBUS bulk behind it, USBLC6 at the connector. j_key: the socket,
+    default the HRO U-A-24DS-W-1 mid-mount (rev 0.5, ~3.8 mm above the board, needs a board cut-out); the older
+    XKB U231 USB 3.0 receptacle (SuperSpeed pins left open) is still accepted.
     internal: label of a port that faces into the enclosure (e.g. 'INT1' for the keyboard / touchscreen)."""
     vb = f'P{n}_VBUS'
     what = f'Internal port {internal} (inside the enclosure)' if internal else f'Peripheral port {n}'
-    e.part(j_ref, 'J_USB-A_XKB_U231', {'1': vb, '2': dn, '3': dp, '4': 'GND', '7': 'GND', '10': 'GND',
-                                      '5': None, '6': None, '8': None, '9': None},
-           f'{what}. USB 2.0 only: SuperSpeed pins unconnected', sec,
-           value=f'USB-A {internal}' if internal else f'USB-A {n}')
+    if j_key == 'J_USB-A_XKB_U231':
+        e.part(j_ref, j_key, {'1': vb, '2': dn, '3': dp, '4': 'GND', '7': 'GND', '10': 'GND',
+                              '5': None, '6': None, '8': None, '9': None},
+               f'{what}. USB 2.0 only: SuperSpeed pins unconnected', sec,
+               value=f'USB-A {internal}' if internal else f'USB-A {n}')
+    else:
+        e.part(j_ref, j_key, {'1': vb, '2': dn, '3': dp, '4': 'GND', '5': 'GND'},
+               f'{what}. Mid-mount: sits in a board cut-out, shell legs to GND', sec,
+               value=f'USB-A {internal}' if internal else f'USB-A {n}')
     e.part(None, 'F_PTC_0.75A_1206', {'1': supply, '2': vb},
            f'Port {n} current limit (0.75 A hold): a shorted device trips only its own port', sec)
     e.C(None, '22uF', vb, 'GND', f'Port {n} VBUS bulk (hot-plug)', sec, size='0805')

@@ -6,14 +6,15 @@ Boards in this order:
 
 | Board | Folder | Layers | PCBs | Assembled | Extended parts |
 |---|---|---|---|---|---|
-| carrier rev 0.4 | `Battle_Console/KiCAD/carrier/` | 4 | 5 | 2 | 8 |
-| hub_module | `Battle_Console/KiCAD/hub_module/` | 4 | 5 | 2 | 2 |
+| carrier rev 0.5 | `Battle_Console/KiCAD/carrier/` | 4 | 5 | 2 | 10 |
 | unit_hub | `Unit_Sensor/KiCAD/unit_hub/` | 2 | 5 | 5 | 8 |
 | unit_pod | `Unit_Sensor/KiCAD/unit_pod/` | 2 | 5 | 5 | 2 |
 | imu_module | `Unit_Sensor/KiCAD/imu_module/` | 2 | 5 | 5 | 1 |
 | foot_adapter_r | `Unit_Sensor/KiCAD/adapters/foot_adapter_r/` | 2 | 5 | 2 | 1 |
 | foot_adapter_l | `Unit_Sensor/KiCAD/adapters/foot_adapter_l/` | 2 | 5 | 2 | 2 |
 | surrogate_adapter | `Unit_Sensor/KiCAD/adapters/surrogate_adapter/` | 2 | 5 | 2 | 0 |
+
+> **2026-12-09, carrier rev 0.5:** the hub module is merged onto the carrier (archived in `Battle_Console/KiCAD/archive_hub_module/`, don't order it). The carrier is draft-routed; its USB pairs, the barrel-jack pick and the rest are in `Battle_Console/KiCAD/carrier/REMAINING.md`. Every hub_module step below is superseded.
 
 Quantities are the roadmap's (Phase 5). The carrier and hub_module both changed after the 2026-12-05 DFM run (carrier rev 0.4, routed 2026-12-08: any carrier DFM report from before that is stale; hub_module regenerated at 23:58 with the decoupling fix), so **every board needs a fresh DFM**.
 

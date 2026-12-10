@@ -10,6 +10,8 @@ Run commands from `Hardware/`. Close a board in KiCad before running any tool on
 
 **Step-by-step detail for everything below: [`rev_a_order_steps.md`](rev_a_order_steps.md).**
 
+> **2026-12-09:** carrier rev 0.5 merges the hub module onto the carrier. Every hub_module item below is superseded; the carrier's open items are in `Battle_Console/KiCAD/carrier/REMAINING.md`.
+
 The wearable Rev A replaced the v1 unit boards (archived in `Unit_Sensor/KiCAD/archive_v1/`, don't order them). New or regenerated boards: **carrier rev 0.3** (no ESP), **unit_hub**, **unit_pod**, **imu_module**, **foot_adapter_r**, **foot_adapter_l**, **surrogate_adapter**. The hub module is unchanged.
 
 1. ~~Meter the left insole tail~~ **Done 2026-12-06** (read visually): left commons on 7/15, right on 6/14. The specs were swapped to match (foot_adapter_l = base wiring, foot_adapter_r = mirror) and both adapters regenerated.

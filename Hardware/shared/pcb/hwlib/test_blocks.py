@@ -139,7 +139,7 @@ def new_blocks():
     B.i2c_pullups(e, 'd')
     B.esp32_s3_mini1_core(e, {k: None for k in ('u', 'c_bulk', 'c_dec', 'r_en', 'c_en', 'r_boot', 'sw_reset', 'sw_boot')},
                           'd', pins={})
-    for c in ('hub_module', 'distal_port'):
+    for c in ('distal_port',):          # hub_module contract archived 2026-12-09 (hub merged onto the carrier)
         I.host(e, c, 'e')
         I.module(e, c, 'e')
     bad = coverage(e, 'abcde')

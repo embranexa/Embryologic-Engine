@@ -25,6 +25,8 @@ Contracts: `limb_port.json` (hub ↔ pod cable), `imu_socket.json` (pod ↔ IMU 
 | SMT overlay vs JLC footprints | 43/43 | 43/43 | 3/3 | 18/18 | 18/18 | 31/31 |
 | JLC extended parts | 9 | 2 | 1 | 1 | 2 | 0 |
 
+JLC DFM (2026-12-09, all six boards): PCB passes on every board with only understood flags (THT-to-SMD on hand-soldered THT, silkscreen JLC clips, 0.13-0.15 mm spacing within JLC's 0.09 mm, the hub's 0.6 mm USB-C slots). SMT: pin-edge dangers are JLC model offsets (check in the assembly preview); a few connectors sit 0.16-0.47 mm from the edge by design. The hub's one mask danger (Q2 pad 1 track 0.03 mm from the pad edge) was fixed by hand on 2026-12-09 and re-checked clean. **That reroute is a hand edit: re-running `gen_unit_hub_pcb.py` loses it** (the exit from Q2 pad 1 must leave from the pad's right end before turning).
+
 The IMU module's ERC warning: SDx (LSM6DSO32 pin 2) is tied to GND as the datasheet asks, and KiCad flags any bidirectional pin sharing a net with the GND PWR_FLAG. Accepted in `pcb_status.xlsx`.
 
 JLC files: `<board>/jlc/<board>_bom_jlc.csv` + `_cpl_jlc.csv` (upload these, not a plugin's `production/` output). Rotations JLC's own footprints corrected (check them in the assembly preview): **pod U1/U2 TLA2528 0 → 90**, **hub D3 0 → 180**. No package is left with an unverified rotation.
