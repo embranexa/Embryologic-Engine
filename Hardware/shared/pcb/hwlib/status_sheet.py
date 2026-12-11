@@ -53,8 +53,8 @@ META = {
 }
 
 # ---------------------------------------------------------------- columns
-AUTO = ['ERC', 'DRC', 'Connectivity', 'checks.py', 'Vias in pads', 'Vias < 0.15 mm', 'SMT overlay', 'BOM audit',
-        'JLC files fresh']
+AUTO = ['ERC', 'DRC', 'Connectivity', 'Silkscreen', 'checks.py', 'Vias in pads', 'Vias < 0.15 mm', 'SMT overlay',
+        'BOM audit', 'JLC files fresh']
 MANUAL = ['JLC DFM (PCB)', 'JLC DFM (SMT)', 'JLC Economic', 'JLC assembly preview', 'KiCad review pass', '1:1 paper print',
           'Stock at order qty']
 HEAD = (['Board', 'Product', 'Kind', 'Contents', 'Layers', 'Size (mm)', 'Assembled placements', 'Hand-solder parts',
@@ -129,6 +129,10 @@ def auto_status(r):
                 f"errors {d['errors'] or 0}; warnings {d['warnings'] or 'none'}")
     s['Connectivity'] = ('FAIL' if d['unconnected'] or d['parity'] else 'PASS',
                          f"unconnected {d['unconnected']}, schematic parity {d['parity']}")
+    silk = {k: v for k, v in (d['warnings'] or {}).items() if k.startswith(('silk', 'text'))}
+    s['Silkscreen'] = (('TODO' if silk else 'PASS'),
+                       (f"{sum(silk.values())} DRC silkscreen warnings {silk}: move/resize labels in KiCad so none overlap "
+                        "each other or pads (hand edit; a generator re-run undoes it)") if silk else 'no silkscreen overlaps')
     c = r['checks']
     s['checks.py'] = (('FAIL' if c['errors'] else 'WARN' if c['warnings'] else 'PASS'),
                       f"{c['errors']} errors, {c['warnings']} warnings" + (f": {'; '.join(c['findings'])}" if c['findings'] else ''))
@@ -232,6 +236,7 @@ GATE = [
     ('Automated (live from Boards)', 'ERC', 'kicad-cli schematic rules', 'ERC'),
     ('Automated (live from Boards)', 'DRC', 'kicad-cli design rules', 'DRC'),
     ('Automated (live from Boards)', 'Connectivity (unconnected + parity)', 'DRC', 'Connectivity'),
+    ('Automated (live from Boards)', 'Silkscreen labels tidy: no overlaps with labels or pads', 'DRC silk_* warnings', 'Silkscreen'),
     ('Automated (live from Boards)', 'checks.py: ESP rules, interface contracts, jumpers, LCSC', 'hwlib/checks.py', 'checks.py'),
     ('Automated (live from Boards)', 'No vias in SMD pads', 'status_collect', 'Vias in pads'),
     ('Automated (live from Boards)', 'Vias >= 0.15 mm from SMD pads', 'status_collect', 'Vias < 0.15 mm'),
@@ -532,6 +537,7 @@ def build(data, man, items, gate_prev=None):
         ('ERC', 'kicad-cli schematic electrical rules.'),
         ('DRC', 'kicad-cli design rules. WARN = non-cosmetic warnings (e.g. hole-to-hole); silkscreen-only warnings count as PASS.'),
         ('Connectivity', 'DRC unconnected items + schematic/PCB parity. Must be 0.'),
+        ('Silkscreen', 'DRC silkscreen warnings (silk_overlap, silk_over_copper, text). TODO until 0: tidy labels by hand in KiCad. A generator re-run undoes hand edits; after a silk edit re-export jlc/ and re-run the PCB DFM.'),
         ('checks.py', 'hwlib/checks.py: ESP32 pin rules, interface contracts, tier-A jumpers, JLC LCSC presence.'),
         ('Vias in pads', 'Unlocked vias touching an SMD pad (solder wicking; JLC DFM "via in pad"). Locked thermal grids allowed.'),
         ('Vias < 0.15 mm', 'Vias closer than 0.15 mm to an SMD pad, same net included (JLC DFM "pad spacing", "mask opening exposing trace").'),
@@ -544,7 +550,7 @@ def build(data, man, items, gate_prev=None):
         ('JLC Economic', 'Upload jlc/<board>_bom_jlc.csv to JLC\'s Assembly Order tool with Economic selected: every line matched, qty > 0 (Standard-only parts show qty 0 or a Warning). jlcparts has no Standard-only flag, so only JLC can confirm this.'),
         ('JLC assembly preview', 'Rotation, polarity and pin 1 of every placed part in JLC\'s preview.'),
         ('KiCad review pass', 'The review list in Unit_Sensor/KiCAD/REMAINING.md.'),
-        ('1:1 paper print', 'Connectors and modules against real parts (FPC waived 2026-12-05).'),
+        ('1:1 paper print', 'Connectors and modules against real parts. Waived: FPC 2026-12-05; hub + pod 2026-12-10 (no parts on hand; the SuperMini is checked against the hub on arrival, before the sockets are soldered).'),
         ('Stock at order qty', 'Live JLC/LCSC stock for every part at the order quantity.'),
     ]
     for r, (k, v) in enumerate(lines, 1):

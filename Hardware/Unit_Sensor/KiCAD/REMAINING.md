@@ -14,6 +14,19 @@ Contracts: `limb_port.json` (hub ↔ pod cable), `imu_socket.json` (pod ↔ GY-5
 
 **Hub power-state senses (2026-12-10 19:40):** GPIO5 `CHG_DET` = TP4054 CHRG through a B5819W (cathode on CHRG) with a 10k pull-up to 3V3: low = charging (the diode blocks CHRG's 47k pull-up to the 5 V charger input). GPIO6 `USB_SENSE` = VSYS/2 (100k/100k + 100 nF): ~2.5 V on USB, <= 2.1 V on battery. GPIO1 `SW_SENSE` = BATT_SW/2: cell/2 with the switch on, 0 with it off (the divider also holds BATT_SW down while the P-FET is off). Firmware states: battery / charging / charged / switch off on USB = charge-only (deep sleep). Off-state drain from the cell: VBAT divider ~21 uA + charger and FET leakage; the two new dividers draw nothing with the switch off and no USB. No new unique parts (24 BOM lines). Board re-generated and re-routed (still 48 x 34); hand fix: J5 pad 1 +3V3 leaves from the pad end (router exit grazed the mask by 0.042 mm). Left: C6 pad 2 GND at 0.039 mm (the pod's R16 at 0.039 passed JLC). **Re-upload gerbers + BOM + CPL: PCB + SMT DFM and the Economic check.** DFM 19:42: SMT clean; PCB one danger, mask opening exposing trace 0.05 mm at J4 pad 3 (the SDA track ran up beside its own pad, a near-miss `mask_grazes` does not catch because the track does not touch the pad) -> SDA now leaves from the pad end; DRC clean. Re-upload gerbers once to confirm. **Re-DFM 19:50: mask danger 0; J2 swapped to XUNPU C3029440 (JST C295747 shortfall); Assembly Order 24/44 all matched, Economic.**
 
+## Before ordering (checklist, 2026-12-10)
+
+Done: DRC / ERC / checks.py, SMT overlay, JLC DFM (PCB + SMT), JLC Economic on all 5 boards; 1:1 paper print waived.
+
+1. [ ] **Hub connector layout (decide first):** leg-axis layout = FMG J5 and limb J4 on opposite short edges. Options: rotate the SuperMini so its USB-C faces a long edge (preferred), or J5 in the top-left corner with that hole moved inward. Either means a hub regen: re-route, DRC / mask / overlay / checks, re-export `jlc/`. Do this before steps 3-4 on the hub (a regen discards silk edits).
+2. [ ] **KiCad review pass** (items 1-11 below), every board.
+3. [ ] **Hub silkscreen tidy** (item 4; tracker column `Silkscreen`), then re-export `jlc/`.
+4. [ ] **Hub re-upload** after 1 / 3: PCB DFM (+ SMT DFM and Assembly Order if the CPL changed, i.e. after a regen).
+5. [ ] **JLC assembly preview, all 5 boards:** rotation, polarity, pin 1. Hub: D4 / D5 cathodes, LEDs, J2 PH-2 pin 1 = +BATT. Adapters: FPC J2 slot toward the board edge (black flip lid inboard), pin 1.
+6. [ ] **Live stock at the order quantity:** TLA2528IRTER (C2866175), LSM6DSV (C41785564), XUNPU PH-2 (C3029440), FPC (C19269370); accept the extended-part count.
+7. [ ] **Place the JLC order** (gerbers + `jlc/` BOM + CPL per board, Economic).
+8. [ ] **Hand parts (LCSC / elsewhere):** hub 2x 1x9 8.5 mm sockets (C2897372), pod 2x12 8.5 mm socket (C2897413), adapter 2x12 male headers (+ surrogate 1x8 / 1x8 / 1x6), optional pod 1x8 socket (GY-521); ESP32-S3 SuperMini (one per hub + spare); 1:1 GH-6 cable; GH-2 / GH-3 leads (FMG, marker, switch); LiPo with a PH-2 lead; enclosure switch; IR LED.
+
 ## Status (2026-12-06; hub rev A2 + pod LSM6DSV 2026-12-10)
 
 | Check | Hub | Pod | Foot R | Foot L | Surrogate |
@@ -28,7 +41,7 @@ Contracts: `limb_port.json` (hub ↔ pod cable), `imu_socket.json` (pod ↔ GY-5
 | JLC Standard-only parts | 0 | 0 | 0 | 0 | 0 |
 | JLC DFM (PCB + SMT), current files | clean (12-10 19:50) | clean (12-10 18:54) | clean (12-09) | clean (12-09) | clean (12-09) |
 | **JLC Economic verified** (Assembly Order tool: every line matched, qty > 0, no Warning) | 24 lines / 44 placements, est. $12.57 (12-10 19:50) | 9 lines / 46 placements, est. $40.30 | yes | yes | yes |
-| Left before ordering | assembly preview | assembly preview | assembly preview | assembly preview | assembly preview |
+| Left before ordering | layout decision, review, silk, re-DFM, preview, stock | review, preview, stock | review, preview | review, preview | review, preview |
 
 **JLC DFM 2026-12-10 17:03 (regenerated hub):** PCB = the same understood flags as 12-09 (12 THT-to-SMD at the hand THT test pads, 4x 0.6 mm USB-C shell slots, silkscreen JLC clips, 12 NPTH 'PTH without pad' = mounting holes); pad-to-line 0.15 mm warning x1; **mask-exposing-trace danger 0** (the old Q2 issue is gone). SMT = pin-edge 33-36 (model offsets, as before), 5 parts 0.16 mm from the edge (edge connectors, by design), ESP antenna past the outline (by design), plus one NEW warning: component collision 0 mm, SW1 (now JLC-placed) vs the MINI-1. Datasheet bodies are 0.9 mm apart (SW1 pads 1.2 mm), so it is JLC's 3D models: confirm in the assembly preview. JLC BOM tool: duplicate-LCSC lines (J5/J6 GH-2, SW1/SW2) were left Unconfirmed at qty 0; jlc.py now writes one line per LCSC (BOM re-exported, CPL unchanged): re-upload the BOM. U1 (ESP32-S3-MINI-1-N8, C2913206) also came back qty 0 with no warning: check its stock / pre-order state on the order page.
 
@@ -48,14 +61,17 @@ JLC files: `<board>/jlc/<board>_bom_jlc.csv` + `_cpl_jlc.csv` (upload these, not
 
 ## KiCad review pass (needs you)
 
+1:1 paper print: **waived 2026-12-10** for hub and pod (no parts on hand); check the SuperMini and connectors against the boards on arrival.
+
+
 Close KiCad before re-running a generator: each PCB generator rebuilds its board and deletes the routing. Freerouting differs run to run; every run must come out clean, but traces move.
 
 ### Hub (`unit_hub/`, rev A2: ESP32-S3 SuperMini, 2026-12-10)
-0. **MEASURE A SUPERMINI before ordering:** pin row to pin row (`MOD_ROW`, 15.24 mm assumed) and pin 1 from the USB end (`MOD_P1`, 1.6 mm assumed), in `tools/gen_unit_hub_pcb.py`. A wrong row spacing means the module won't plug in. Pinout (USB up: left TX RX 1-7, right 5V GND 3V3 13-8) confirmed by you against the listing.
-1. **Power path:** +BATT (J2) -> Q1 AO3401A (gate on J3 pin 1: enclosure switch to GND = on, R 100k pull-up = off) -> D4 B5819W -> VSYS = SuperMini 5V/VBUS pin -> its ME6217 -> 3V3 pin = hub +3V3. USB: VSYS 5 V, D4 blocks, TP4054 (input VSYS through JP) charges the cell. USB powers the ESP even with the switch off.
+0. **MEASURE A SUPERMINI on arrival, before soldering the sockets** (kept as assumed on 2026-12-10: no module on hand): pin row to pin row (`MOD_ROW`, 15.24 mm assumed) and pin 1 from the USB end (`MOD_P1`, 1.6 mm assumed), in `tools/gen_unit_hub_pcb.py`. A wrong row spacing means the module won't plug in. Pinout (USB up: left TX RX 1-7, right 5V GND 3V3 13-8) confirmed by you against the listing.
+1. **Power path:** +BATT (J2) -> Q1 AO3401A (gate on J3 pin 1: enclosure switch to GND = on, R 100k pull-up = off) -> D5 B5819W (OR diode) -> VSYS = SuperMini 5V/VBUS pin -> its ME6217 -> 3V3 pin = hub +3V3. USB: VSYS 5 V, D5 blocks, TP4054 (input VSYS through JP1) charges the cell. USB powers the ESP even with the switch off. Power senses: D4 B5819W (cathode on CHRG) + R6 10k -> GPIO5 CHG_DET; VSYS/2 -> GPIO6; BATT_SW/2 -> GPIO1. In the preview: D4 cathode toward U1 (CHRG), D5 cathode toward VSYS.
 2. **Antenna:** pour-free rule area under the module's right 4.5 mm (added after routing, so tracks to socket pins 8-9 may cross it). The module sits ~10 mm above the hub.
-3. **IR marker:** J6 now under the module overhang on the bottom edge (FMG J5 likewise on the top edge): their leads mate sideways under the 8.5 mm sockets; check plug clearance. R 33R 2512 from VSYS (≈ 5 V on USB, V_bat - 0.3 V on battery).
-4. **Silkscreen (15 warnings):** reference labels on pads / overlapping. Check PH-2 `+`, GH pin 1, the USB / 5V / TX marks.
+3. **IR marker:** J6 on the bottom edge, FMG J5 on the top edge, both beside the module (not under it; the old note was wrong); check plug clearance under the 8.5 mm module. Placement may change with checklist step 1. R 33R 2512 from VSYS (≈ 5 V on USB, V_bat - 0.3 V on battery).
+4. **Silkscreen (18 DRC warnings: 12 silk_overlap, 6 silk_over_copper; tracker column `Silkscreen`):** reference labels on pads / overlapping. Tidy by hand in KiCad; then re-export `jlc/` and re-run the PCB DFM (the CPL does not change). Do not re-run the generator afterwards: it undoes the silk edits and the J4/J5 track fixes. Check PH-2 `+`, GH pin 1, the USB / 5V / TX marks.
 5. **Enclosure:** `unit_hub_mount.json` now carries the module envelope (top ≈ 13.4 mm above the board, USB-C at the left edge). The earlier enclosure draft no longer fits.
 
 ### Limb pod (`unit_pod/`)
@@ -68,7 +84,7 @@ Close KiCad before re-running a generator: each PCB generator rebuilds its board
 
 ### Adapters (`adapters/`)
 9. ~~Foot adapter tail pinout~~ **Resolved 2026-12-06:** left tail commons on 7/15 (foot_adapter_l is the base spec, 11k), right is the mirror (foot_adapter_r: +3V3 on 6/14, pins 1/11 NC, 33k). Both regenerated, DRC clean.
-10. **FPC contact side and pin 1** vs the XUNPU datasheet section A-A (double-sided contacts: the tail works either way up; a flipped tail shows as a zone permutation).
+10. **FPC contact side and pin 1** vs the XUNPU datasheet section A-A. The insole tail has contacts on **one face only**; the XUNPU connector is listed as contacting both faces (top and bottom entry). So the tail makes contact either way up, but upside down its pin order reverses (pin p -> 21 - p): check in the preview that J2 pin 1 matches the spec, and insert the tail contacts-up as specified. A reversed tail shows at bring-up as a zone permutation, not as dead channels.
 11. **Surrogate values:** the fitted R_top / R_bot pairs and `surrogate_expected.json` (code per CH, ±24 window). CH7 and CH15 carry R_bot only (an unplugged sensor: reads 0).
 
 ## Still open (not layout)
