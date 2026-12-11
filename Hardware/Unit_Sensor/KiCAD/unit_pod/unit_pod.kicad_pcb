@@ -137,6 +137,7 @@
 		(property "Reference" "J2"
 			(at -1.27 -2.77 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "96ab4d24-f790-4286-8f3a-96be43cbdad1")
 			(effects
 				(font
@@ -1308,8 +1309,9 @@
 		(descr "Through hole straight socket strip, 1x08, 2.54mm pitch, single row (from Kicad 4.0.7), script generated")
 		(tags "Through hole socket strip THT 1x08 2.54mm single row")
 		(property "Reference" "J3"
-			(at 0 -2.77 90)
+			(at 2.5 -2.11 180)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "7b560dba-0dc8-4e3f-9cd6-55998915430b")
 			(effects
 				(font
@@ -1507,6 +1509,17 @@
 			)
 			(layer "F.Fab")
 			(uuid "5c3c5226-0b03-4971-aaef-528296f62af2")
+		)
+		(fp_text user "${REFERENCE}: MPU"
+			(at 2.5 -2.11 180)
+			(layer "F.SilkS")
+			(uuid "6a5ab716-5b79-4199-915c-1e7ca96c3050")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 8.89 180)
@@ -5032,6 +5045,7 @@
 		(property "Reference" "U3"
 			(at 0 -2.2 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "9c9d5d0b-9f3f-4918-8c69-fb3bd64d9101")
 			(effects
 				(font
@@ -5194,6 +5208,17 @@
 			(fill no)
 			(layer "F.Fab")
 			(uuid "7dc842a8-27de-474c-b294-c1b733f3186b")
+		)
+		(fp_text user "${REFERENCE}: LSM"
+			(at 0 -2.2 0)
+			(layer "F.SilkS")
+			(uuid "0ec428c1-87c7-4da7-a706-ffb051edc90a")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
@@ -6313,6 +6338,7 @@
 		(property "Reference" "U2"
 			(at 0 -2.83 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "da9e7bc7-851a-4b8e-b8c8-d65265c8d3e8")
 			(effects
 				(font
@@ -6664,6 +6690,17 @@
 			(fill no)
 			(layer "F.Fab")
 			(uuid "fd5f2dcd-ffec-464c-90db-d5e1b84806e9")
+		)
+		(fp_text user "${REFERENCE}: ADC"
+			(at 0 -2.83 90)
+			(layer "F.SilkS")
+			(uuid "1855afc8-21ff-4f17-9feb-e5f2836ad07d")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
@@ -7589,6 +7626,7 @@
 		(property "Reference" "U1"
 			(at 0 -2.83 90)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "e3082084-73de-4cb6-8af6-6e8db2dc51e2")
 			(effects
 				(font
@@ -7940,6 +7978,17 @@
 			(fill no)
 			(layer "F.Fab")
 			(uuid "43fbfbd1-a560-408e-bbe7-8c9f6ec25c01")
+		)
+		(fp_text user "${REFERENCE}: ADC"
+			(at 0 -2.83 90)
+			(layer "F.SilkS")
+			(uuid "f9e89a3d-f01d-42ef-979f-a5595b8ac3c4")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
@@ -9664,8 +9713,8 @@
 		(layer "Edge.Cuts")
 		(uuid "9bdb1048-e6ae-4193-ab40-f5e25891881a")
 	)
-	(gr_text "ADAPTER"
-		(at 104.53 123 0)
+	(gr_text "J2: ADAPTER"
+		(at 120 123 0)
 		(layer "F.SilkS")
 		(uuid "28530177-f031-40e0-8845-df559d165ad4")
 		(effects
@@ -9673,6 +9722,18 @@
 				(size 0.8 0.8)
 				(thickness 0.15)
 			)
+		)
+	)
+	(gr_text "J1: HUB"
+		(at 126.5 102.5 0)
+		(layer "F.SilkS")
+		(uuid "227d3355-2824-49e2-9e1c-a80badeaf7e3")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify left bottom)
 		)
 	)
 	(gr_text "UNIT POD rev A  2026-12"

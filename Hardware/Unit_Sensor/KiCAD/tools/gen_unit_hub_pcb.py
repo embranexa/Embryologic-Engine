@@ -4,12 +4,15 @@
     /usr/bin/python3 tools/gen_unit_hub_pcb.py [--no-route]
 
 2-layer, JLC standard, M2 holes at the corners. Frame: mm from the top-left corner, x right, y down (top view).
-    left edge    ESP32-S3 SuperMini on sockets J7 (5V/GND/3V3 row, upper) + J1 (TX/RX/GPIO1-7 row, lower), its USB-C
-                 at the left edge (enclosure-reachable), antenna end inboard (pour-free under it)
-    top edge     FMG GH-2 (J5, under the module overhang) + power-switch GH-3 (J3, right of the module)
-    bottom edge  IR marker GH-2 (J6, under the module overhang) + limb port GH-6 (J4, cable down to the pod)
-    right edge   LiPo PH-2 (J2, cell inside the enclosure)
-SMD parts also sit under the module (8.5 mm sockets). Smallest size that packs from SIZES wins.
+Rev A3 (2026-12-10) leg-axis layout: the long edge (x) runs along the leg; cables leave through the short edges.
+    top edge     ESP32-S3 SuperMini on sockets, centred, USB-C at the top edge (enclosure-reachable), pins running
+                 down; J7 (5V/GND/3V3 row) on the right, J1 (TX/RX/GPIO1-7 row) on the left; antenna end inboard
+                 (pour-free under it)
+    left edge    FMG GH-2 (J5)
+    right edge   limb port GH-6 (J4, cable to the pod) + IR marker GH-2 (J6, lead runs beside the pod cable)
+    bottom edge  LiPo PH-2 (J2, cell under the board) + power-switch GH-3 (J3, internal lead to the wall switch)
+SMD parts also sit under the module (8.5 mm sockets). Smallest size that packs from SIZES wins; the board only
+grows in x (along the leg), never in y (across it).
 GND is routed as tracks, then poured and stitched (as the v1 unit boards).
 MEASURE BEFORE ORDERING: MOD_ROW (row spacing) and MOD_P1 (pin 1 from the USB end) on a real SuperMini.
 """
@@ -30,7 +33,7 @@ PCB = os.path.join(KI, 'unit_hub', 'unit_hub.kicad_pcb')
 RAILS = ['+3V3', 'VSYS', '+BATT', 'BATT_SW', 'CHG_VIN', 'POD_3V3']
 CLASSES = [('Default', 0.2, 0.2, 0.6, 0.3, 0.2, 0.2, []),
            ('Rail', 0.3, 0.2, 0.6, 0.3, 0.2, 0.2, RAILS)]
-SIZES = [(45.0, 32.0), (48.0, 34.0), (50.0, 35.0), (52.0, 37.0), (55.0, 40.0)]
+SIZES = [(48.0, 34.0), (50.0, 34.0), (52.0, 34.0), (55.0, 34.0), (58.0, 34.0)]   # grow along the leg only
 HOLE_IN = 2.6                    # M2 hole centre from each edge
 # ESP32-S3 SuperMini (blocks.SUPERMINI_L/R). Seller figures: 23.5 x 18 mm, 2.54 mm pitch, 9 pins a side.
 MOD_LEN, MOD_W = 23.5, 18.0
@@ -76,7 +79,8 @@ def pour_keepout(pcb, mod):
     ~10 mm above the hub; socket pins 8-9 and their tracks live there too. Added AFTER routing: the DSN export
     turns any rule area into a full keep-out, which walls the router off those pins."""
     bb = pcbnew.LoadBoard(pcb)
-    pts = [(MOD_LEN - MOD_ANT, mod[1]), (MOD_LEN + 0.5, mod[1]), (MOD_LEN + 0.5, mod[3]), (MOD_LEN - MOD_ANT, mod[3])]
+    y0, y1 = MOD_LEN - MOD_ANT, MOD_LEN + 0.5          # module runs down from the top edge; antenna at its far end
+    pts = [(mod[0], y0), (mod[2], y0), (mod[2], y1), (mod[0], y1)]
     z = pcbnew.ZONE(bb)
     z.SetIsRuleArea(True)
     z.SetDoNotAllowTracks(False); z.SetDoNotAllowVias(False); z.SetDoNotAllowPads(False)
@@ -89,6 +93,29 @@ def pour_keepout(pcb, mod):
     z.SetZoneName('SuperMini antenna (no pour)')
     bb.Add(z)
     pcbnew.SaveBoard(pcb, bb)
+
+
+def neck_grazes(pcb, grazes, width=0.3, reach=0.6):
+    """post_route widens rail tracks to 0.5 mm, which on a 0402 pad lays the track edge on the pad edge (JLC
+    'mask opening exposing trace'). Neck the same-net segments that end on or near each grazed pad back to the
+    rail minimum. Returns the number of segments changed."""
+    bb = pcbnew.LoadBoard(pcb)
+    n = 0
+    for _, ref, num, net in grazes:
+        for pad in bb.FindFootprintByReference(ref).Pads():
+            if pad.GetNumber() != num:
+                continue
+            box = pad.GetBoundingBox()
+            box.Inflate(mm(reach))
+            for t in bb.GetTracks():
+                if (t.GetClass() == 'PCB_TRACK' and t.GetNetname() == net and t.GetWidth() > mm(width) + 1
+                        and t.IsOnLayer(pad.GetPrincipalLayer()) and (box.Contains(t.GetStart()) or box.Contains(t.GetEnd()))):
+                    t.SetWidth(mm(width))
+                    n += 1
+    if n:
+        pcbnew.ZONE_FILLER(bb).Fill(bb.Zones())    # refill the existing pours around the narrowed segments
+        pcbnew.SaveBoard(pcb, bb)
+    return n
 
 
 def clash(b, holes, refs, gap=0.2):
@@ -106,53 +133,69 @@ def clash(b, holes, refs, gap=0.2):
                 raise SystemExit(f'{a} overlaps the hole at ({hx}, {hy})')
 
 
+def header_down(b, ref, x, y):
+    """Socket with pin 1 at (x, y) and pins running +y (down from the top edge)."""
+    for rot in (0, 90, 180, 270):
+        fp = b.add(ref, 0, 0, rot)
+        pads = {p.GetNumber(): p.GetPosition() for p in fp.Pads()}
+        dx, dy = MM(pads['2'].x - pads['1'].x), MM(pads['2'].y - pads['1'].y)
+        if dy > 2.0 and abs(dx) < 0.01:
+            o, p1 = fp.GetPosition(), pads['1']
+            fp.SetPosition(b.P(x + MM(o.x - p1.x), y + MM(o.y - p1.y)))
+            return fp
+        b.b.Remove(b.FP.pop(ref))
+    raise SystemExit(f'{ref}: no rotation runs its pins down')
+
+
 def place(W, L):
     G = groups(gen_unit_hub.hub(write=False))
     b = Board(SCH, PCB, W, L, layers=2, classes=CLASSES)
     b.tht_clear = 0.6                          # sockets are hand-soldered: keep SMD parts clear of the pins
-    yc = L / 2
-    # SuperMini: USB end flush with the left edge, pins along +x from the USB end
-    b.place_header(R['mod_r'], MOD_P1, yc - MOD_ROW / 2)       # 5V, GND, 3V3, 13..8 (upper row)
-    b.place_header(R['mod_l'], MOD_P1, yc + MOD_ROW / 2)       # TX, RX, 1..7 (lower row)
-    mod = (0.0, yc - MOD_W / 2, MOD_LEN, yc + MOD_W / 2)
+    xc = W / 2 + 1.0                           # 1 mm right of centre: room for J2 between the left hole and J1
+    # SuperMini: USB end flush with the top edge, pins running down. Turning the USB-left layout 90 deg clockwise
+    # puts the 5V/GND/3V3 row (was upper) on the right and the TX/RX row (was lower) on the left.
+    header_down(b, R['mod_r'], xc + MOD_ROW / 2, MOD_P1)
+    header_down(b, R['mod_l'], xc - MOD_ROW / 2, MOD_P1)
+    mod = (xc - MOD_W / 2, 0.0, xc + MOD_W / 2, MOD_LEN)
     holes = [(HOLE_IN, HOLE_IN), (W - HOLE_IN, HOLE_IN), (HOLE_IN, L - HOLE_IN), (W - HOLE_IN, L - HOLE_IN)]
     b.mounting_holes(holes, size='M2')
-    xr = MOD_LEN + 0.6                                     # right of the module
-    # connectors. FMG + marker GH-2 sit under the module's overhang (their leads mate sideways, ~4.5 mm tall
-    # under 8.5 mm sockets); switch, limb GH-6 and LiPo to the right of the module.
-    b.edge(R['fmg'], 'top', MOD_LEN * 0.45)
-    b.edge(R['marker'], 'bottom', MOD_LEN * 0.45)
-    b.edge(R['sw'], 'top', (xr + W) / 2)
-    b.edge(R['limb'], 'bottom', (xr + W) / 2)
-    b.edge(R['bat'], 'right', yc)
+    # connectors: FMG out the left short edge; pod cable + marker lead out the right short edge (both run to the
+    # hand / foot); LiPo and the switch lead stay inside, on the bottom edge either side of the module's end.
+    b.edge(R['fmg'], 'left', L / 2)
+    b.edge(R['limb'], 'right', 12.0)
+    b.edge(R['marker'], 'right', L - 9.5)
+    b.edge(R['bat'], 'bottom', (HOLE_IN + 2.65 + mod[0]) / 2)
+    b.edge(R['sw'], 'bottom', mod[2])            # centred on the module's right edge, clear of J6
     clash(b, holes, [R[k] for k in ('fmg', 'marker', 'sw', 'limb', 'bat', 'mod_l', 'mod_r')])
-    # limb-cable I2C ESD right at J4
+    # limb-cable I2C ESD right at J4 (inboard of it)
     esd = next(r for r in G['ext'] if b.comps[r]['value'] == 'SRV05-4')
     x0, y0, x1, y1 = b.bx(b.FP[R['limb']])
-    b.add(esd, (x0 + x1) / 2, y0 - 2.0, 0, center=True)
-    under = (0.6, yc - MOD_ROW / 2 + 1.0, MOD_LEN - 0.4, yc + MOD_ROW / 2 - 1.0)
-    over = (0.6, 0.6, MOD_LEN - 0.4, yc - MOD_ROW / 2 - 1.0)       # above the upper socket row (top edge strip)
-    below = (0.6, yc + MOD_ROW / 2 + 1.0, MOD_LEN - 0.4, L - 0.6)
-    right = (xr, 0.6, W - 0.6, L - 0.6)
+    b.add(esd, x0 - 2.0, (y0 + y1) / 2, 90, center=True)
+    left = (0.6, 0.6, mod[0] - 0.6, L - 0.6)
+    right = (mod[2] + 0.6, 0.6, W - 0.6, L - 0.6)
+    under = (xc - MOD_ROW / 2 + 1.0, 0.6, xc + MOD_ROW / 2 - 1.0, MOD_LEN - 0.4)   # between the socket rows
+    below = (0.6, MOD_LEN + 0.6, W - 0.6, L - 0.6)
     rest = [r for g in ('mcu', 'chg', 'pwr', 'ext', 'test') for r in G[g] if r not in b.FP]
-    pack_into(b, by_area(b, rest), [right, under, over, below])
+    pack_into(b, by_area(b, rest), [right, left, under, below])
     b.check_placed()
     # module outline + labels
     x0, y0, x1, y1 = mod
     for (a, c, d, e) in [(x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)]:
         b.line(a, c, d, e, pcbnew.F_Fab, 0.1)
         b.line(a, c, d, e, pcbnew.Dwgs_User, 0.15)
-    b.text('ESP32-S3 SUPERMINI ABOVE (USB LEFT)', (x0 + x1) / 2, y0 + 1.0, pcbnew.Dwgs_User, 0.7)
-    b.text('USB', 1.6, yc, pcbnew.F_SilkS, 0.8, rot=90)
-    b.text('5V', MOD_P1, yc - MOD_ROW / 2 - 2.0, pcbnew.F_SilkS, 0.6)
-    b.text('TX', MOD_P1, yc + MOD_ROW / 2 + 2.0, pcbnew.F_SilkS, 0.6)
-    b.text('UNIT HUB rev A2', W - 12.0, L - 1.4, pcbnew.B_SilkS, 1.0)
-    b.text('2026-12', W - 12.0, L - 2.9, pcbnew.B_SilkS, 0.8)
-    x0, y0, x1, y1 = b.bx(b.FP[R['bat']])
-    b.text('+', x0 - 0.8, y0 + 1.0, pcbnew.F_SilkS, 1.0)
+    b.text('ESP32-S3 SUPERMINI ABOVE (USB TOP)', xc, y1 - 1.0, pcbnew.Dwgs_User, 0.7)
+    b.text('USB', xc, 1.4, pcbnew.F_SilkS, 0.8)
+    b.text('5V', xc + MOD_ROW / 2 + 2.2, MOD_P1, pcbnew.F_SilkS, 0.6)
+    b.text('TX', xc - MOD_ROW / 2 - 2.2, MOD_P1, pcbnew.F_SilkS, 0.6)
+    b.text('UNIT HUB rev A3', xc, L - 1.4, pcbnew.B_SilkS, 1.0)
+    b.text('2026-12', xc, L - 2.9, pcbnew.B_SilkS, 0.8)
+    fp = b.FP[R['bat']]
+    p = {q.GetNumber(): q.GetPosition() for q in fp.Pads()}
+    ux = 1 if p['1'].x > p['2'].x else -1                       # '+' beyond pad 1, along the pin axis
+    b.text('+', MM(p['1'].x) - ORIGIN[0] + ux * 1.6, MM(p['1'].y) - ORIGIN[1], pcbnew.F_SilkS, 1.0)
     for ref, s in ((R['fmg'], 'FMG'), (R['sw'], 'PWR'), (R['limb'], 'POD'), (R['marker'], 'IR')):
         x0, y0, x1, y1 = b.bx(b.FP[ref])
-        b.text(s, (x0 + x1) / 2, (y1 + 1.0) if ref not in (R['limb'], R['marker']) else (y0 - 1.0), pcbnew.F_SilkS, 0.8)
+        b.text(s, (x0 + x1) / 2, y0 - 1.0, pcbnew.F_SilkS, 0.8)
     b.outline()
     b.save()
     return b, holes, mod
@@ -165,13 +208,13 @@ def mount_json(W, L, holes, mod):
         bx = bb.FindFootprintByReference(ref).GetBoundingBox(False)
         return [round(MM(bx.GetLeft()) - ORIGIN[0], 2), round(MM(bx.GetTop()) - ORIGIN[1], 2),
                 round(MM(bx.GetRight()) - ORIGIN[0], 2), round(MM(bx.GetBottom()) - ORIGIN[1], 2)]
-    yc = (mod[1] + mod[3]) / 2
+    xc = (mod[0] + mod[2]) / 2
     d = {'board_w': W, 'board_l': L, 'thickness': 1.6, 'holes': holes, 'hole_d': 2.2,
          'openings': {k: dict(ref=R[k], box=box(R[k])) for k in ('bat', 'sw', 'limb', 'fmg', 'marker')},
          'module': {'what': 'ESP32-S3 SuperMini on 8.5 mm sockets', 'outline': [round(v, 2) for v in mod],
-                    'usb_c': {'edge': 'left', 'centre_y': round(yc, 2), 'height_above_board': round(8.5 + 1.6 + 1.6, 1),
-                              'note': 'USB-C on the module, ~9 x 3.3 mm, its face at the board left edge'},
-                    'antenna_end': 'right end of the module outline (x = %.1f), keep the enclosure wall clear' % MOD_LEN,
+                    'usb_c': {'edge': 'top', 'centre_x': round(xc, 2), 'height_above_board': round(8.5 + 1.6 + 1.6, 1),
+                              'note': 'USB-C on the module, ~9 x 3.3 mm, its face at the board top edge'},
+                    'antenna_end': 'bottom end of the module outline (y = %.1f), inboard; no metal over it' % MOD_LEN,
                     'top_above_board': round(MOD_H, 1)},
          'tallest_part_mm': round(MOD_H, 1),
          'note': 'Top-view mm from the top-left corner. Boxes are footprint bounding boxes (body + pads). '
@@ -196,6 +239,9 @@ if __name__ == '__main__':
         pour_keepout(PCB, mod)
         add_gnd_pours(PCB)
         print(post_route(PCB))
+        g = mask_grazes(PCB)
+        if g:
+            print('mask grazes before necking:', g, '-> segments necked to 0.3 mm:', neck_grazes(PCB, g))
         print(drc_summary(drc(PCB)))
         g = mask_grazes(PCB)
         print('mask grazes (JLC "opening exposing trace"):', g or 'none')
