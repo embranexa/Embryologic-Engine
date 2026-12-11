@@ -4,9 +4,9 @@
     "netlist": "Unit_Sensor/KiCAD/unit_hub/unit_hub.kicad_sch.expected.json",
     "pcb": "Unit_Sensor/KiCAD/unit_hub/unit_hub.kicad_pcb",
     "modules": {
-      "U1": "ESP32-S3-MINI-1"
+      "J1": "SUPERMINI-L",
+      "J7": "SUPERMINI-R"
     },
-    "variant_quad_psram": false,
     "analog_nets": [
       "FMG_ADC",
       "VBAT_SENSE"
@@ -43,25 +43,6 @@
         "contract": "imu_socket",
         "side": "host",
         "ref": "J3",
-        "unconnected": [
-          "5",
-          "6"
-        ]
-      }
-    ]
-  },
-  "imu_module": {
-    "schematic": "Unit_Sensor/KiCAD/imu_module/imu_module.kicad_sch",
-    "netlist": "Unit_Sensor/KiCAD/imu_module/imu_module.kicad_sch.expected.json",
-    "pcb": "Unit_Sensor/KiCAD/imu_module/imu_module.kicad_pcb",
-    "modules": {},
-    "analog_nets": [],
-    "single_pin_ok": [],
-    "interfaces": [
-      {
-        "contract": "imu_socket",
-        "side": "module",
-        "ref": "J1",
         "unconnected": [
           "5",
           "6"

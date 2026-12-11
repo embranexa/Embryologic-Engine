@@ -247,6 +247,48 @@ def esp32_s3_mini1_core(e, r, sec, pins, usb=('ESP_DP', 'ESP_DN'), bulk_size='08
     _esp_support(e, r, sec, 'IO0', bulk_size, buttons, vcc)
 
 
+# ESP32-S3 SuperMini (COTS dev board, ESP32-S3FH4R2, ~23.5 x 18 mm, USB-C, ME6217 3.3 V LDO, ceramic antenna at
+# the end opposite the USB). Edge pins, USB end first, top view with the USB up: left edge TX(43) RX(44) 1-7,
+# right edge 5V 3V3-side: 5V GND 3V3 13 12 11 10 9 8. User-confirmed against the listing 2026-12-10.
+SUPERMINI_L = [43, 44, 1, 2, 3, 4, 5, 6, 7]                 # socket J pin n -> GPIO
+SUPERMINI_R = ['5V', 'GND', '3V3', 13, 12, 11, 10, 9, 8]
+
+
+def esp32_s3_supermini_sockets(e, sec, pins, refs=('J1', 'J7'), vbus='VSYS', vcc='+3V3'):
+    """Two 1x9 sockets for a plug-in ESP32-S3 SuperMini (replaces the ESP32-S3-MINI-1, which JLC lists as
+    Standard-only). pins: {GPIO: net}; unused GPIOs stay unconnected. The module's 5V pin IS its USB VBUS (no
+    diode, per the SuperMini schematic) and feeds its own ME6217 LDO: vbus is both the USB supply out to the hub
+    (charger) and the battery input (through the hub's OR diode). 3V3 = the module LDO output, 800 mA: the hub's
+    +3V3 rail (pods, LEDs, pull-ups). The module carries its own decoupling, EN RC, BOOT/RESET buttons."""
+    left = {str(i + 1): pins.get(g) for i, g in enumerate(SUPERMINI_L)}
+    right = {}
+    for i, g in enumerate(SUPERMINI_R):
+        right[str(i + 1)] = {'5V': vbus, 'GND': 'GND', '3V3': vcc}.get(g) if isinstance(g, str) else pins.get(g)
+    used = set(pins) - set(SUPERMINI_L) - {g for g in SUPERMINI_R if not isinstance(g, str)}
+    if used:
+        raise ValueError(f'GPIOs not on the SuperMini edge: {sorted(used)}')
+    e.part(refs[0], 'J_SKT_1x09_2.54', left, 'ESP32-S3 SuperMini socket, left row (TX, RX, GPIO1-7; pin 1 at the '
+           'USB end)', sec, value='MINI L')
+    e.part(refs[1], 'J_SKT_1x09_2.54', right, 'ESP32-S3 SuperMini socket, right row (5V, GND, 3V3, GPIO13-8; pin 1 '
+           'at the USB end)', sec, value='MINI R')
+
+
+def lipo_switch_or(e, sec, bat='+BATT', sw_net='BATT_SW', gate='PWR_G', out='VSYS', sw_ref=None):
+    """LiPo -> P-FET load switch -> Schottky -> out (the SuperMini 5V / VBUS pin). The enclosure-wall switch on
+    the GH-3 port (SPST between pins 1 and 2) pulls the gate low = on; open or unplugged = off (100k gate
+    pull-up). Only gate current runs down the switch lead. The Schottky ORs the battery with USB: on USB, out
+    sits at ~5 V and the diode blocks, so USB runs the board and charges the cell (through the charger, which
+    takes out as its input). With the switch off, plugging in USB still powers the ESP (as on any USB board).
+    Battery-only, out = V_bat - ~0.3 V into the module's LDO: 3.3 V holds down to a cell at ~3.6 V, then tracks
+    it (the ESP32-S3 runs to 3.0 V). AO3401A source on the cell, so its body diode cannot bypass the switch."""
+    e.part(None, 'Q_AO3401A', {'1': gate, '2': bat, '3': sw_net}, 'Power switch: P-FET, gate low = on', sec)
+    e.R(None, '100k', bat, gate, 'Power switch gate pull-up: off when the switch is open or unplugged', sec)
+    e.part(sw_ref, 'J_GH-3_SMD', {'1': gate, '2': 'GND', '3': 'GND', 'MP': 'GND'},
+           'Power switch port (switch in the enclosure wall, SPST pins 1-2): closed = on', sec, value='PWR SW')
+    e.part(None, 'D_B5819W', {'2': sw_net, '1': out},
+           'Battery OR diode into the SuperMini 5V pin: blocks USB from back-feeding the cell', sec)
+
+
 # ---------------------------------------------------------------- indicators
 
 def status_led(e, r_ref, d_ref, color, src, sink, mid, r_val, purpose, sec):
@@ -548,13 +590,35 @@ def adc_input_rc(e, sec, ch, ain, r='1k', c='1nF'):
 
 
 def imu_socket_gy521(e, sec, ref=None):
-    """IMU socket in the GY-521 1x8 pinout (interfaces/imu_socket.json host side): AD0 tied to GND (MPU6050 0x68;
-    the LSM6DSO32 module routes it to SA0 -> 0x6A), XDA/XCL unconnected, 10k IMU_INT pull-down (the LSM6DSO32
-    INT1 must not float high at power-up; the MPU6050 INT is push-pull so the pull-down is harmless)."""
+    """IMU socket in the GY-521 1x8 pinout (interfaces/imu_socket.json host side): AD0 tied to GND (MPU6050 0x68),
+    XDA/XCL unconnected. Its INT (pin 8) is IMU_INT_SKT, which reaches IMU_INT only through the INT select jumper
+    of imu_onboard_lsm6dsv (cut + bridge to use a GY-521 instead of the on-board LSM). 10k IMU_INT pull-down (the
+    IMU INT pins must not float high at power-up; push-pull outputs, so the pull-down is harmless). Since
+    2026-12-10 the socket is the MPU6050 fallback only: not fitted unless needed."""
     import interfaces as I
     j = I.host(e, 'imu_socket', sec, ref=ref, value='IMU 1x8', nc=('5', '6'))
     e.R(None, '10k', 'IMU_INT', 'GND', 'IMU_INT pull-down (the only one on the bus: pod side)', sec)
     return j
+
+
+def imu_onboard_lsm6dsv(e, sec, part='U_LSM6DSV', jp_ref=None):
+    """LSM6DSV soldered on the pod (JLC Economic; the LSM6DSO32 module was Standard-only). I2C mode (CS high),
+    SA0 to GND -> 0x6A (MPU6050 on the fallback socket is 0x68: both may share the bus), SDx/SCx to GND (datasheet
+    Table 2: Vdd_IO or GND), OCS_Aux/SDO_Aux and INT2 open (Table 2 allows unconnected). 100 nF on Vdd and Vdd_IO.
+    INT select: 3-pad solder jumper, centre = IMU_INT, A = LSM_INT (bridged by a trace as shipped),
+    B = IMU_INT_SKT (GY-521 INT). To use a GY-521: cut A-centre, bridge centre-B. Two push-pull INT outputs must
+    never share the line."""
+    e.part(None, part, {'1': 'GND', '2': 'GND', '3': 'GND', '4': 'LSM_INT', '5': '+3V3', '6': 'GND',
+                        '7': 'GND', '8': '+3V3', '9': None, '10': None, '11': None, '12': '+3V3',
+                        '13': 'SCL', '14': 'SDA'},
+           'IMU LSM6DSV (+-16 g, +-4000 dps), I2C 0x6A, WHO_AM_I 0x70', sec)
+    e.C(None, '100nF', '+3V3', 'GND', 'LSM Vdd decoupling at pin 8', sec)
+    e.C(None, '100nF', '+3V3', 'GND', 'LSM Vdd_IO decoupling at pin 5', sec)
+    e._push(dict(ref=jp_ref or e.ref('JP'), lib='Jumper', sym='SolderJumper_3_Bridged12', value='INT SEL',
+                 fp='Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm',
+                 nets={'1': 'LSM_INT', '2': 'IMU_INT', '3': 'IMU_INT_SKT'},
+                 purpose='IMU INT select: LSM (as shipped, A-C bridged) or GY-521 socket (cut A-C, bridge C-B)',
+                 section=sec, mpn='', mfr='-', lcsc='', dnp=False, key=None))
 
 
 def imu_module_lsm6dso32(e, sec, ref=None, part='U_LSM6DSO'):

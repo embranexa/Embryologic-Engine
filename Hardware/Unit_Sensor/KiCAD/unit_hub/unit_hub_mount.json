@@ -1,6 +1,6 @@
 {
- "board_w": 52.0,
- "board_l": 37.0,
+ "board_w": 48.0,
+ "board_l": 34.0,
  "thickness": 1.6,
  "holes": [
   [
@@ -8,76 +8,83 @@
    2.6
   ],
   [
-   44.400000000000006,
+   45.4,
    2.6
   ],
   [
    2.6,
-   34.4
+   31.4
   ],
   [
-   44.400000000000006,
-   34.4
+   45.4,
+   31.4
   ]
  ],
  "hole_d": 2.2,
  "openings": {
-  "usb": {
-   "ref": "J1",
-   "box": [
-    -0.38,
-    6.66,
-    9.09,
-    17.34
-   ]
-  },
   "bat": {
    "ref": "J2",
    "box": [
-    -0.17,
-    22.38,
-    10.08,
-    31.62
+    37.93,
+    12.38,
+    48.18,
+    21.62
    ]
   },
   "sw": {
    "ref": "J3",
    "box": [
-    15.38,
+    31.93,
     -0.17,
-    23.62,
+    40.18,
     6.28
    ]
   },
   "limb": {
    "ref": "J4",
    "box": [
-    9.0,
-    30.72,
-    21.0,
-    37.17
+    30.04,
+    27.72,
+    42.06,
+    34.17
    ]
   },
   "fmg": {
    "ref": "J5",
    "box": [
-    6.0,
+    7.07,
     -0.17,
-    13.0,
+    14.08,
     6.28
    ]
   },
   "marker": {
    "ref": "J6",
    "box": [
-    22.5,
-    30.72,
-    29.5,
-    37.17
+    7.07,
+    27.72,
+    14.08,
+    34.17
    ]
   }
  },
- "antenna_edge": "right",
- "tallest_part_mm": 3.2,
- "note": "Top-view mm from the top-left corner. Boxes are footprint bounding boxes (body + pads)."
+ "module": {
+  "what": "ESP32-S3 SuperMini on 8.5 mm sockets",
+  "outline": [
+   0.0,
+   8.0,
+   23.5,
+   26.0
+  ],
+  "usb_c": {
+   "edge": "left",
+   "centre_y": 17.0,
+   "height_above_board": 11.7,
+   "note": "USB-C on the module, ~9 x 3.3 mm, its face at the board left edge"
+  },
+  "antenna_end": "right end of the module outline (x = 23.5), keep the enclosure wall clear",
+  "top_above_board": 13.4
+ },
+ "tallest_part_mm": 13.4,
+ "note": "Top-view mm from the top-left corner. Boxes are footprint bounding boxes (body + pads). Module figures from the seller: measure MOD_ROW / MOD_P1 / USB height before the enclosure."
 }

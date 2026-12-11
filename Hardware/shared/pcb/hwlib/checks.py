@@ -89,6 +89,16 @@ MODULES = {
         usb_dn=19, usb_dp=20,
         warn={39: 'JTAG MTCK by default', 40: 'JTAG MTDO by default', 41: 'JTAG MTDI by default',
               42: 'JTAG MTMS by default'}),
+    # ESP32-S3 SuperMini (COTS board on two 1x9 sockets; blocks.SUPERMINI_L/R): socket pin -> GPIO. Only the
+    # GPIO3 strap reaches the edge (GPIO0 is the module's BOOT button, 45/46 are back pads).
+    'SUPERMINI-L': dict(
+        pins=_gpio_map([(1, 43), (2, 44), (3, 1), (4, 2), (5, 3), (6, 4), (7, 5), (8, 6), (9, 7)]),
+        adc1=set(range(1, 11)), adc2=set(range(11, 21)),
+        strap={3: 'JTAG signal source select'}, internal={}, usb_dn=19, usb_dp=20, warn={}),
+    'SUPERMINI-R': dict(
+        pins=_gpio_map([(4, 13), (5, 12), (6, 11), (7, 10), (8, 9), (9, 8)]),
+        adc1=set(range(1, 11)), adc2=set(range(11, 21)),
+        strap={}, internal={}, usb_dn=19, usb_dp=20, warn={}),
 }
 
 PASSIVE_OK_ON_STRAP = ('R', 'SW', 'C', 'TP')     # pull resistors, BOOT button, RC delay, test pad
@@ -107,6 +117,7 @@ def check_board(name, cfg):
         if net:
             by_net[net].append(refpin)
     analog = set(cfg.get('analog_nets', []))
+    seen_analog = set()            # across all modules (a SuperMini is two socket rows)
 
     for ref, mod_name in cfg.get('modules', {}).items():
         mod = MODULES.get(mod_name)
@@ -118,7 +129,6 @@ def check_board(name, cfg):
             internal.update(mod.get('internal_octal', {}))
         if cfg.get('variant_quad_psram'):
             internal.update(mod.get('internal_quad_psram', {}))
-        seen_analog = set()
         for pin, g in sorted(mod['pins'].items(), key=lambda kv: kv[1]):
             net = netmap.get(f'{ref}.{pin}')
             if not net:
@@ -149,8 +159,8 @@ def check_board(name, cfg):
                     out.append(('ERROR', f'{tag}: USB net on GPIO{g}, expected GPIO{want}'))
                 else:
                     out.append(('OK', f'{tag}: USB polarity'))
-        for net in analog - seen_analog:
-            out.append(('ERROR', f'analog net {net} not found on any checked module pin'))
+    for net in analog - seen_analog:
+        out.append(('ERROR', f'analog net {net} not found on any checked module pin'))
 
     nc_ok = set(cfg.get('single_pin_ok', []))
     for net, rps in sorted(by_net.items()):
@@ -379,6 +389,11 @@ def check_netlist(sch, netmap):
 def check_jumpers(netmap, by_net):
     out = []
     jps = sorted({k.split('.')[0] for k in netmap if k.split('.')[0].rstrip('0123456789') == 'JP'})
+    sel = [jp for jp in jps if f'{jp}.3' in netmap]          # 3-pad selectors (e.g. the pod IMU INT select)
+    for jp in sel:
+        out.append(('INFO', f'{jp}: selector jumper, common {netmap.get(jp + ".2")} = '
+                            f'{netmap.get(jp + ".1")} (bridged) or {netmap.get(jp + ".3")}'))
+    jps = [jp for jp in jps if jp not in sel]
     for jp in jps:
         inner = netmap.get(f'{jp}.2')
         if inner and not _refs_on(by_net, inner, 'TP'):

@@ -1,31 +1,33 @@
 # Unit Sensor Rev A (wearable): remaining items before ordering
 
-Rev A is the wearable split from `Unit_Sensor/unit_board_plan.md` v2: a **hub** on the torso / upper limb (ESP32-S3, LiPo, charger, FMG, power-switch port) and a **limb pod** at the wrist / ankle (2x TLA2528 = 16 channels, IMU socket), joined by a GH-6 cable. Transducers plug into the pod through a frozen 2x12 **distal port** via passive adapters, which identify themselves with one resistor. Every board is generated from `shared/pcb/hwlib` blocks and contracts, then autorouted. The v1 bench boards (unit_host, unit_power, unit_frontend, loopback, dorsal_pod) are in `archive_v1/`: don't order them.
+Rev A is the wearable split from `Unit_Sensor/unit_board_plan.md` v2: a **hub** on the torso / upper limb (ESP32-S3 SuperMini on sockets, LiPo, charger, FMG, power-switch port) and a **limb pod** at the wrist / ankle (2x TLA2528 = 16 channels, LSM6DSV IMU + GY-521 fallback socket), joined by a GH-6 cable. Transducers plug into the pod through a frozen 2x12 **distal port** via passive adapters, which identify themselves with one resistor. Every board is generated from `shared/pcb/hwlib` blocks and contracts, then autorouted. The v1 bench boards (unit_host, unit_power, unit_frontend, loopback, dorsal_pod) are in `archive_v1/`: don't order them.
 
 | Board | Folder | Layers | Size | Parts | Generator |
 | --- | --- | --- | --- | --- | --- |
-| Hub | `unit_hub/` | 2 | 52 × 37 mm | 67 | `tools/gen_unit_hub.py` + `gen_unit_hub_pcb.py` |
-| Limb pod | `unit_pod/` | 2 | 40 × 30.5 mm | 49 | `tools/gen_unit_pod.py` + `gen_unit_pod_pcb.py` |
-| IMU module | `imu_module/` | 2 | 21 × 16 mm (GY-521 outline) | 4 | `tools/gen_unit_pod.py` + `gen_unit_pod_pcb.py` |
+| Hub (rev A2) | `unit_hub/` | 2 | 48 × 34 mm | 51 | `tools/gen_unit_hub.py` + `gen_unit_hub_pcb.py` |
+| Limb pod | `unit_pod/` | 2 | 40 × 30.5 mm | 53 | `tools/gen_unit_pod.py` + `gen_unit_pod_pcb.py` |
 | Foot adapter R | `adapters/foot_adapter_r/` | 2 | 40 × 19 mm | 19 | `tools/gen_adapter.py` + `adapters/specs/` |
 | Foot adapter L | `adapters/foot_adapter_l/` | 2 | 40 × 19 mm | 19 | same (mirror of R) |
 | Surrogate adapter | `adapters/surrogate_adapter/` | 2 | 40 × 33 mm | 37 | same |
 
-Contracts: `limb_port.json` (hub ↔ pod cable), `imu_socket.json` (pod ↔ IMU module, GY-521 pinout), `distal_port.json` (pod ↔ adapter; its `"geometry"` block is frozen: socket pins, holes, adapter top edge).
+Contracts: `limb_port.json` (hub ↔ pod cable), `imu_socket.json` (pod ↔ GY-521 fallback, INT through the pod's INT select jumper), `distal_port.json` (pod ↔ adapter; its `"geometry"` block is frozen: socket pins, holes, adapter top edge).
 
-## Status (2026-12-06; hub updated 2026-12-07 for the IR marker driver)
+## Status (2026-12-06; hub rev A2 + pod LSM6DSV 2026-12-10)
 
-| Check | Hub | Pod | IMU | Foot R | Foot L | Surrogate |
-| --- | --- | --- | --- | --- | --- | --- |
-| ERC | 0 | 0 | 1 warning (accepted, see below) | 0 | 0 | 0 |
-| DRC errors / unconnected / parity | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
-| DRC warnings | 33 silkscreen | 0 | 0 | 0 | 0 | 0 |
-| `checks.py` (contracts, bus rules, adapter ID, netlist parity) | clean | clean | clean | clean | clean | clean |
-| Header mating (`mating()`) | n/a (cable) | sockets | 8/8 on pod J3 | 24/24 on pod J2 | 24/24 | 24/24 |
-| SMT overlay vs JLC footprints | 49/49 | 43/43 | 3/3 | 18/18 | 18/18 | 31/31 |
-| JLC extended parts | 7 | 2 | 1 | 1 | 1 | 0 |
+| Check | Hub | Pod | Foot R | Foot L | Surrogate |
+| --- | --- | --- | --- | --- | --- |
+| ERC | 0 | 2 warnings (LSM SA0/SDx on GND: accepted, as on the old IMU module) | 0 | 0 | 0 |
+| DRC errors / unconnected / parity | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| DRC warnings | 15 silkscreen | 0 | 0 | 0 | 0 |
+| `checks.py` (contracts, bus rules, adapter ID, netlist parity) | clean | clean | clean | clean | clean |
+| Header mating (`mating()`) | n/a (cable) | sockets | 24/24 on pod J2 | 24/24 | 24/24 |
+| SMT overlay vs JLC footprints | 35/35 | 46/46 | 18/18 | 18/18 | 31/31 |
+| JLC extended parts | 4 (GH-2/3/6, 33R 2512) | 3 (GH-6, TLA2528, LSM6DSV) | 1 | 1 | 0 |
+| JLC Standard-only parts | 0 | 0 | 0 | 0 | 0 |
 
 **JLC DFM 2026-12-10 17:03 (regenerated hub):** PCB = the same understood flags as 12-09 (12 THT-to-SMD at the hand THT test pads, 4x 0.6 mm USB-C shell slots, silkscreen JLC clips, 12 NPTH 'PTH without pad' = mounting holes); pad-to-line 0.15 mm warning x1; **mask-exposing-trace danger 0** (the old Q2 issue is gone). SMT = pin-edge 33-36 (model offsets, as before), 5 parts 0.16 mm from the edge (edge connectors, by design), ESP antenna past the outline (by design), plus one NEW warning: component collision 0 mm, SW1 (now JLC-placed) vs the MINI-1. Datasheet bodies are 0.9 mm apart (SW1 pads 1.2 mm), so it is JLC's 3D models: confirm in the assembly preview. JLC BOM tool: duplicate-LCSC lines (J5/J6 GH-2, SW1/SW2) were left Unconfirmed at qty 0; jlc.py now writes one line per LCSC (BOM re-exported, CPL unchanged): re-upload the BOM. U1 (ESP32-S3-MINI-1-N8, C2913206) also came back qty 0 with no warning: check its stock / pre-order state on the order page.
+
+**JLC DFM 2026-12-10 18:52 / 18:54 (hub rev A2, pod with LSM6DSV):** pod = understood flags only (THT-to-SMD at the sockets, silkscreen, mask-exposing-trace warnings at 0.15 mm, one edge connector; TLA2528 pin-edge 0.01 mm x32 and "lead area" x2 = JLC model offsets, the overlay matches JLC's footprint 46/46). Hub = understood flags (THT-to-SMD at the sockets / wire pads, silkscreen, NPTH holes, edge connectors 0.22 mm) plus ONE danger: mask opening exposing trace 0.02 mm at Q1 pad 1 (PWR_G track left the pad diagonally then ran 0.023 mm along its top edge, the old Q2 pattern). **Hand-fixed** (exit from the pad's left end, then turn; C2 pad 1 +3V3 dogleg 0.042 mm straightened too), zones refilled, DRC 0 / 0 unconnected. A hub regen loses it: both PCB generators now print `mask_grazes` (pcbgen) after DRC, so a recurrence shows. Hub re-DFM 2026-12-10 19:01 on the fixed gerbers: mask-exposing-trace danger 0 (0.2 mm, good); everything else as above.
 
 **2026-12-10, imu_module: LSM6DSO32 -> LSM6DSOTR (C2655100)** so that every board can go JLC Economic (the LSM6DSO32, C1864162, is Standard-only; the user confirmed the LSM6DSOTR is Economic OK). Same LGA-14 footprint, pinout and WHO_AM_I (0x6C); range drops from +-32 g to +-16 g and the FS_XL codes differ (firmware). Edited in place, with no regen: schematic fields (Value/MPN/LCSC/Purpose/title/section label), PCB Value + silk text, BOM re-exported (CPL unchanged), overlay 3/3. Gerbers differ only in the silk text: **re-export gerbers + re-upload BOM**. Economic blocker left: hub U1 ESP32-S3-MINI-1-N8.
 
@@ -43,20 +45,21 @@ JLC files: `<board>/jlc/<board>_bom_jlc.csv` + `_cpl_jlc.csv` (upload these, not
 
 Close KiCad before re-running a generator: each PCB generator rebuilds its board and deletes the routing. Freerouting differs run to run; every run must come out clean, but traces move.
 
-### Hub (`unit_hub/`)
-0. **IR marker driver (added 2026-12-07, `sensor_architecture_spec.md` P-A1):** J6 GH-2 on the bottom edge beside J4 (pin 1 = LED anode, pin 2 = cathode). R18 33R 2512 from VSYS on the anode side, Q2 AO3400A on GPIO11 via R19 100R, R20 100k gate pull-down. VSYS is live with the power switch off; the pull-down keeps the LED dark. R18's value is a placeholder until test T1 (hand-swap). Check R18 isn't under the LiPo in the enclosure (≈ 0.2-0.4 W). R18 is a new LCSC part (C53728, JLC class assumed extended): check stock at the quote.
-1. **Antenna:** no copper under the MINI-1 antenna on either layer (the right 4.9 mm strip, full board height). The generator keeps it clear; check after any hand edit.
-2. **Silkscreen (30 warnings):** reference labels on pads / overlapping. Tidy, and check the marks you'll rely on: PH-2 `+` at pin 1, GH pin 1 on J3 / J4 / J5, USB-C.
-3. **Charger / LDO:** the MCP73831 and AP2112K loops are short in the packer's layout; glance at the PROG resistor and the LDO in/out caps.
-4. **USB D+/D- skew 15.5 mm:** irrelevant at full speed (12 Mb/s); no tuning needed.
+### Hub (`unit_hub/`, rev A2: ESP32-S3 SuperMini, 2026-12-10)
+0. **MEASURE A SUPERMINI before ordering:** pin row to pin row (`MOD_ROW`, 15.24 mm assumed) and pin 1 from the USB end (`MOD_P1`, 1.6 mm assumed), in `tools/gen_unit_hub_pcb.py`. A wrong row spacing means the module won't plug in. Pinout (USB up: left TX RX 1-7, right 5V GND 3V3 13-8) confirmed by you against the listing.
+1. **Power path:** +BATT (J2) -> Q1 AO3401A (gate on J3 pin 1: enclosure switch to GND = on, R 100k pull-up = off) -> D4 B5819W -> VSYS = SuperMini 5V/VBUS pin -> its ME6217 -> 3V3 pin = hub +3V3. USB: VSYS 5 V, D4 blocks, TP4054 (input VSYS through JP) charges the cell. USB powers the ESP even with the switch off.
+2. **Antenna:** pour-free rule area under the module's right 4.5 mm (added after routing, so tracks to socket pins 8-9 may cross it). The module sits ~10 mm above the hub.
+3. **IR marker:** J6 now under the module overhang on the bottom edge (FMG J5 likewise on the top edge): their leads mate sideways under the 8.5 mm sockets; check plug clearance. R 33R 2512 from VSYS (≈ 5 V on USB, V_bat - 0.3 V on battery).
+4. **Silkscreen (15 warnings):** reference labels on pads / overlapping. Check PH-2 `+`, GH pin 1, the USB / 5V / TX marks.
+5. **Enclosure:** `unit_hub_mount.json` now carries the module envelope (top ≈ 13.4 mm above the board, USB-C at the left edge). The earlier enclosure draft no longer fits.
 
 ### Limb pod (`unit_pod/`)
 5. **Input RC order:** ADC A left, B right, each with its 1 nF caps at the pins and 1k resistors below, in channel order toward the socket. Check nothing tall sits under the adapter or the IMU module (8.5 mm sockets; the adapter header's plastic takes 2.5 mm of that).
 6. **Keying:** the two M2 holes sit on the socket's pin-1 row, off-centre, so a 180°-rotated adapter misses them by 2.54 mm. Pin-1 silk on both boards.
 7. **J1 reference is hidden** (no room between the GH-6 and the IMU socket outline).
 
-### IMU module (`imu_module/`)
-8. Header pin 1 at (1.61, 1.7) mm from the corner, 0.5 mm corner radius (the header spans 20.6 of 21 mm). Pin names one per pin on the front.
+### IMU module: retired 2026-12-10 (`archive_imu_module/`)
+8. The LSM6DSV now sits on the pod (U3, 0x6A). JP1 INT SEL (top-left, outside the GY-521 outline): as shipped A-C is bridged by a trace (LSM INT1 -> IMU_INT). To use a GY-521 instead: cut A-C, bridge C-B, fit J3 (1x8 socket) and plug the GY-521 in.
 
 ### Adapters (`adapters/`)
 9. ~~Foot adapter tail pinout~~ **Resolved 2026-12-06:** left tail commons on 7/15 (foot_adapter_l is the base spec, 11k), right is the mirror (foot_adapter_r: +3V3 on 6/14, pins 1/11 NC, 33k). Both regenerated, DRC clean.
@@ -65,17 +68,17 @@ Close KiCad before re-running a generator: each PCB generator rebuilds its board
 
 ## Still open (not layout)
 
-- **Stock:** TLA2528IRTER (C2866175) at the order quantity (your earlier check: IRTET 30 / IRTER 0; JLC's page showed IRTER 4370 on 2026-12-06). LSM6DSO32: 12 at JLC in Oct 2026; the GY-521 (MPU6050) is the drop-in fallback.
+- **Stock:** TLA2528IRTER (C2866175) at the order quantity (your earlier check: IRTET 30 / IRTER 0; JLC's page showed IRTER 4370 on 2026-12-06). LSM6DSV (C41785564): 932 at JLC (jlcparts, 2026-12); the GY-521 (MPU6050) is the fallback.
 - **Stack height:** 8.5 mm distal socket (no low-profile 2x12 stocked). Pod + socket + header plastic + adapter ≈ 14.2 mm plus parts.
 - **Enclosures:** hub and pod enclosures are drafted from `unit_hub_mount.json` and the frozen distal geometry (plan M8), not yet built.
 - **GY-521 fallback I2C:** its onboard 4.7k pull-ups sit in parallel with the hub's 2.2k (≈ 1.5k, ≈ 2.2 mA): within fast mode.
 
 ## Bring-up order
 
-1. Hub alone: bench supply on the battery pads (3.7 V, 100 mA limit), check 3V3 at the test pad, then USB.
+1. Hub alone, SuperMini out: meter VBUS-to-5V continuity on the SuperMini (copies vary). Bench supply on the battery pads (3.7 V, 100 mA limit), switch closed: VSYS ≈ 3.4 V at the 5V socket pin. Plug the SuperMini in: 3V3 at the test pad. Then USB: VSYS 5 V, charge LED on.
 2. GH-6 cable: beep pin n to pin n (prebuilt GH cables are often reversed).
 3. Pod + **surrogate adapter**: the hub firmware reads ADC A at 0x17 and ADC B at 0x13; compare against `surrogate_expected.json`.
-4. IMU module (WHO_AM_I 0x6C at 0x6A) or the GY-521 (0x68).
+4. On-board LSM6DSV (WHO_AM_I 0x70 at 0x6A), or the GY-521 (0x68) after the JP1 swap.
 5. Foot adapters with the insoles (ADC B at 0x12 right / 0x11 left).
 
 ## Regenerating
@@ -84,7 +87,7 @@ From `Unit_Sensor/KiCAD/`, KiCad's python:
 
 ```
 python3 tools/gen_unit_hub.py && /usr/bin/python3 tools/gen_unit_hub_pcb.py
-python3 tools/gen_unit_pod.py && /usr/bin/python3 tools/gen_unit_pod_pcb.py      # pod + IMU module
+python3 tools/gen_unit_pod.py && /usr/bin/python3 tools/gen_unit_pod_pcb.py      # pod
 /usr/bin/python3 tools/gen_adapter.py [name ...]                                # all adapters from adapters/specs/
 /usr/bin/python3 ../../shared/pcb/hwlib/checks.py                               # every board in boards.json
 /usr/bin/python3 ../../shared/pcb/hwlib/jlc.py <board>.kicad_sch <board>.kicad_pcb <board>/jlc
