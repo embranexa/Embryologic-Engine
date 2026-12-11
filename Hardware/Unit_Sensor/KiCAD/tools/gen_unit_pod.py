@@ -4,7 +4,7 @@
 
     unit_pod/     limb pod: GH-6 to the hub (cable end of interfaces/limb_port.json), 2x TLA2528 (ADC A 0x17,
                   ADC B addressed by the adapter), 16 input RCs, IMU socket (GY-521 pinout), distal 2x12 socket
-    imu_module/   LSM6DSO32 on a GY-521-sized board with a 1x8 header on its back (interfaces/imu_socket.json)
+    imu_module/   LSM6DSO on a GY-521-sized board with a 1x8 header on its back (interfaces/imu_socket.json)
 """
 import os, sys
 
@@ -60,12 +60,12 @@ def pod(write=True):
 def imu(write=True):
     e = B.Emitter()
     B.imu_module_lsm6dso32(e, 'imu', ref='J1')
-    sections = {'imu': ('LSM6DSO32 + GY-521 HEADER (interfaces/imu_socket.json)', 150)}
+    sections = {'imu': ('LSM6DSO + GY-521 HEADER (interfaces/imu_socket.json)', 150)}
     notes = ['Unit Sensor Rev A IMU module - gen_unit_pod.py. GY-521 outline and pinout: drop-in swap with an MPU6050 GY-521.',
              'Header on the BACK side into the pod socket. SA0 = header pin 7 (tied low on the pod) -> I2C 0x6A. INT1 -> pin 8.']
     if write:
         os.makedirs(os.path.dirname(IMU), exist_ok=True)
-        schematic.write(IMU, 'imu_module', 'Unit Sensor Rev A IMU module (LSM6DSO32)', e.P, sections,
+        schematic.write(IMU, 'imu_module', 'Unit Sensor Rev A IMU module (LSM6DSO)', e.P, sections,
                         power_nets=('GND', '+3V3'), flags=['GND', '+3V3'], notes=notes, rev='A', paper='A4',
                         columns=[['imu']])
     return e

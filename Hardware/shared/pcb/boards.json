@@ -1,14 +1,4 @@
 {
-  "carrier": {
-    "schematic": "Battle_Console/KiCAD/carrier/carrier.kicad_sch",
-    "netlist": "Battle_Console/KiCAD/carrier/carrier.kicad_sch.expected.json",
-    "pcb": "Battle_Console/KiCAD/carrier/carrier.kicad_pcb",
-    "modules": {},
-    "analog_nets": [],
-    "single_pin_ok": [],
-    "interfaces": [],
-    "note": "Rev 0.5 (2026-12-09): hub module merged onto the carrier (2x USB2514B on HUB_3V3 behind a tier-A jumper); no interface contracts. INT1 = P1 (J5), INT2 = INT2_DP/DN (J13)."
-  },
   "unit_hub": {
     "schematic": "Unit_Sensor/KiCAD/unit_hub/unit_hub.kicad_sch",
     "netlist": "Unit_Sensor/KiCAD/unit_hub/unit_hub.kicad_sch.expected.json",

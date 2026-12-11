@@ -63,13 +63,23 @@ def fetch(lcsc):
     return json.load(open(path))
 
 
+# EasyEDA pad number -> KiCad pad number, for parts whose libraries number the same pads differently.
+# TS-1187A (C318884): EasyEDA 1-4; KiCad's XKB footprint numbers each internally shorted row 1,1 / 2,2.
+# Pad geometry checked identical 2026-12-10 (EasyEDA 1,2 = KiCad top row 1; 3,4 = bottom row 2).
+PIN_MAP = {
+    'C318884': {'1': '1', '2': '1', '3': '2', '4': '2'},
+}
+
+
 def jlc_pads(fp):
     """[(number, layer, polygon[(x, y) mm, y DOWN, relative to the footprint origin])]"""
     ox, oy = float(fp['head']['x']), float(fp['head']['y'])
+    pmap = PIN_MAP.get(fp.get('lcsc', ''), {})
     out = []
     for s in fp['shape']:
         f = s.split('~')
         shape, x, y, w, h, layer, num = f[1], float(f[2]), float(f[3]), float(f[4]), float(f[5]), f[6], f[8]
+        num = pmap.get(num, num)
         rot = float(f[11] or 0)
         pts = [float(v) for v in f[10].split()] if len(f) > 10 and f[10].strip() else []
         if shape in ('RECT', 'POLYGON') and len(pts) >= 6:

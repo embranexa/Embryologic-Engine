@@ -110,7 +110,7 @@ class Emitter:
 # ---------------------------------------------------------------- USB
 
 def usb_c(e, r, sec, vbus='VBUS', dp='USB_DP', dn='USB_DN', cc=('CC1', 'CC2'), value=None, purpose=None,
-          role='sink'):
+          role='sink', esd='U_USBLC6-2SC6'):
     """USB-C 2.0 receptacle + CC pull-downs + USBLC6 ESD on D+/D-/VBUS.
     r: j, r_cc1, r_cc2, esd. role 'sink' (powered from USB) or 'device' (data only; VBUS just sensed)."""
     e.part(r['j'], 'J_USB-C_HRO-31-M-12',
@@ -121,18 +121,39 @@ def usb_c(e, r, sec, vbus='VBUS', dp='USB_DP', dn='USB_DN', cc=('CC1', 'CC2'), v
     why = 'tells USB-C host this is a 5 V sink' if role == 'sink' else 'identifies the board as a USB device'
     e.R(r['r_cc1'], '5.1k', cc[0], 'GND', f'CC1 pull-down: {why}', sec)
     e.R(r['r_cc2'], '5.1k', cc[1], 'GND', f'CC2 pull-down: {why}', sec)
-    e.part(r['esd'], 'U_USBLC6-2SC6', {'1': dp, '6': dp, '3': dn, '4': dn, '5': vbus, '2': 'GND'},
-           f'USB ESD protection on D+/D-/VBUS. Place close to {r["j"]}', sec)
+    esd_part(e, r['esd'], dp, dn, vbus, f'USB ESD protection on D+/D-/VBUS. Place close to {r["j"]}', sec, esd)
+
+
+def esd_part(e, ref, a, b, ref_net, purpose, sec, part='U_USBLC6-2SC6', one_channel=True):
+    """Two-line ESD array in SOT-23-6. USBLC6-2SC6: each line in on one pin and out on the opposite (1/6, 3/4).
+    SRV05-4 (preferred-extended, no feeder fee): one_channel -> ONE channel per line (1, 3), 4 and 6 open, so a
+    line sees 3.5 pF typ / 5 pF max, close to the USBLC6's 2.5 / 3.5 pF (use on USB). one_channel=False wires it
+    like the USBLC6 (1/6, 3/4): ~7 pF per line, fine where capacitance doesn't matter (I2C: 400 pF budget).
+    Pin 5 = VBUS / REF, pin 2 = GND on both."""
+    if part == 'U_SRV05-4' and one_channel:
+        nets = {'1': a, '3': b, '4': None, '6': None, '5': ref_net, '2': 'GND'}
+    else:
+        nets = {'1': a, '6': a, '3': b, '4': b, '5': ref_net, '2': 'GND'}
+    return e.part(ref, part, nets, purpose, sec)
 
 
 # ---------------------------------------------------------------- LiPo power
 
 def lipo_charger_mcp73831(e, r, sec, vin='VBUS', bat='+BATT', prog='2.7k', cap='4.7uF',
-                          prog_net='CHG_PROG', stat_net='CHG_STAT', led_net='CHG_LED_A'):
+                          prog_net='CHG_PROG', stat_net='CHG_STAT', led_net='CHG_LED_A', chip='U_MCP73831',
+                          shunt_size='0603'):
     """MCP73831 single-cell charger, datasheet typical application, plus charge LED (on while charging).
-    I_charge = 1000 / R_prog (mA, R in ohms): 2.7k -> ~370 mA.  r: u, r_prog, c_in, c_out, r_led, d_led."""
-    e.part(r['u'], 'U_MCP73831', {'4': vin, '2': 'GND', '3': bat, '5': prog_net, '1': stat_net},
-           'LiPo charger (4.2 V)', sec)
+    I_charge = 1000 / R_prog (mA, R in ohms): 2.7k -> ~370 mA.  r: u, r_prog, c_in, c_out, r_led, d_led
+    (+ r_shunt, the CHRG pull-up, with chip='U_TP4054').
+    chip='U_TP4054': pin-compatible preferred-extended clone (same pins, same 1000/R_prog). Its CHRG pin is
+    open-drain with a ~20 uA weak pull-down once charging ends, where the MCP73831 drives STAT high. A 47k pull-up
+    from vin to CHRG (in parallel with the R_led + LED branch) holds that branch below ~0.94 V, so the LED stays
+    dark; while charging it adds ~0.1 mA. Pull-up rather than an LED shunt so it can sit anywhere on either net."""
+    e.part(r['u'], chip, {'4': vin, '2': 'GND', '3': bat, '5': prog_net, '1': stat_net},
+           'LiPo charger (4.2 V)', sec, value='TP4054' if chip == 'U_TP4054' else None)
+    if chip == 'U_TP4054':
+        e.R(r.get('r_shunt'), '47k', vin, stat_net,
+            'CHRG pull-up: keeps the charge LED dark on the TP4054 done-state 20 uA pull-down', sec, size=shunt_size)
     e.R(r['r_prog'], prog, prog_net, 'GND', 'Sets charge current: 1000/R mA', sec)
     e.C(r['c_in'], cap, vin, 'GND', 'Charger input cap (MCP73831 datasheet)', sec)
     e.C(r['c_out'], cap, bat, 'GND', 'Charger output cap (MCP73831 datasheet)', sec)
@@ -536,15 +557,16 @@ def imu_socket_gy521(e, sec, ref=None):
     return j
 
 
-def imu_module_lsm6dso32(e, sec, ref=None):
+def imu_module_lsm6dso32(e, sec, ref=None, part='U_LSM6DSO'):
     """Plug-in IMU module, GY-521 header (interfaces/imu_socket.json module side). LSM6DSO32 in I2C mode (CS high),
     SA0 = header pin 7 (tied low on the pod -> 0x6A), aux master pins SDx/SCx to GND (datasheet Table 2: connect
     to GND if unused), INT1 -> IMU_INT, INT2 open. 100 nF on VDD and VDDIO. No I2C pull-ups (on the hub)."""
     import interfaces as I
-    e.part(None, 'U_LSM6DSO32', {'1': 'IMU_AD0', '2': 'GND', '3': 'GND', '4': 'IMU_INT', '5': '+3V3', '6': 'GND',
+    e.part(None, part, {'1': 'IMU_AD0', '2': 'GND', '3': 'GND', '4': 'IMU_INT', '5': '+3V3', '6': 'GND',
                                  '7': 'GND', '8': '+3V3', '9': None, '10': None, '11': None, '12': '+3V3',
                                  '13': 'SCL', '14': 'SDA'},
-           'IMU, +-32 g: orientation + strike transients. I2C 0x6A (SA0 low on the pod)', sec)
+           'IMU (LSM6DSO +-16 g; LSM6DSO32 +-32 g is pin-identical but Standard-only at JLC). '
+           'I2C 0x6A (SA0 low on the pod)', sec)
     e.C(None, '100nF', '+3V3', 'GND', 'VDD decoupling at pin 8', sec)
     e.C(None, '100nF', '+3V3', 'GND', 'VDDIO decoupling at pin 5', sec)
     return I.module(e, 'imu_socket', sec, ref=ref, value='IMU 1x8', nc=('5', '6'))
@@ -559,14 +581,14 @@ def power_switch_port(e, sec, vsys='VSYS', en='LDO_EN', ref=None):
     e.R(None, '100k', en, 'GND', 'LDO_EN pull-down: off when the switch is open or unplugged', sec)
 
 
-def limb_port_host(e, sec, ref=None, esd_ref=None):
+def limb_port_host(e, sec, ref=None, esd_ref=None, esd='U_USBLC6-2SC6'):
     """Hub side of interfaces/limb_port.json: GH-6 with the tier-A POD_3V3 jumper + test pads (interfaces.host),
     2.2k I2C pull-ups (the only ones on the bus), USBLC6-2 on SDA/SCL at the connector, 10k AUX_INT pull-up
     (open-drain, active low)."""
     import interfaces as I
     j = I.host(e, 'limb_port', sec, ref=ref, value='LIMB GH-6')
     i2c_pullups(e, sec)
-    e.part(esd_ref, 'U_USBLC6-2SC6', {'1': 'SDA', '6': 'SDA', '3': 'SCL', '4': 'SCL', '5': '+3V3', '2': 'GND'},
-           f'ESD on the limb cable I2C lines. Place close to {j["ref"]}', sec)
+    esd_part(e, esd_ref, 'SDA', 'SCL', '+3V3', f'ESD on the limb cable I2C lines. Place close to {j["ref"]}', sec,
+             esd, one_channel=False)     # I2C: capacitance irrelevant, so keep the USBLC6 pin-out (no reroute)
     e.R(None, '10k', '+3V3', 'AUX_INT', 'AUX_INT pull-up (open-drain from active adapters)', sec)
     return j

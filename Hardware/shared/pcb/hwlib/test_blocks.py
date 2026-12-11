@@ -64,8 +64,8 @@ def carrier():
     B.status_led(e, 'R72', 'D5', 'BLUE', 'LED_A', 'GND', 'LEDA_A', '1k', 'ESP-NOW packet received', 'mcu')
     B.status_led(e, 'R73', 'D6', 'YELLOW', 'LED_B', 'GND', 'LEDB_A', '1k', 'Link lost / error', 'mcu')
     B.status_led(e, 'R74', 'D7', 'GREEN', '+3V3', 'GND', 'LED33_A', '1k', '+3V3 present', 'mcu')
-    return compare('carrier host USB + ESP32-S3 blocks', e.P, 'Battle_Console/KiCAD/carrier/archive_rev0/carrier.kicad_sch',
-                   'Battle_Console/KiCAD/carrier/archive_rev0/carrier.kicad_sch.expected.json')
+    return compare('carrier host USB + ESP32-S3 blocks', e.P, 'Battle_Console/KiCAD/archive_carrier/archive_rev0/carrier.kicad_sch',
+                   'Battle_Console/KiCAD/archive_carrier/archive_rev0/carrier.kicad_sch.expected.json')
 
 
 def mini1():

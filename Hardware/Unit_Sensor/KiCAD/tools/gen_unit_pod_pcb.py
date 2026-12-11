@@ -159,7 +159,7 @@ def imu_module():
     b.add(caps[0], IMU_W / 2 - 3.6, 9.5, 90, center=True)
     b.add(caps[1], IMU_W / 2 + 3.6, 9.5, 90, center=True)
     b.check_placed()
-    b.text('IMU LSM6DSO32 rev A', IMU_W / 2, IMU_L - 1.2, pcbnew.F_SilkS, 0.8)
+    b.text('IMU LSM6DSO rev A', IMU_W / 2, IMU_L - 1.2, pcbnew.F_SilkS, 0.8)
     b.text('0x6A', IMU_W / 2, IMU_L - 2.8, pcbnew.F_SilkS, 0.7)
     # pin names one per pin (GY-521 order), just inside the header row
     for num, name in enumerate(('VCC', 'GND', 'SCL', 'SDA', 'XDA', 'XCL', 'AD0', 'INT'), 1):

@@ -88,7 +88,7 @@ def place(W, L):
     b.edge(R['usb'], 'left', 12.0)
     b.edge(R['bat'], 'left', L - 10.0)
     # ESD arrays at their connectors (USB-C data/VBUS, limb-cable I2C)
-    esd = lambda sec: next(r for r in G[sec] if b.comps[r]['value'] == 'USBLC6-2SC6')
+    esd = lambda sec: next(r for r in G[sec] if b.comps[r]['value'] in ('USBLC6-2SC6', 'SRV05-4'))
     x0, y0, x1, y1 = b.bx(b.FP[R['usb']])
     b.add(esd('usb'), x1 + 1.9, (y0 + y1) / 2, 90, center=True)
     x0, y0, x1, y1 = b.bx(b.FP[R['limb']])
