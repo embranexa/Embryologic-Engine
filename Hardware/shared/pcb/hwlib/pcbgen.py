@@ -982,6 +982,49 @@ def post_route(pcb, check_only=False, pitch=4.0):
     return '\n'.join(out)
 
 
+def mask_grazes(pcb, tol=0.05):
+    """Same-net tracks that run past a pad (not ending on it) with their edge < tol mm from the pad copper, and
+    other-net tracks closer than that to a pad's mask opening. JLC DFM reports both as "solder mask opening
+    exposing trace" (danger at ~0.02 mm, e.g. unit_hub Q1 pad 1 on 2026-12-10): a track that leaves its pad
+    diagonally then runs along the pad edge. Fix by exiting the pad's end before turning. Returns a list of
+    (gap_mm, ref, pad, net) and prints nothing."""
+    b = pcbnew.LoadBoard(pcb) if isinstance(pcb, str) else pcb
+    iu = pcbnew.FromMM
+    def gap(sa, sb, hi=0.5):
+        if sa.Collide(sb, 0):
+            return -1.0
+        if not sa.Collide(sb, iu(hi)):
+            return hi
+        lo, h = 0.0, hi
+        for _ in range(14):
+            m = (lo + h) / 2
+            if sa.Collide(sb, iu(m)):
+                h = m
+            else:
+                lo = m
+        return h
+    tracks = [t for t in b.GetTracks() if t.GetClass() == 'PCB_TRACK']
+    out = []
+    for f in b.GetFootprints():
+        for p in f.Pads():
+            for lay, mlay in ((pcbnew.F_Cu, pcbnew.F_Mask), (pcbnew.B_Cu, pcbnew.B_Mask)):
+                if not p.IsOnLayer(mlay):
+                    continue
+                try:
+                    m = MM(p.GetSolderMaskExpansion(mlay))
+                except TypeError:
+                    m = MM(p.GetSolderMaskExpansion())
+                ps = p.GetEffectiveShape(lay)
+                for t in tracks:
+                    if t.GetLayer() != lay:
+                        continue
+                    g = gap(ps, t.GetEffectiveShape())
+                    if g >= m + tol or (g < 0 and t.GetNetname() == p.GetNetname()):
+                        continue
+                    out.append((round(g - m, 3), f.GetReference(), p.GetNumber(), p.GetNetname()))
+    return sorted(set(out))
+
+
 def pad_vias(b):
     """Unlocked vias touching an SMD pad (Board.via_grid's thermal vias are locked, so they're allowed)."""
     smd = [(f.GetReference(), p) for f in b.GetFootprints() for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]

@@ -1,19 +1,20 @@
-"""Place, autoroute, post-route and DRC the limb pod and the IMU module. Run with KiCad's python, from
-Unit_Sensor/KiCAD/:
+"""Place, autoroute, post-route and DRC the limb pod. Run with KiCad's python, from Unit_Sensor/KiCAD/:
 
     python3 tools/gen_unit_pod.py
-    /usr/bin/python3 tools/gen_unit_pod_pcb.py [--no-route] [unit_pod] [imu_module]
+    /usr/bin/python3 tools/gen_unit_pod_pcb.py [--no-route]
 
 Pod frame (top view, mm from the top-left corner, x right, y down), 40 x 30.5 mm, 2-layer:
     top edge     limb GH-6 (J1), cable up to the hub
-    upper band   IMU socket J3 (1x8, GY-521 order, pin 1 left); the module lies flat over the pod, body DOWN
-                 from its header (toward the distal socket), clear of the GH-6
+    upper band   GY-521 fallback socket J3 (1x8, pin 1 left, not fitted as shipped); a GY-521 lies flat over the
+                 pod, body DOWN from its header (toward the distal socket), clear of the GH-6. The LSM6DSV and
+                 its INT select jumper sit between the ADCs (the jumper reachable with no GY-521 fitted)
     lower band   distal 2x12 socket J2 (pins along +x, pin 1 left). The adapter plugs in from above and lies at
                  the same height as the IMU module, so it starts 0.5 mm below the module's edge and extends past
                  the pod's bottom edge (its FPC / pins live there)
     holes        two M2 holes inline with the socket ends, both on the pin-1 row: rotated 180 deg they miss by
                  2.54 mm, so an adapter only fits one way. Frozen into interfaces/distal_port.json "geometry".
-SMD parts sit under the IMU module and the adapter (8.5 mm socket height).
+SMD parts sit under the GY-521 outline and the adapter (8.5 mm socket height).
+The imu_module board was retired 2026-12-10 (archive_imu_module/); the GY-521 outline below keeps its frame.
 """
 import json, os, sys
 
@@ -24,14 +25,14 @@ HWLIB = os.path.join(_d, 'shared', 'pcb', 'hwlib')
 sys.path.insert(0, HWLIB)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pcbnew
-from pcbgen import Board, route, post_route, drc, drc_summary, add_gnd_pours, mating, MM, ORIGIN
+from pcbgen import Board, route, post_route, drc, drc_summary, add_gnd_pours, mask_grazes, MM, ORIGIN
 import gen_unit_pod
 import interfaces
 
 KI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = gen_unit_pod.REFS
 POD_W, POD_L = 40.0, 30.5
-IMU_W, IMU_L = 21.0, 16.0                 # GY-521 outline
+IMU_W, IMU_L = 21.0, 16.0                 # GY-521 outline (fallback module)
 IMU_P1 = (1.61, 1.7)                      # header pin 1 from the module's top-left (8 pins centred; 1.7 keeps the
                                           # header's silk outline on the board)
 IMU_AT = (POD_W / 2 - 3.5 * 2.54 - IMU_P1[0], 6.8)    # module top-left over the pod (y fixes adapter_top: frozen)
@@ -39,8 +40,6 @@ IMU_ROW_Y = IMU_AT[1] + IMU_P1[1]         # pod: IMU socket pin row, below the G
 ADAPTER_TOP = IMU_AT[1] + IMU_L + 0.5     # adapter top edge (pod frame): 0.5 mm below the module
 RAILS = ['+3V3', 'POD_3V3']
 POD_CLASSES = [('Default', 0.2, 0.15, 0.6, 0.3, 0.2, 0.2, []), ('Rail', 0.3, 0.15, 0.6, 0.3, 0.2, 0.2, RAILS)]
-# LGA-14 pads are 0.15 mm apart: JLC's 0.127 mm minimum clearance (as the v1 dorsal pod)
-IMU_CLASSES = [('Default', 0.127, 0.127, 0.6, 0.3, 0.2, 0.2, []), ('Rail', 0.25, 0.127, 0.6, 0.3, 0.2, 0.2, RAILS)]
 
 
 def groups(e):
@@ -119,10 +118,13 @@ def pod():
     middle = (14.6, IMU_ROW_Y + 2.3, 25.4, 16.6)
     topl = (0.6, 0.6, b.bx(b.FP[R['limb']])[0] - 0.3, IMU_ROW_Y - 2.2)
     topr = (b.bx(b.FP[R['limb']])[2] + 0.3, 0.6, POD_W - 0.6, IMU_ROW_Y - 2.2)
-    rest = [r for g in ('adc', 'port', 'dist') for r in G[g] if r not in b.FP]
+    # LSM6DSV in the middle between the ADCs, its decoupling packed around it, then the INT select jumper
+    lsm = next(r for r in G['imu'] if r.startswith('U'))
+    b.add(lsm, POD_W / 2, 12.8, 0, center=True)      # courtyard clear of J3's (and its 0.8 mm THT margin)
+    rest = [r for g in ('imu', 'adc', 'port', 'dist') for r in G[g] if r not in b.FP]
     pack_into(b, rest, [middle, left, right, topl, topr])
     b.check_placed()
-    outline_dwg(b, *IMU_AT, IMU_W, IMU_L, 'IMU MODULE ABOVE')
+    outline_dwg(b, *IMU_AT, IMU_W, IMU_L, 'GY-521 FALLBACK ABOVE (if fitted)')
     b.line(0, ADAPTER_TOP, POD_W, ADAPTER_TOP, pcbnew.Dwgs_User, 0.15)
     b.text('ADAPTER BELOW THIS LINE (extends past the bottom edge)', POD_W / 2, ADAPTER_TOP + 0.9, pcbnew.Dwgs_User, 0.6)
     # one line under the socket's pin-2 row (a second line would sit on the socket pads)
@@ -147,30 +149,6 @@ def pod():
     return pcb, geometry
 
 
-def imu_module():
-    sch, pcb = path('imu_module')
-    G = groups(gen_unit_pod.imu(write=False))
-    b = Board(sch, pcb, IMU_W, IMU_L, layers=2, classes=IMU_CLASSES)
-    b.tht_clear = 0.8
-    b.place_header('J1', *IMU_P1, back=True)
-    u = next(r for r in G['imu'] if r.startswith('U'))
-    b.add(u, IMU_W / 2, 9.5, 0, center=True)
-    caps = [r for r in G['imu'] if r.startswith('C')]
-    b.add(caps[0], IMU_W / 2 - 3.6, 9.5, 90, center=True)
-    b.add(caps[1], IMU_W / 2 + 3.6, 9.5, 90, center=True)
-    b.check_placed()
-    b.text('IMU LSM6DSO32 rev A', IMU_W / 2, IMU_L - 1.2, pcbnew.F_SilkS, 0.8)
-    b.text('0x6A', IMU_W / 2, IMU_L - 2.8, pcbnew.F_SilkS, 0.7)
-    # pin names one per pin (GY-521 order), just inside the header row
-    for num, name in enumerate(('VCC', 'GND', 'SCL', 'SDA', 'XDA', 'XCL', 'AD0', 'INT'), 1):
-        x, y = pad_xy(b, 'J1', str(num))
-        b.text(name, x, y + 2.0, pcbnew.F_SilkS, 0.45)
-    b.text('HEADER ON THIS SIDE', IMU_W / 2, IMU_L - 1.2, pcbnew.B_SilkS, 0.8)
-    b.outline(r=0.5)                     # the 8-pin header spans 20.6 of 21 mm: 1 mm corners would clip its silk
-    b.save()
-    return pcb
-
-
 def freeze_geometry(geometry):
     """Write the pod's distal-port geometry into the contract once; afterwards only check it (frozen)."""
     p = os.path.join(interfaces.DIR, 'distal_port.json')
@@ -187,23 +165,13 @@ def freeze_geometry(geometry):
 
 
 if __name__ == '__main__':
-    want = [a for a in sys.argv[1:] if not a.startswith('--')] or ['unit_pod', 'imu_module']
-    pcbs = {}
-    if 'unit_pod' in want:
-        pcbs['unit_pod'], geo = pod()
-        print('unit_pod placed; distal_port geometry', freeze_geometry(geo))
-    if 'imu_module' in want:
-        pcbs['imu_module'] = imu_module()
-        print('imu_module placed')
-    if all(os.path.exists(path(n)[1]) for n in ('unit_pod', 'imu_module')):
-        bad = mating(path('unit_pod')[1], R['imu'], path('imu_module')[1], 'J1', IMU_AT)
-        print('imu_module header on pod J3:', 'OK, 8 pads aligned' if not bad else f'MISALIGNED {bad}')
-        if bad:
-            sys.exit(1)
+    pcb, geo = pod()
+    print('unit_pod placed; distal_port geometry', freeze_geometry(geo))
     if '--no-route' not in sys.argv:
-        for n, p in pcbs.items():
-            print(n, 'routing...')
-            print(route(p, passes=40))
-            add_gnd_pours(p)
-            print(post_route(p))
-            print(drc_summary(drc(p)))
+        print('routing...')
+        print(route(pcb, passes=40))
+        add_gnd_pours(pcb)
+        print(post_route(pcb))
+        print(drc_summary(drc(pcb)))
+        g = mask_grazes(pcb)
+        print('mask grazes (JLC "opening exposing trace"):', g or 'none')

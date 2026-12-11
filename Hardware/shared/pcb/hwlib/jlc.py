@@ -64,15 +64,20 @@ def assembled(sch):
 
 
 def write_bom(sch, path):
-    groups = {}
+    # One line per LCSC number. JLC's BOM tool leaves duplicate-LCSC lines "Unconfirmed" at quantity 0 (not
+    # assembled): unit_hub 2026-12-10, GH-2 FMG/MARKER and TS-1187A RESET/BOOT. Distinct values join in Comment.
+    groups, vals = {}, {}
     for ref, f, hit in assembled(sch):
-        k = (f.get('Value', ''), f.get('Footprint', '').split(':', 1)[-1], hit['lcsc'])
+        k = (f.get('Footprint', '').split(':', 1)[-1], hit['lcsc'])
         groups.setdefault(k, []).append(ref)
+        v = vals.setdefault(k, [])
+        if f.get('Value', '') not in v:
+            v.append(f.get('Value', ''))
     with open(path, 'w', newline='') as fh:
         w = csv.writer(fh)
         w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC'])
-        for (val, fp, lcsc), refs in sorted(groups.items(), key=lambda kv: kv[1][0]):
-            w.writerow([val, ','.join(sorted(refs)), fp, lcsc])
+        for (fp, lcsc), refs in sorted(groups.items(), key=lambda kv: kv[1][0]):
+            w.writerow(['/'.join(vals[(fp, lcsc)]), ','.join(sorted(refs)), fp, lcsc])
     return groups
 
 

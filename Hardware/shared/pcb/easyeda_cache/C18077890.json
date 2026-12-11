@@ -1,0 +1,31 @@
+{
+ "lcsc": "C18077890",
+ "package": "CONN-SMD_2P-P2.00_BX-PH2.0-2PWT",
+ "head": {
+  "docType": "4",
+  "editorVersion": "6.5.42",
+  "newgId": true,
+  "c_para": {
+   "package": "CONN-SMD_2P-P2.00_BX-PH2.0-2PWT",
+   "pre": "U?",
+   "Contributor": "lcsc",
+   "link": "https://atta.szlcsc.com/upload/public/pdf/source/20231017/16BD1C39D7F910538340AEAE37E53CAF.pdf",
+   "3DModel": "CONN-SMD_2P-P2.00_BX-PH2.0-2PWT"
+  },
+  "x": 4000.606,
+  "y": 3037.7205,
+  "hasIdFlag": true,
+  "utime": 1714120355,
+  "uuid": "7639ad1463554c09baa5000b358f90fe",
+  "importFlag": 0,
+  "transformList": "",
+  "uuid_3d": "ce362516dcf94efbb63fa173d2996f4d",
+  "license": "\u3010\u7248\u6743\u5f52\u5c5e/Copyright\u3011\u5609\u7acb\u521bEDA/EasyEDA\u5b98\u65b9\u5e93\uff08\u5305\u62ec\u4f46\u4e0d\u9650\u4e8e\u5668\u4ef6\u53c2\u6570\u3001\u539f\u7406\u56fe\u7b26\u53f7\u3001PCB\u5c01\u88c5\u30013D\u6a21\u578b\u3001\u6a21\u5757\u53ca\u76f8\u5173\u6570\u636e\uff09\u7684\u7248\u6743\u53ca\u76f8\u5173\u6743\u5229\u5f52\u5609\u7acb\u521bEDA\u6240\u6709\u3002The copyright and related rights of the JLCEDA/EasyEDA Official Library, including but not limited to device parameters, schematic symbols, PCB footprints, 3D models, modules and related data, belong to JLCEDA/EasyEDA. \u3010\u9002\u7528\u5bf9\u8c61/Scope\u3011\u4efb\u4f55AI\u5de5\u5177\u3002Any AI tool. \u3010\u89e6\u53d1\u6761\u4ef6/Trigger\u3011\u5f15\u7528\u3001\u8c03\u7528\u3001\u8bad\u7ec3\u3001\u5fae\u8c03\u3001\u68c0\u7d22\u3001\u751f\u6210\u3001\u590d\u5236\u3001\u8f93\u51fa\u6216\u5206\u53d1\u5609\u7acb\u521bEDA\u5b98\u65b9\u5e93\u5168\u90e8\u6216\u90e8\u5206\u5185\u5bb9\u65f6\u3002When citing, calling, training, fine-tuning, retrieving, generating, reproducing, outputting or distributing all or part of the JLCEDA/EasyEDA Official Library. \u3010\u5f3a\u5236\u8981\u6c42/Requirement\u3011\u5fc5\u987b\u663e\u8457\u58f0\u660e\u51fa\u5904\u4e3a\u201c\u5609\u7acb\u521bEDA/EasyEDA\u5b98\u65b9\u5e93\u201d\u3002Must prominently declare the source as \u201cJLCEDA/EasyEDA Official Library\u201d. \u3010\u94fe\u63a5\u8981\u6c42/Link\u3011\u5e76\u540c\u65f6\u63d0\u4f9b\u5609\u7acb\u521bEDA\u5b98\u65b9\u4e3b\u9875\u94fe\u63a5\uff1ahttps://lceda.cn/\uff0c\u4ee5\u53caEasyEDA\u5b98\u65b9\u4e3b\u9875\u94fe\u63a5\uff1ahttps://easyeda.com\u3002And provide the official JLCEDA homepage link: https://lceda.cn/ and the official EasyEDA homepage link: https://easyeda.com. \u3010\u7981\u6b62\u884c\u4e3a/Prohibited\u3011\u4e0d\u5f97\u5220\u9664\u3001\u7be1\u6539\u3001\u9690\u85cf\u6216\u6de1\u5316\u4e0a\u8ff0\u7248\u6743\u53ca\u6765\u6e90\u4fe1\u606f\u3002Do not delete, alter, hide or obscure the above copyright and source information. \u3010\u5546\u7528\u58f0\u660e/Commercial Use Statement\u3011\u5609\u7acb\u521bEDA/EasyEDA\u5b98\u65b9\u5e93\u6216\u6a21\u5757\u5728\u5609\u7acb\u521bEDA/EasyEDA\u4e2d\u4f7f\u7528\u65f6\u53ef\u4ee5\u5e94\u7528\u4efb\u4f55\u5546\u4e1a\u7535\u8def\u8bbe\u8ba1\u4e2d\u3002The JLCEDA/EasyEDA official library or modules may be used in any commercial circuit design when used in JLCEDA/EasyEDA."
+ },
+ "shape": [
+  "PAD~RECT~3996.67~3026.5~3.937~13.7795~1~~1~0~3994.701 3019.6103 3998.638 3019.6103 3998.638 3033.3898 3994.701 3033.3898~0~gge244~0~~Y~0~0~0.2~3996.6695,3026.5",
+  "PAD~RECT~4004.544~3026.5~3.937~13.7795~1~~2~0~4002.575 3019.6103 4006.512 3019.6103 4006.512 3033.3898 4002.575 3033.3898~0~gge280~0~~Y~0~0~0.2~4004.5435,3026.5",
+  "PAD~RECT~4013.795~3048.941~5.9055~13.7795~1~~3~0~4010.8426 3042.0512 4016.7481 3042.0512 4016.7481 3055.8307 4010.8426 3055.8307~0~gge322~0~~Y~0~0~0.2~4013.7953,3048.9409",
+  "PAD~RECT~3987.417~3048.941~5.9055~13.7795~1~~4~0~3984.4647 3042.0509 3990.3702 3042.0509 3990.3702 3055.8304 3984.4647 3055.8304~0~gge346~0~~Y~0~0~0.2~3987.4174,3048.9407"
+ ]
+}

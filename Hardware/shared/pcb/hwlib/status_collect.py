@@ -38,13 +38,9 @@ def erc(sch):
 
 
 def drc(pcb):
-    r = pcbgen.drc(pcb)
-    errs, warns = {}, {}
-    for v in r.get('violations', []):
-        d = errs if v['severity'] == 'error' else warns
-        d[v['type']] = d.get(v['type'], 0) + 1
-    return {'errors': errs, 'warnings': warns, 'unconnected': len(r.get('unconnected_items', [])),
-            'parity': len(r.get('schematic_parity', []))}
+    r = pcbgen.drc(pcb)            # already counted: {'errors': Counter, 'warnings': Counter, ..., 'raw': json}
+    return {'errors': dict(r['errors']), 'warnings': dict(r['warnings']), 'unconnected': r['unconnected'],
+            'parity': r['parity']}
 
 
 def checks(name):

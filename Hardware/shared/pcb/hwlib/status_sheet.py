@@ -45,19 +45,17 @@ def cnt(rng, word):
 
 # ---------------------------------------------------------------- board metadata (static)
 META = {
-    'carrier':           ('Battle Console', 'Carrier (one board)', 'rev 0.5: 2x USB2514B on board, 7x mid-mount USB-A, 2 barrels, buck, LDO (no ESP)'),
-    'unit_hub':          ('Unit Sensor A', 'Wearable hub', 'ESP32-S3-MINI-1, USB-C, LiPo charger + LDO, FMG, switch port, limb GH-6, IR marker GH-2'),
-    'unit_pod':          ('Unit Sensor A', 'Limb pod', '2x TLA2528 (16 ch), input RCs, IMU socket, distal 2x12 socket, GH-6 to the hub'),
-    'imu_module':        ('Unit Sensor A', 'Plug-in module', 'LSM6DSO32 on a GY-521 outline (drop-in for the MPU6050 GY-521)'),
+    'unit_hub':          ('Unit Sensor A', 'Wearable hub', 'rev A2: ESP32-S3 SuperMini on sockets, TP4054 charger, LiPo P-FET switch + OR diode, FMG, limb GH-6, IR marker GH-2'),
+    'unit_pod':          ('Unit Sensor A', 'Limb pod', '2x TLA2528 (16 ch), input RCs, LSM6DSV on board + GY-521 fallback socket, distal 2x12 socket, GH-6 to the hub'),
     'foot_adapter_r':    ('Unit Sensor A', 'Distal adapter', 'Right insole (mirror-wired FPC-20), 16 x 200k pull-downs, ID 33k (0x12)'),
     'foot_adapter_l':    ('Unit Sensor A', 'Distal adapter', 'Left insole FPC-20, 16 x 200k pull-downs, ID 11k (0x11)'),
     'surrogate_adapter': ('Unit Sensor A', 'Distal adapter / bench', '16 R_top/R_bot dividers, CH + power/I2C breakouts, ID 100k (0x13)'),
 }
 
 # ---------------------------------------------------------------- columns
-AUTO = ['ERC', 'DRC', 'Connectivity', 'checks.py', 'Vias in pads', 'Vias < 0.15 mm', 'SMT overlay', 'BOM audit',
-        'JLC files fresh']
-MANUAL = ['JLC DFM (PCB)', 'JLC DFM (SMT)', 'JLC assembly preview', 'KiCad review pass', '1:1 paper print',
+AUTO = ['ERC', 'DRC', 'Connectivity', 'Silkscreen', 'checks.py', 'Vias in pads', 'Vias < 0.15 mm', 'SMT overlay',
+        'BOM audit', 'JLC files fresh']
+MANUAL = ['JLC DFM (PCB)', 'JLC DFM (SMT)', 'JLC Economic', 'JLC assembly preview', 'KiCad review pass', '1:1 paper print',
           'Stock at order qty']
 HEAD = (['Board', 'Product', 'Kind', 'Contents', 'Layers', 'Size (mm)', 'Assembled placements', 'Hand-solder parts',
          'JLC extended parts'] + AUTO + MANUAL +
@@ -67,13 +65,13 @@ FP_COLS = {'JLC DFM (PCB)': 'DFM PCB fingerprint', 'JLC DFM (SMT)': 'DFM SMT fin
 MANUAL_KEEP = MANUAL + ['Next action', 'Notes'] + list(FP_COLS.values())
 
 SEED_MANUAL = {   # first-time values; afterwards the workbook is the source
-    'carrier':           ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'rev 0.5: pick the low-profile barrel jack, hand-route the 9 USB pairs (HOST, HUBB, P1-P6, INT2); then JLC DFM'],
-    'unit_hub':          ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review (Unit REMAINING.md); first JLC DFM'],
-    'unit_pod':          ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'KiCad review (Unit REMAINING.md); first JLC DFM; TLA2528 stock'],
-    'imu_module':        ['TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'TODO', 'First JLC DFM; LSM6DSO32 stock (12 in Oct 2026)'],
-    'foot_adapter_r':    ['TODO', 'TODO', 'TODO', 'TODO', 'N/A', 'TODO', 'First JLC DFM'],
-    'foot_adapter_l':    ['TODO', 'TODO', 'TODO', 'TODO', 'N/A', 'TODO', 'First JLC DFM'],
-    'surrogate_adapter': ['TODO', 'TODO', 'TODO', 'TODO', 'N/A', 'TODO', 'First JLC DFM'],
+    # MANUAL columns in order, then Next action. 'JLC Economic' added 2026-12-10: every line of the JLC
+    # Assembly Order (Economic) matched with qty > 0, no Standard-only part, no Warning
+    'unit_hub':          ['TODO', 'TODO', 'PASS', 'TODO', 'TODO', 'TODO', 'TODO', 'JLC assembly preview; order'],
+    'unit_pod':          ['TODO', 'TODO', 'PASS', 'TODO', 'TODO', 'TODO', 'TODO', 'JLC assembly preview; order'],
+    'foot_adapter_r':    ['TODO', 'TODO', 'PASS', 'TODO', 'TODO', 'N/A', 'TODO', 'JLC assembly preview; order'],
+    'foot_adapter_l':    ['TODO', 'TODO', 'PASS', 'TODO', 'TODO', 'N/A', 'TODO', 'JLC assembly preview; order'],
+    'surrogate_adapter': ['TODO', 'TODO', 'PASS', 'TODO', 'TODO', 'N/A', 'TODO', 'JLC assembly preview; order'],
 }
 SEED_NOTES = {
     'foot_adapter_r':    '1:1 print N/A: FPC print waived 2026-12-05; the 2x12 header is checked by mating() against the pod',
@@ -86,22 +84,13 @@ SEED_ITEMS = [
     ('all', 'Re-export gerbers and upload jlc/<board>_bom_jlc.csv + _cpl_jlc.csv (not the plugin production/ files)', 'JLC', 'You', 'Y', 'Open', 'chat 2026-12-05'),
     ('all', 'JLC assembly preview: rotation, polarity and pin 1 of every placed part', 'JLC', 'You', 'Y', 'Open', 'roadmap Phase 4'),
     ('all', 'Live stock at the order quantity; accept the extended-part count', 'Sourcing', 'You', 'Y', 'Open', 'roadmap Phase 4'),
+    ('all', 'JLC Economic eligibility: upload BOM to the Assembly Order tool; every line matched, qty > 0, no Standard-only part', 'JLC', 'You', 'Y', 'Done', 'chat 2026-12-10'),
     ('all', 'Fill the footprint cache for NOT CHECKED parts: smt_check.py <pcb> --fetch', 'Verification', 'You', 'N', 'Open', 'smt_check.py'),
-    ('all', 'SW_PCM12 still "replace": add an MSK12C02 footprint before switching (carrier SW1, host SW1)', 'Sourcing', 'Claude', 'N', 'Open', 'parts.csv'),
-    ('carrier', 'rev 0.5 USB pairs are a draft autoroute: hand-route HOST, HUBB, P1-P6, INT2 as 90 ohm diff pairs, 0.20/0.10, lock, then --route-only', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md'),
-    ('carrier', 'Barrel jacks J1/J2: XKB DC-005-5A-2.0 (C381116) chosen; confirm JLC stock before ordering', 'Design', 'You', 'Y', 'Open', 'carrier/REMAINING.md'),
-    ('carrier', 'Buck: tighten input cap / IC / inductor loop (TPS565208 datasheet section 10.2)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md #4'),
-    ('carrier', 'Hole-to-hole warnings and silkscreen tidy', 'Layout', 'You', 'N', 'Open', 'carrier/REMAINING.md #6-7'),
-    ('carrier', 'Confirm 90 ohm USB geometry (0.19/0.13 mm) in JLC impedance calculator', 'JLC', 'You', 'Y', 'Open', 'carrier/REMAINING.md'),
-    ('carrier', 'Chassis fit: build123d needs the Battle Console .venv recreated', 'Mechanical', 'You', 'N', 'Open', 'roadmap off-path'),
-    ('carrier', 'Vias < 0.15 mm from pads: nudge by hand (see VV Detail)', 'Layout', 'You', 'N', 'Open', 'post_route'),
-    ('carrier', 'Hub clusters: decoupling at the VDD pins, crystals within ~5 mm, RN strap arrays near PRTPWR / OCS (from the hub module, now on the carrier)', 'Layout', 'You', 'Y', 'Open', 'carrier/REMAINING.md'),
-    ('unit_hub', 'Antenna keep-out: no copper under the MINI-1 antenna on either layer', 'Layout', 'You', 'Y', 'Open', 'Unit REMAINING.md'),
+    ('unit_hub', 'Antenna keep-out: no pour under the SuperMini ceramic antenna (rule area added after routing)', 'Layout', 'You', 'Y', 'Open', 'Unit REMAINING.md'),
     ('unit_hub', 'Check your LiPo lead polarity against PH pin 1 = +BATT before plugging in', 'Bring-up', 'You', 'N', 'Open', 'manual_items.md F'),
     ('unit_hub', 'GH-6 cable to the pod must be 1:1 (many prebuilt GH cables are reversed)', 'Bring-up', 'You', 'N', 'Open', 'manual_items.md F'),
     ('unit_pod', 'TLA2528IRTER (C2866175) stock at the order quantity (IRTET was 30 on 2026-12-06)', 'Sourcing', 'You', 'Y', 'Open', 'rev_a_run_progress M1'),
     ('unit_pod', 'Stack height: 8.5 mm distal socket (no low-profile 2x12 stocked)', 'Mechanical', 'You', 'N', 'Open', 'rev_a_run_progress M1'),
-    ('imu_module', 'LSM6DSO32 stock (12 at JLC in Oct 2026); the GY-521 (MPU6050) is the drop-in fallback', 'Sourcing', 'You', 'Y', 'Open', 'unit_board_plan 4.1'),
     ('foot_adapter_l', 'Insole tail pinout: left commons 7/15, right 6/14 (read visually 2026-12-06); specs swapped and adapters regenerated', 'Design', 'You', 'Y', 'Done', 'rev_a_run_progress M6'),
     ('foot_adapter_r', 'Insole tail orientation in J2 (double-sided contacts): a flipped tail shows as a zone permutation', 'Bring-up', 'You', 'N', 'Open', 'manual_items.md F'),
     ('surrogate_adapter', 'Self-test: readings within surrogate_expected.json (+-24 codes)', 'Bring-up', 'You', 'N', 'Open', 'rev_a_run_progress M6'),
@@ -112,11 +101,9 @@ SEED_ITEMS = [
 # Reviewed findings that are not defects: a WARN whose detail is exactly this reads PASS ("ACCEPTED: ...").
 # Anything new or different on the same board stays WARN. (board, column): (exact detail, reason, date)
 ACCEPTED = {
-    ('imu_module', 'ERC'): ("0 errors, 1 warnings ['pin_to_pin']",
-                            'SDx tied to GND per the LSM6DSO32 datasheet (Table 2); KiCad flags any bidirectional pin '
-                            'sharing a net with the GND PWR_FLAG', '2026-12-06'),
-    ('carrier', 'BOM audit'): ('SW_PCM12', 'SW_PCM12 marked replace for cost only (hand-soldered, not JLC-assembled); '
-                               'switch to MSK12C02 at the next revision', '2026-12-05'),
+    ('unit_pod', 'ERC'): ("0 errors, 2 warnings ['pin_to_pin']",
+                          'LSM6DSV SA0 and SDx tied to GND per the datasheet; KiCad flags any bidirectional pin '
+                          'sharing a net with the GND PWR_FLAG', '2026-12-10'),
 }
 
 
@@ -142,6 +129,10 @@ def auto_status(r):
                 f"errors {d['errors'] or 0}; warnings {d['warnings'] or 'none'}")
     s['Connectivity'] = ('FAIL' if d['unconnected'] or d['parity'] else 'PASS',
                          f"unconnected {d['unconnected']}, schematic parity {d['parity']}")
+    silk = {k: v for k, v in (d['warnings'] or {}).items() if k.startswith(('silk', 'text'))}
+    s['Silkscreen'] = (('TODO' if silk else 'PASS'),
+                       (f"{sum(silk.values())} DRC silkscreen warnings {silk}: move/resize labels in KiCad so none overlap "
+                        "each other or pads (hand edit; a generator re-run undoes it)") if silk else 'no silkscreen overlaps')
     c = r['checks']
     s['checks.py'] = (('FAIL' if c['errors'] else 'WARN' if c['warnings'] else 'PASS'),
                       f"{c['errors']} errors, {c['warnings']} warnings" + (f": {'; '.join(c['findings'])}" if c['findings'] else ''))
@@ -230,9 +221,9 @@ def readiness_rules(ws, rng):
 
 
 # ---------------------------------------------------------------- verification gate (checklist x boards)
-B = ['carrier', 'unit_hub', 'unit_pod', 'imu_module', 'foot_adapter_r', 'foot_adapter_l', 'surrogate_adapter']
+B = ['unit_hub', 'unit_pod', 'foot_adapter_r', 'foot_adapter_l', 'surrogate_adapter']
 ADAPTERS = {'foot_adapter_r', 'foot_adapter_l', 'surrogate_adapter'}
-ESP, MODS = {'unit_hub'}, {'carrier', 'unit_pod', 'imu_module'} | ADAPTERS
+ESP, MODS = {'unit_hub'}, {'unit_pod'} | ADAPTERS
 
 
 def only(boards, st='PASS'):
@@ -245,6 +236,7 @@ GATE = [
     ('Automated (live from Boards)', 'ERC', 'kicad-cli schematic rules', 'ERC'),
     ('Automated (live from Boards)', 'DRC', 'kicad-cli design rules', 'DRC'),
     ('Automated (live from Boards)', 'Connectivity (unconnected + parity)', 'DRC', 'Connectivity'),
+    ('Automated (live from Boards)', 'Silkscreen labels tidy: no overlaps with labels or pads', 'DRC silk_* warnings', 'Silkscreen'),
     ('Automated (live from Boards)', 'checks.py: ESP rules, interface contracts, jumpers, LCSC', 'hwlib/checks.py', 'checks.py'),
     ('Automated (live from Boards)', 'No vias in SMD pads', 'status_collect', 'Vias in pads'),
     ('Automated (live from Boards)', 'Vias >= 0.15 mm from SMD pads', 'status_collect', 'Vias < 0.15 mm'),
@@ -252,16 +244,14 @@ GATE = [
     ('Automated (live from Boards)', 'BOM audit', 'hwlib/bom.py --audit', 'BOM audit'),
     ('Automated (live from Boards)', 'JLC BOM/CPL newer than the PCB', 'jlc/ timestamps', 'JLC files fresh'),
     ('Design', 'VERIFY tags resolved', 'datasheet_audit.md', only(B)),
-    ('Power-on state', 'ESP EN RC; GPIO0 pull-up + BOOT; GPIO3/45/46 unloaded', 'netlist + checks.py', only(ESP)),
-    ('Power-on state', 'LDO_EN from the switch port with a 100k pull-down, never floating', 'netlist', only({'unit_hub'})),
+    ('Power-on state', 'ESP straps unloaded (GPIO0/3/45/46); EN RC + BOOT live on the SuperMini', 'checks.py SUPERMINI-L/R', only(ESP)),
+    ('Power-on state', 'P-FET gate 100k to +BATT (off with the switch open); OR diode stops USB back-feeding the cell', 'netlist', only({'unit_hub'})),
     ('Power-on state', 'IMU_INT 10k pull-down, exactly one per system (pod)', 'checks.py rule 7', only({'unit_pod'})),
     ('Power-on state', 'TLA2528 ADDR: A tied to DECAP (0x17), B only to the adapter ID resistor (abs max 2.1 V)', 'checks.py rule 7', only({'unit_pod'} | ADAPTERS)),
-    ('Power-on state', 'Hub RESET_N RC (10k / 100 nF) + test pad, both hubs', 'netlist', only({'carrier'})),
-    ('Polarity', 'Barrel pin 1 (centre) = +12V, SMBJ12A cathode on +12V', 'netlist', only({'carrier'})),
     ('Polarity', 'PH-2 pin 1 = +BATT', 'netlist', only({'unit_hub'})),
     ('Polarity', 'Your LiPo lead checked against PH pin 1 before plugging in', 'meter', only({'unit_hub'}, 'TODO')),
-    ('Polarity', 'Silkscreen + marks on battery and barrel connectors', 'KiCad', only({'carrier', 'unit_hub'}, 'TODO')),
-    ('Polarity', 'Polarised parts (LEDs, diodes) correct in the JLC preview', 'JLC preview', only({'carrier', 'unit_hub'}, 'TODO')),
+    ('Polarity', 'Silkscreen + marks on the battery connector', 'KiCad', only({'unit_hub'}, 'TODO')),
+    ('Polarity', 'Polarised parts (LEDs, diodes) correct in the JLC preview', 'JLC preview', only({'unit_hub'}, 'TODO')),
     ('Connectors', 'Module headers mate pin by pin (B.Cu module over F.Cu socket)', 'pcbgen mating()', only(MODS)),
     ('Connectors', 'FPC contact side and pin 1 vs datasheet section A-A', 'datasheet + JLC preview', only({'foot_adapter_r', 'foot_adapter_l'}, 'TODO')),
     ('Connectors', 'Insole tail pinout matches the wiring (left commons 7/15, right 6/14)', 'visual', only({'foot_adapter_r', 'foot_adapter_l'}, 'PASS')),
@@ -270,6 +260,7 @@ GATE = [
     ('Layout review', 'KiCad review list done (REMAINING.md)', 'KiCad', 'KiCad review pass'),
     ('JLC', 'JLC DFM: PCB', 'JLC upload', 'JLC DFM (PCB)'),
     ('JLC', 'JLC DFM: SMT', 'JLC upload', 'JLC DFM (SMT)'),
+    ('JLC', 'Economic assembly: every BOM line matched, qty > 0, no Standard-only part', 'JLC Assembly Order tool', 'JLC Economic'),
     ('JLC', 'Assembly preview: rotation, polarity, pin 1 of every part', 'JLC preview', 'JLC assembly preview'),
     ('JLC', 'Stock at the order quantity', 'JLC / LCSC', 'Stock at order qty'),
     ('JLC', 'Extended-part count accepted (feeder fees)', 'JLC quote', ALL_TODO),
@@ -546,6 +537,7 @@ def build(data, man, items, gate_prev=None):
         ('ERC', 'kicad-cli schematic electrical rules.'),
         ('DRC', 'kicad-cli design rules. WARN = non-cosmetic warnings (e.g. hole-to-hole); silkscreen-only warnings count as PASS.'),
         ('Connectivity', 'DRC unconnected items + schematic/PCB parity. Must be 0.'),
+        ('Silkscreen', 'DRC silkscreen warnings (silk_overlap, silk_over_copper, text). TODO until 0: tidy labels by hand in KiCad. A generator re-run undoes hand edits; after a silk edit re-export jlc/ and re-run the PCB DFM.'),
         ('checks.py', 'hwlib/checks.py: ESP32 pin rules, interface contracts, tier-A jumpers, JLC LCSC presence.'),
         ('Vias in pads', 'Unlocked vias touching an SMD pad (solder wicking; JLC DFM "via in pad"). Locked thermal grids allowed.'),
         ('Vias < 0.15 mm', 'Vias closer than 0.15 mm to an SMD pad, same net included (JLC DFM "pad spacing", "mask opening exposing trace").'),
@@ -555,9 +547,10 @@ def build(data, man, items, gate_prev=None):
         ('', ''),
         ('Manual checks', ''),
         ('JLC DFM (PCB/SMT)', 'Upload gerbers + jlc/ BOM and CPL at JLC; record the outcome. PASS = only understood flags left.'),
+        ('JLC Economic', 'Upload jlc/<board>_bom_jlc.csv to JLC\'s Assembly Order tool with Economic selected: every line matched, qty > 0 (Standard-only parts show qty 0 or a Warning). jlcparts has no Standard-only flag, so only JLC can confirm this.'),
         ('JLC assembly preview', 'Rotation, polarity and pin 1 of every placed part in JLC\'s preview.'),
-        ('KiCad review pass', 'The review list in carrier/REMAINING.md or Unit_Sensor/KiCAD/REMAINING.md.'),
-        ('1:1 paper print', 'Connectors and modules against real parts (FPC waived 2026-12-05).'),
+        ('KiCad review pass', 'The review list in Unit_Sensor/KiCAD/REMAINING.md.'),
+        ('1:1 paper print', 'Connectors and modules against real parts. Waived: FPC 2026-12-05; hub + pod 2026-12-10 (no parts on hand; the SuperMini is checked against the hub on arrival, before the sockets are soldered).'),
         ('Stock at order qty', 'Live JLC/LCSC stock for every part at the order quantity.'),
     ]
     for r, (k, v) in enumerate(lines, 1):

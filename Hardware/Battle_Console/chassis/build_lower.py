@@ -47,7 +47,7 @@ from build123d import Box, Color, Compound, Cylinder, Pos, Rot, export_step, exp
 
 HERE = Path(__file__).parent
 OUT = HERE / "out"
-MOUNT_JSON = HERE.parent / "KiCAD" / "carrier" / "carrier_mount.json"   # written by gen_carrier_pcb.py
+MOUNT_JSON = HERE.parent / "KiCAD" / "archive_carrier" / "carrier_mount.json"   # carrier archived 2026-12-10 (COTS instead); outline kept as a placeholder
 sys.path.insert(0, str(HERE.parent / "legacy" / "level1"))
 from preview import render_views  # noqa: E402
 

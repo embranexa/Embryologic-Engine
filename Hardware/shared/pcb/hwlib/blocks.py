@@ -110,7 +110,7 @@ class Emitter:
 # ---------------------------------------------------------------- USB
 
 def usb_c(e, r, sec, vbus='VBUS', dp='USB_DP', dn='USB_DN', cc=('CC1', 'CC2'), value=None, purpose=None,
-          role='sink'):
+          role='sink', esd='U_USBLC6-2SC6'):
     """USB-C 2.0 receptacle + CC pull-downs + USBLC6 ESD on D+/D-/VBUS.
     r: j, r_cc1, r_cc2, esd. role 'sink' (powered from USB) or 'device' (data only; VBUS just sensed)."""
     e.part(r['j'], 'J_USB-C_HRO-31-M-12',
@@ -121,18 +121,39 @@ def usb_c(e, r, sec, vbus='VBUS', dp='USB_DP', dn='USB_DN', cc=('CC1', 'CC2'), v
     why = 'tells USB-C host this is a 5 V sink' if role == 'sink' else 'identifies the board as a USB device'
     e.R(r['r_cc1'], '5.1k', cc[0], 'GND', f'CC1 pull-down: {why}', sec)
     e.R(r['r_cc2'], '5.1k', cc[1], 'GND', f'CC2 pull-down: {why}', sec)
-    e.part(r['esd'], 'U_USBLC6-2SC6', {'1': dp, '6': dp, '3': dn, '4': dn, '5': vbus, '2': 'GND'},
-           f'USB ESD protection on D+/D-/VBUS. Place close to {r["j"]}', sec)
+    esd_part(e, r['esd'], dp, dn, vbus, f'USB ESD protection on D+/D-/VBUS. Place close to {r["j"]}', sec, esd)
+
+
+def esd_part(e, ref, a, b, ref_net, purpose, sec, part='U_USBLC6-2SC6', one_channel=True):
+    """Two-line ESD array in SOT-23-6. USBLC6-2SC6: each line in on one pin and out on the opposite (1/6, 3/4).
+    SRV05-4 (preferred-extended, no feeder fee): one_channel -> ONE channel per line (1, 3), 4 and 6 open, so a
+    line sees 3.5 pF typ / 5 pF max, close to the USBLC6's 2.5 / 3.5 pF (use on USB). one_channel=False wires it
+    like the USBLC6 (1/6, 3/4): ~7 pF per line, fine where capacitance doesn't matter (I2C: 400 pF budget).
+    Pin 5 = VBUS / REF, pin 2 = GND on both."""
+    if part == 'U_SRV05-4' and one_channel:
+        nets = {'1': a, '3': b, '4': None, '6': None, '5': ref_net, '2': 'GND'}
+    else:
+        nets = {'1': a, '6': a, '3': b, '4': b, '5': ref_net, '2': 'GND'}
+    return e.part(ref, part, nets, purpose, sec)
 
 
 # ---------------------------------------------------------------- LiPo power
 
 def lipo_charger_mcp73831(e, r, sec, vin='VBUS', bat='+BATT', prog='2.7k', cap='4.7uF',
-                          prog_net='CHG_PROG', stat_net='CHG_STAT', led_net='CHG_LED_A'):
+                          prog_net='CHG_PROG', stat_net='CHG_STAT', led_net='CHG_LED_A', chip='U_MCP73831',
+                          shunt_size='0603'):
     """MCP73831 single-cell charger, datasheet typical application, plus charge LED (on while charging).
-    I_charge = 1000 / R_prog (mA, R in ohms): 2.7k -> ~370 mA.  r: u, r_prog, c_in, c_out, r_led, d_led."""
-    e.part(r['u'], 'U_MCP73831', {'4': vin, '2': 'GND', '3': bat, '5': prog_net, '1': stat_net},
-           'LiPo charger (4.2 V)', sec)
+    I_charge = 1000 / R_prog (mA, R in ohms): 2.7k -> ~370 mA.  r: u, r_prog, c_in, c_out, r_led, d_led
+    (+ r_shunt, the CHRG pull-up, with chip='U_TP4054').
+    chip='U_TP4054': pin-compatible preferred-extended clone (same pins, same 1000/R_prog). Its CHRG pin is
+    open-drain with a ~20 uA weak pull-down once charging ends, where the MCP73831 drives STAT high. A 47k pull-up
+    from vin to CHRG (in parallel with the R_led + LED branch) holds that branch below ~0.94 V, so the LED stays
+    dark; while charging it adds ~0.1 mA. Pull-up rather than an LED shunt so it can sit anywhere on either net."""
+    e.part(r['u'], chip, {'4': vin, '2': 'GND', '3': bat, '5': prog_net, '1': stat_net},
+           'LiPo charger (4.2 V)', sec, value='TP4054' if chip == 'U_TP4054' else None)
+    if chip == 'U_TP4054':
+        e.R(r.get('r_shunt'), '47k', vin, stat_net,
+            'CHRG pull-up: keeps the charge LED dark on the TP4054 done-state 20 uA pull-down', sec, size=shunt_size)
     e.R(r['r_prog'], prog, prog_net, 'GND', 'Sets charge current: 1000/R mA', sec)
     e.C(r['c_in'], cap, vin, 'GND', 'Charger input cap (MCP73831 datasheet)', sec)
     e.C(r['c_out'], cap, bat, 'GND', 'Charger output cap (MCP73831 datasheet)', sec)
@@ -162,10 +183,11 @@ def ldo_ap2112k(e, r, sec, vin='VSYS', vout='+3V3', en='LDO_EN', switch=True, ex
     e.C(r['c_out'], '10uF', vout, 'GND', 'LDO output cap (AP2112K datasheet)', sec)
 
 
-def battery_divider(e, r, sec, bat='+BATT', sense='VBAT_SENSE'):
-    """100k/100k: 4.2 V -> 2.1 V into an ADC1 pin, 100 nF for the sampling cap.  r: r_top, r_bot, c."""
-    e.R(r['r_top'], '100k', bat, sense, 'Battery divider top: 4.2 V -> 2.1 V for ADC', sec)
-    e.R(r['r_bot'], '100k', sense, 'GND', 'Battery divider bottom', sec)
+def battery_divider(e, r, sec, bat='+BATT', sense='VBAT_SENSE', what='Battery', scale='4.2 V -> 2.1 V'):
+    """100k/100k halving divider into an ADC1 pin (default: 4.2 V -> 2.1 V), 100 nF for the sampling cap.
+    what/scale: label only, for other rails (e.g. 'USB sense', '5 V -> 2.5 V').  r: r_top, r_bot, c."""
+    e.R(r['r_top'], '100k', bat, sense, f'{what} divider top: {scale} for ADC', sec)
+    e.R(r['r_bot'], '100k', sense, 'GND', f'{what} divider bottom', sec)
     e.C(r['c'], '100nF', sense, 'GND', 'Steadies divider for ADC sampling', sec)
 
 
@@ -224,6 +246,48 @@ def esp32_s3_mini1_core(e, r, sec, pins, usb=('ESP_DP', 'ESP_DN'), bulk_size='08
         nets.setdefault(str(n), None)
     e.part(r['u'], 'U_ESP32-S3-MINI-1', nets, 'MCU: Wi-Fi / ESP-NOW, native USB', sec)
     _esp_support(e, r, sec, 'IO0', bulk_size, buttons, vcc)
+
+
+# ESP32-S3 SuperMini (COTS dev board, ESP32-S3FH4R2, ~23.5 x 18 mm, USB-C, ME6217 3.3 V LDO, ceramic antenna at
+# the end opposite the USB). Edge pins, USB end first, top view with the USB up: left edge TX(43) RX(44) 1-7,
+# right edge 5V 3V3-side: 5V GND 3V3 13 12 11 10 9 8. User-confirmed against the listing 2026-12-10.
+SUPERMINI_L = [43, 44, 1, 2, 3, 4, 5, 6, 7]                 # socket J pin n -> GPIO
+SUPERMINI_R = ['5V', 'GND', '3V3', 13, 12, 11, 10, 9, 8]
+
+
+def esp32_s3_supermini_sockets(e, sec, pins, refs=('J1', 'J7'), vbus='VSYS', vcc='+3V3'):
+    """Two 1x9 sockets for a plug-in ESP32-S3 SuperMini (replaces the ESP32-S3-MINI-1, which JLC lists as
+    Standard-only). pins: {GPIO: net}; unused GPIOs stay unconnected. The module's 5V pin IS its USB VBUS (no
+    diode, per the SuperMini schematic) and feeds its own ME6217 LDO: vbus is both the USB supply out to the hub
+    (charger) and the battery input (through the hub's OR diode). 3V3 = the module LDO output, 800 mA: the hub's
+    +3V3 rail (pods, LEDs, pull-ups). The module carries its own decoupling, EN RC, BOOT/RESET buttons."""
+    left = {str(i + 1): pins.get(g) for i, g in enumerate(SUPERMINI_L)}
+    right = {}
+    for i, g in enumerate(SUPERMINI_R):
+        right[str(i + 1)] = {'5V': vbus, 'GND': 'GND', '3V3': vcc}.get(g) if isinstance(g, str) else pins.get(g)
+    used = set(pins) - set(SUPERMINI_L) - {g for g in SUPERMINI_R if not isinstance(g, str)}
+    if used:
+        raise ValueError(f'GPIOs not on the SuperMini edge: {sorted(used)}')
+    e.part(refs[0], 'J_SKT_1x09_2.54', left, 'ESP32-S3 SuperMini socket, left row (TX, RX, GPIO1-7; pin 1 at the '
+           'USB end)', sec, value='MINI L')
+    e.part(refs[1], 'J_SKT_1x09_2.54', right, 'ESP32-S3 SuperMini socket, right row (5V, GND, 3V3, GPIO13-8; pin 1 '
+           'at the USB end)', sec, value='MINI R')
+
+
+def lipo_switch_or(e, sec, bat='+BATT', sw_net='BATT_SW', gate='PWR_G', out='VSYS', sw_ref=None):
+    """LiPo -> P-FET load switch -> Schottky -> out (the SuperMini 5V / VBUS pin). The enclosure-wall switch on
+    the GH-3 port (SPST between pins 1 and 2) pulls the gate low = on; open or unplugged = off (100k gate
+    pull-up). Only gate current runs down the switch lead. The Schottky ORs the battery with USB: on USB, out
+    sits at ~5 V and the diode blocks, so USB runs the board and charges the cell (through the charger, which
+    takes out as its input). With the switch off, plugging in USB still powers the ESP (as on any USB board).
+    Battery-only, out = V_bat - ~0.3 V into the module's LDO: 3.3 V holds down to a cell at ~3.6 V, then tracks
+    it (the ESP32-S3 runs to 3.0 V). AO3401A source on the cell, so its body diode cannot bypass the switch."""
+    e.part(None, 'Q_AO3401A', {'1': gate, '2': bat, '3': sw_net}, 'Power switch: P-FET, gate low = on', sec)
+    e.R(None, '100k', bat, gate, 'Power switch gate pull-up: off when the switch is open or unplugged', sec)
+    e.part(sw_ref, 'J_GH-3_SMD', {'1': gate, '2': 'GND', '3': 'GND', 'MP': 'GND'},
+           'Power switch port (switch in the enclosure wall, SPST pins 1-2): closed = on', sec, value='PWR SW')
+    e.part(None, 'D_B5819W', {'2': sw_net, '1': out},
+           'Battery OR diode into the SuperMini 5V pin: blocks USB from back-feeding the cell', sec)
 
 
 # ---------------------------------------------------------------- indicators
@@ -527,24 +591,47 @@ def adc_input_rc(e, sec, ch, ain, r='1k', c='1nF'):
 
 
 def imu_socket_gy521(e, sec, ref=None):
-    """IMU socket in the GY-521 1x8 pinout (interfaces/imu_socket.json host side): AD0 tied to GND (MPU6050 0x68;
-    the LSM6DSO32 module routes it to SA0 -> 0x6A), XDA/XCL unconnected, 10k IMU_INT pull-down (the LSM6DSO32
-    INT1 must not float high at power-up; the MPU6050 INT is push-pull so the pull-down is harmless)."""
+    """IMU socket in the GY-521 1x8 pinout (interfaces/imu_socket.json host side): AD0 tied to GND (MPU6050 0x68),
+    XDA/XCL unconnected. Its INT (pin 8) is IMU_INT_SKT, which reaches IMU_INT only through the INT select jumper
+    of imu_onboard_lsm6dsv (cut + bridge to use a GY-521 instead of the on-board LSM). 10k IMU_INT pull-down (the
+    IMU INT pins must not float high at power-up; push-pull outputs, so the pull-down is harmless). Since
+    2026-12-10 the socket is the MPU6050 fallback only: not fitted unless needed."""
     import interfaces as I
     j = I.host(e, 'imu_socket', sec, ref=ref, value='IMU 1x8', nc=('5', '6'))
     e.R(None, '10k', 'IMU_INT', 'GND', 'IMU_INT pull-down (the only one on the bus: pod side)', sec)
     return j
 
 
-def imu_module_lsm6dso32(e, sec, ref=None):
+def imu_onboard_lsm6dsv(e, sec, part='U_LSM6DSV', jp_ref=None):
+    """LSM6DSV soldered on the pod (JLC Economic; the LSM6DSO32 module was Standard-only). I2C mode (CS high),
+    SA0 to GND -> 0x6A (MPU6050 on the fallback socket is 0x68: both may share the bus), SDx/SCx to GND (datasheet
+    Table 2: Vdd_IO or GND), OCS_Aux/SDO_Aux and INT2 open (Table 2 allows unconnected). 100 nF on Vdd and Vdd_IO.
+    INT select: 3-pad solder jumper, centre = IMU_INT, A = LSM_INT (bridged by a trace as shipped),
+    B = IMU_INT_SKT (GY-521 INT). To use a GY-521: cut A-centre, bridge centre-B. Two push-pull INT outputs must
+    never share the line."""
+    e.part(None, part, {'1': 'GND', '2': 'GND', '3': 'GND', '4': 'LSM_INT', '5': '+3V3', '6': 'GND',
+                        '7': 'GND', '8': '+3V3', '9': None, '10': None, '11': None, '12': '+3V3',
+                        '13': 'SCL', '14': 'SDA'},
+           'IMU LSM6DSV (+-16 g, +-4000 dps), I2C 0x6A, WHO_AM_I 0x70', sec)
+    e.C(None, '100nF', '+3V3', 'GND', 'LSM Vdd decoupling at pin 8', sec)
+    e.C(None, '100nF', '+3V3', 'GND', 'LSM Vdd_IO decoupling at pin 5', sec)
+    e._push(dict(ref=jp_ref or e.ref('JP'), lib='Jumper', sym='SolderJumper_3_Bridged12', value='INT SEL',
+                 fp='Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm',
+                 nets={'1': 'LSM_INT', '2': 'IMU_INT', '3': 'IMU_INT_SKT'},
+                 purpose='IMU INT select: LSM (as shipped, A-C bridged) or GY-521 socket (cut A-C, bridge C-B)',
+                 section=sec, mpn='', mfr='-', lcsc='', dnp=False, key=None))
+
+
+def imu_module_lsm6dso32(e, sec, ref=None, part='U_LSM6DSO'):
     """Plug-in IMU module, GY-521 header (interfaces/imu_socket.json module side). LSM6DSO32 in I2C mode (CS high),
     SA0 = header pin 7 (tied low on the pod -> 0x6A), aux master pins SDx/SCx to GND (datasheet Table 2: connect
     to GND if unused), INT1 -> IMU_INT, INT2 open. 100 nF on VDD and VDDIO. No I2C pull-ups (on the hub)."""
     import interfaces as I
-    e.part(None, 'U_LSM6DSO32', {'1': 'IMU_AD0', '2': 'GND', '3': 'GND', '4': 'IMU_INT', '5': '+3V3', '6': 'GND',
+    e.part(None, part, {'1': 'IMU_AD0', '2': 'GND', '3': 'GND', '4': 'IMU_INT', '5': '+3V3', '6': 'GND',
                                  '7': 'GND', '8': '+3V3', '9': None, '10': None, '11': None, '12': '+3V3',
                                  '13': 'SCL', '14': 'SDA'},
-           'IMU, +-32 g: orientation + strike transients. I2C 0x6A (SA0 low on the pod)', sec)
+           'IMU (LSM6DSO +-16 g; LSM6DSO32 +-32 g is pin-identical but Standard-only at JLC). '
+           'I2C 0x6A (SA0 low on the pod)', sec)
     e.C(None, '100nF', '+3V3', 'GND', 'VDD decoupling at pin 8', sec)
     e.C(None, '100nF', '+3V3', 'GND', 'VDDIO decoupling at pin 5', sec)
     return I.module(e, 'imu_socket', sec, ref=ref, value='IMU 1x8', nc=('5', '6'))
@@ -559,14 +646,14 @@ def power_switch_port(e, sec, vsys='VSYS', en='LDO_EN', ref=None):
     e.R(None, '100k', en, 'GND', 'LDO_EN pull-down: off when the switch is open or unplugged', sec)
 
 
-def limb_port_host(e, sec, ref=None, esd_ref=None):
+def limb_port_host(e, sec, ref=None, esd_ref=None, esd='U_USBLC6-2SC6'):
     """Hub side of interfaces/limb_port.json: GH-6 with the tier-A POD_3V3 jumper + test pads (interfaces.host),
     2.2k I2C pull-ups (the only ones on the bus), USBLC6-2 on SDA/SCL at the connector, 10k AUX_INT pull-up
     (open-drain, active low)."""
     import interfaces as I
     j = I.host(e, 'limb_port', sec, ref=ref, value='LIMB GH-6')
     i2c_pullups(e, sec)
-    e.part(esd_ref, 'U_USBLC6-2SC6', {'1': 'SDA', '6': 'SDA', '3': 'SCL', '4': 'SCL', '5': '+3V3', '2': 'GND'},
-           f'ESD on the limb cable I2C lines. Place close to {j["ref"]}', sec)
+    esd_part(e, esd_ref, 'SDA', 'SCL', '+3V3', f'ESD on the limb cable I2C lines. Place close to {j["ref"]}', sec,
+             esd, one_channel=False)     # I2C: capacitance irrelevant, so keep the USBLC6 pin-out (no reroute)
     e.R(None, '10k', '+3V3', 'AUX_INT', 'AUX_INT pull-up (open-drain from active adapters)', sec)
     return j

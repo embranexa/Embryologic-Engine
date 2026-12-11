@@ -386,7 +386,7 @@
 				)
 			)
 		)
-		(property "Value" "LSM6DSO32"
+		(property "Value" "LSM6DSO"
 			(at 0 2.2 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1095,7 +1095,7 @@
 			)
 		)
 	)
-	(gr_text "IMU LSM6DSO32 rev A"
+	(gr_text "IMU LSM6DSO rev A"
 		(at 110.5 114.8 0)
 		(layer "F.SilkS")
 		(uuid "0648593b-65d3-4238-ac90-7f42c89e8b09")

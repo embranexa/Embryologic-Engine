@@ -64,8 +64,8 @@ def carrier():
     B.status_led(e, 'R72', 'D5', 'BLUE', 'LED_A', 'GND', 'LEDA_A', '1k', 'ESP-NOW packet received', 'mcu')
     B.status_led(e, 'R73', 'D6', 'YELLOW', 'LED_B', 'GND', 'LEDB_A', '1k', 'Link lost / error', 'mcu')
     B.status_led(e, 'R74', 'D7', 'GREEN', '+3V3', 'GND', 'LED33_A', '1k', '+3V3 present', 'mcu')
-    return compare('carrier host USB + ESP32-S3 blocks', e.P, 'Battle_Console/KiCAD/carrier/archive_rev0/carrier.kicad_sch',
-                   'Battle_Console/KiCAD/carrier/archive_rev0/carrier.kicad_sch.expected.json')
+    return compare('carrier host USB + ESP32-S3 blocks', e.P, 'Battle_Console/KiCAD/archive_carrier/archive_rev0/carrier.kicad_sch',
+                   'Battle_Console/KiCAD/archive_carrier/archive_rev0/carrier.kicad_sch.expected.json')
 
 
 def mini1():
@@ -206,13 +206,14 @@ def rev_a():
     good pod/hub and on deliberately broken copies."""
     import interfaces as I
     bad = []
-    # pod-like: two ADCs, 16 input RCs, IMU socket, limb port module side, distal socket
+    # pod-like: two ADCs, 16 input RCs, on-board LSM6DSV + GY-521 fallback socket, limb port module side, distal socket
     pod = B.Emitter()
     B.tla2528_adc(pod, 'a', 'A', [f'AIN_A{i}' for i in range(8)], addr=0x17)
     B.tla2528_adc(pod, 'a', 'B', [f'AIN_B{i}' for i in range(8)], addr_net='ADDR_B')
     for ch in range(16):
         B.adc_input_rc(pod, 'a', f'CH{ch}', f'AIN_{"AB"[ch // 8]}{ch % 8}')
     B.imu_socket_gy521(pod, 'b', ref='J3')
+    B.imu_onboard_lsm6dsv(pod, 'b')
     I.module(pod, 'limb_port', 'b', ref='J1')
     I.host(pod, 'distal_port', 'b', ref='J2')
     podcfg = dict(interfaces=[dict(contract='distal_port', side='host', ref='J2'),
@@ -224,16 +225,15 @@ def rev_a():
     B.power_switch_port(hub, 'c')
     B.marker_led_port(hub, 'c')
     B.tla2528_adc(hub, 'c', 'X', [None] * 8, addr=0x12)     # strap path coverage only
+    B.esp32_s3_supermini_sockets(hub, 'c', {2: 'FMG_ADC', 8: 'SDA', 9: 'SCL', 13: 'LED_AUX'}, refs=('J8', 'J9'))
+    B.lipo_switch_or(hub, 'c', sw_ref='J10')
     hubcfg = dict(i2c_pullups=True, interfaces=[dict(contract='limb_port', side='host', ref='J1')])
-    imu = B.Emitter()
-    B.imu_module_lsm6dso32(imu, 'd', ref='J1')
-    for e, secs in ((pod, 'ab'), (hub, 'c'), (imu, 'd')):
+    for e, secs in ((pod, 'ab'), (hub, 'c')):
         bad += coverage(e, secs)
     # contract pinouts
     from checks import check_interfaces
     from collections import defaultdict
-    for e, cfg in ((pod, podcfg), (hub, hubcfg),
-                   (imu, dict(interfaces=[dict(contract='imu_socket', side='module', ref='J1', unconnected=['5', '6'])]))):
+    for e, cfg in ((pod, podcfg), (hub, hubcfg)):
         for itf in cfg['interfaces']:
             if itf['contract'] == 'imu_socket':
                 itf.setdefault('unconnected', ['5', '6'])
@@ -243,7 +243,7 @@ def rev_a():
                 by[v].append(k)
         bad += [m for l, m in check_interfaces(cfg, nm, by) if l == 'ERROR']
     # bus rules: clean on the good boards
-    for e, cfg, nm in ((pod, podcfg, 'pod'), (hub, hubcfg, 'hub'), (imu, {}, 'imu module')):
+    for e, cfg, nm in ((pod, podcfg, 'pod'), (hub, hubcfg, 'hub')):
         bad += [f'{nm}: {m}' for l, m in _bus(e.P, cfg) if l == 'ERROR']
     # ...and firing on broken copies
     def broken(mutate, cfg, expect):
@@ -277,7 +277,7 @@ def rev_a():
         bad.append('nc on a rail pin was accepted')
     except ValueError:
         pass
-    n = len(pod.P) + len(hub.P) + len(imu.P)
+    n = len(pod.P) + len(hub.P)
     print(f'Rev A blocks (render, pin coverage, contracts, bus rules +6 negative cases): {n} parts, '
           + ('MATCH' if not bad else f'{len(bad)} MISMATCH'))
     for b in bad:
