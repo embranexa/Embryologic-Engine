@@ -4,7 +4,7 @@ Rev A is the wearable split from `Unit_Sensor/unit_board_plan.md` v2: a **hub** 
 
 | Board | Folder | Layers | Size | Parts | Generator |
 | --- | --- | --- | --- | --- | --- |
-| Hub (rev A2) | `unit_hub/` | 2 | 48 × 34 mm | 51 | `tools/gen_unit_hub.py` + `gen_unit_hub_pcb.py` |
+| Hub (rev A2) | `unit_hub/` | 2 | 48 × 34 mm | 59 | `tools/gen_unit_hub.py` + `gen_unit_hub_pcb.py` |
 | Limb pod | `unit_pod/` | 2 | 40 × 30.5 mm | 53 | `tools/gen_unit_pod.py` + `gen_unit_pod_pcb.py` |
 | Foot adapter R | `adapters/foot_adapter_r/` | 2 | 40 × 19 mm | 19 | `tools/gen_adapter.py` + `adapters/specs/` |
 | Foot adapter L | `adapters/foot_adapter_l/` | 2 | 40 × 19 mm | 19 | same (mirror of R) |
@@ -12,18 +12,23 @@ Rev A is the wearable split from `Unit_Sensor/unit_board_plan.md` v2: a **hub** 
 
 Contracts: `limb_port.json` (hub ↔ pod cable), `imu_socket.json` (pod ↔ GY-521 fallback, INT through the pod's INT select jumper), `distal_port.json` (pod ↔ adapter; its `"geometry"` block is frozen: socket pins, holes, adapter top edge).
 
+**Hub power-state senses (2026-12-10 19:40):** GPIO5 `CHG_DET` = TP4054 CHRG through a B5819W (cathode on CHRG) with a 10k pull-up to 3V3: low = charging (the diode blocks CHRG's 47k pull-up to the 5 V charger input). GPIO6 `USB_SENSE` = VSYS/2 (100k/100k + 100 nF): ~2.5 V on USB, <= 2.1 V on battery. GPIO1 `SW_SENSE` = BATT_SW/2: cell/2 with the switch on, 0 with it off (the divider also holds BATT_SW down while the P-FET is off). Firmware states: battery / charging / charged / switch off on USB = charge-only (deep sleep). Off-state drain from the cell: VBAT divider ~21 uA + charger and FET leakage; the two new dividers draw nothing with the switch off and no USB. No new unique parts (24 BOM lines). Board re-generated and re-routed (still 48 x 34); hand fix: J5 pad 1 +3V3 leaves from the pad end (router exit grazed the mask by 0.042 mm). Left: C6 pad 2 GND at 0.039 mm (the pod's R16 at 0.039 passed JLC). **Re-upload gerbers + BOM + CPL: PCB + SMT DFM and the Economic check.** DFM 19:42: SMT clean; PCB one danger, mask opening exposing trace 0.05 mm at J4 pad 3 (the SDA track ran up beside its own pad, a near-miss `mask_grazes` does not catch because the track does not touch the pad) -> SDA now leaves from the pad end; DRC clean. Re-upload gerbers once to confirm. **Re-DFM 19:50: mask danger 0; J2 swapped to XUNPU C3029440 (JST C295747 shortfall); Assembly Order 24/44 all matched, Economic.**
+
 ## Status (2026-12-06; hub rev A2 + pod LSM6DSV 2026-12-10)
 
 | Check | Hub | Pod | Foot R | Foot L | Surrogate |
 | --- | --- | --- | --- | --- | --- |
 | ERC | 0 | 2 warnings (LSM SA0/SDx on GND: accepted, as on the old IMU module) | 0 | 0 | 0 |
 | DRC errors / unconnected / parity | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
-| DRC warnings | 15 silkscreen | 0 | 0 | 0 | 0 |
+| DRC warnings | 18 silkscreen | 0 | 0 | 0 | 0 |
 | `checks.py` (contracts, bus rules, adapter ID, netlist parity) | clean | clean | clean | clean | clean |
 | Header mating (`mating()`) | n/a (cable) | sockets | 24/24 on pod J2 | 24/24 | 24/24 |
-| SMT overlay vs JLC footprints | 35/35 | 46/46 | 18/18 | 18/18 | 31/31 |
-| JLC extended parts | 4 (GH-2/3/6, 33R 2512) | 3 (GH-6, TLA2528, LSM6DSV) | 1 | 1 | 0 |
+| SMT overlay vs JLC footprints | 44/44 | 46/46 | 18/18 | 18/18 | 31/31 |
+| JLC extended parts | 5 (GH-2/3/6, 33R 2512, PH-2 LiPo: XUNPU C3029440 after a JST C295747 shortfall) | 3 (GH-6, TLA2528, LSM6DSV) | 1 | 1 | 0 |
 | JLC Standard-only parts | 0 | 0 | 0 | 0 | 0 |
+| JLC DFM (PCB + SMT), current files | clean (12-10 19:50) | clean (12-10 18:54) | clean (12-09) | clean (12-09) | clean (12-09) |
+| **JLC Economic verified** (Assembly Order tool: every line matched, qty > 0, no Warning) | 24 lines / 44 placements, est. $12.57 (12-10 19:50) | 9 lines / 46 placements, est. $40.30 | yes | yes | yes |
+| Left before ordering | assembly preview | assembly preview | assembly preview | assembly preview | assembly preview |
 
 **JLC DFM 2026-12-10 17:03 (regenerated hub):** PCB = the same understood flags as 12-09 (12 THT-to-SMD at the hand THT test pads, 4x 0.6 mm USB-C shell slots, silkscreen JLC clips, 12 NPTH 'PTH without pad' = mounting holes); pad-to-line 0.15 mm warning x1; **mask-exposing-trace danger 0** (the old Q2 issue is gone). SMT = pin-edge 33-36 (model offsets, as before), 5 parts 0.16 mm from the edge (edge connectors, by design), ESP antenna past the outline (by design), plus one NEW warning: component collision 0 mm, SW1 (now JLC-placed) vs the MINI-1. Datasheet bodies are 0.9 mm apart (SW1 pads 1.2 mm), so it is JLC's 3D models: confirm in the assembly preview. JLC BOM tool: duplicate-LCSC lines (J5/J6 GH-2, SW1/SW2) were left Unconfirmed at qty 0; jlc.py now writes one line per LCSC (BOM re-exported, CPL unchanged): re-upload the BOM. U1 (ESP32-S3-MINI-1-N8, C2913206) also came back qty 0 with no warning: check its stock / pre-order state on the order page.
 

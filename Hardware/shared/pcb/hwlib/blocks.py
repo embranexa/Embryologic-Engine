@@ -183,10 +183,11 @@ def ldo_ap2112k(e, r, sec, vin='VSYS', vout='+3V3', en='LDO_EN', switch=True, ex
     e.C(r['c_out'], '10uF', vout, 'GND', 'LDO output cap (AP2112K datasheet)', sec)
 
 
-def battery_divider(e, r, sec, bat='+BATT', sense='VBAT_SENSE'):
-    """100k/100k: 4.2 V -> 2.1 V into an ADC1 pin, 100 nF for the sampling cap.  r: r_top, r_bot, c."""
-    e.R(r['r_top'], '100k', bat, sense, 'Battery divider top: 4.2 V -> 2.1 V for ADC', sec)
-    e.R(r['r_bot'], '100k', sense, 'GND', 'Battery divider bottom', sec)
+def battery_divider(e, r, sec, bat='+BATT', sense='VBAT_SENSE', what='Battery', scale='4.2 V -> 2.1 V'):
+    """100k/100k halving divider into an ADC1 pin (default: 4.2 V -> 2.1 V), 100 nF for the sampling cap.
+    what/scale: label only, for other rails (e.g. 'USB sense', '5 V -> 2.5 V').  r: r_top, r_bot, c."""
+    e.R(r['r_top'], '100k', bat, sense, f'{what} divider top: {scale} for ADC', sec)
+    e.R(r['r_bot'], '100k', sense, 'GND', f'{what} divider bottom', sec)
     e.C(r['c'], '100nF', sense, 'GND', 'Steadies divider for ADC sampling', sec)
 
 
