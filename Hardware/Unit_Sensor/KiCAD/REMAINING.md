@@ -21,7 +21,7 @@ Contracts: `limb_port.json` (hub ↔ pod cable), `imu_socket.json` (pod ↔ GY-5
 Done: DRC / ERC / checks.py, SMT overlay, JLC DFM (PCB + SMT), JLC Economic on all 5 boards; 1:1 paper print waived.
 
 1. [x] **Hub connector layout (done 2026-12-10, rev A3):** leg-axis layout. The long edge runs along the leg; SuperMini turned 90° (USB-C on the top long edge, antenna end inboard), J5 FMG on the left short edge, J4 limb + J6 marker on the right short edge (both cables run to the hand / foot), J2 LiPo + J3 switch lead on the bottom edge (internal). Still 48 × 34. Regenerated, re-routed and re-checked; `jlc/` re-exported.
-2. [ ] **KiCad review pass** (items 1-11 below), every board.
+2. [x] **KiCad review pass** (done 2026-12-10): you checked 2 / 3 / 6 / 7 / 11; item 1 (hub power path, D4 / D5 cathodes on CHRG / VSYS, Q1 source on +BATT) and item 5 (pod: CHn -> J2 -> 1k -> 1 nF -> ADC, CH0-7 on U1, CH8-15 on U2) verified from the netlist. Item 0 (SuperMini measurements) waits for the modules.
 3. [x] **Hub silkscreen tidy** (done 2026-12-10 by you: KiCad silk warnings 0; labels as footprint text `${REFERENCE}: label`; all silk strokes 0.15 mm).
 4. [x] **Hub + pod re-upload** (2026-12-10 23:27 / 23:29): PCB + SMT DFM clean apart from understood flags (hub mask danger 0 after the J4 pad 3 fix); Assembly Orders hub 24 lines / 44 placements ($12.57), pod 9 / 46 ($40.30), all matched, 0 warnings.
 5. [ ] **JLC assembly preview, all 5 boards:** rotation, polarity, pin 1. Hub: D4 / D5 cathodes, LEDs, J2 PH-2 pin 1 = +BATT. Adapters: FPC J2 slot toward the board edge (black flip lid inboard), pin 1.
@@ -43,7 +43,7 @@ Done: DRC / ERC / checks.py, SMT overlay, JLC DFM (PCB + SMT), JLC Economic on a
 | JLC Standard-only parts | 0 | 0 | 0 | 0 | 0 |
 | JLC DFM (PCB + SMT), current files | clean (12-10 23:27, rev A3) | clean (12-10 23:29) | clean (12-09) | clean (12-09) | clean (12-09) |
 | **JLC Economic verified** (Assembly Order tool: every line matched, qty > 0, no Warning) | 24 lines / 44 placements, est. $12.57 (12-10 19:50) | 9 lines / 46 placements, est. $40.30 | yes | yes | yes |
-| Left before ordering | review, preview, stock | review, preview, stock | review, preview | review, preview | review, preview |
+| Left before ordering | preview, stock | preview, stock | preview | preview | preview |
 
 **JLC DFM 2026-12-10 17:03 (regenerated hub):** PCB = the same understood flags as 12-09 (12 THT-to-SMD at the hand THT test pads, 4x 0.6 mm USB-C shell slots, silkscreen JLC clips, 12 NPTH 'PTH without pad' = mounting holes); pad-to-line 0.15 mm warning x1; **mask-exposing-trace danger 0** (the old Q2 issue is gone). SMT = pin-edge 33-36 (model offsets, as before), 5 parts 0.16 mm from the edge (edge connectors, by design), ESP antenna past the outline (by design), plus one NEW warning: component collision 0 mm, SW1 (now JLC-placed) vs the MINI-1. Datasheet bodies are 0.9 mm apart (SW1 pads 1.2 mm), so it is JLC's 3D models: confirm in the assembly preview. JLC BOM tool: duplicate-LCSC lines (J5/J6 GH-2, SW1/SW2) were left Unconfirmed at qty 0; jlc.py now writes one line per LCSC (BOM re-exported, CPL unchanged): re-upload the BOM. U1 (ESP32-S3-MINI-1-N8, C2913206) also came back qty 0 with no warning: check its stock / pre-order state on the order page.
 
